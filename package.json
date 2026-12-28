@@ -20,8 +20,8 @@
     "check": "pnpm format:check && pnpm lint && pnpm check:craft && pnpm test && pnpm build"
   },
   "dependencies": {
-    "@atom63/styles": "^0.1.0-beta.50",
-    "@atom63/ui-react": "^0.2.0-beta.66",
+    "@atom63/styles": "0.1.0-beta.53",
+    "@atom63/ui-react": "0.2.0-beta.69",
     "@fontsource/hedvig-letters-serif": "5.3.1",
     "@tanstack/react-router": "^1.170.46",
     "geist": "1.9.2",

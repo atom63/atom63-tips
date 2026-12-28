@@ -174,6 +174,8 @@ const DEMOS = {
     await says('0px')
     await page.getByRole('radio', { name: 'Long' }).click()
     await says('2 lines')
+    // Once the first toast has left, the demo still has to measure the second.
+    await page.waitForFunction(() => document.querySelectorAll('.toast-demo').length === 1)
     await page.getByRole('radio', { name: 'Before' }).click()
     await says('3 lines')
   },
@@ -490,6 +492,39 @@ async function checkWay() {
   await page.context().close()
 }
 
+/* ---------- A new deploy ---------- */
+
+async function checkUpdate() {
+  const page = await open({ viewport: { width: 390, height: 844 } }, 'update')
+  let live = null
+  await page.route('**/build-manifest.json*', route =>
+    live ? route.fulfill({ json: { buildId: live } }) : route.continue()
+  )
+  const offer = page.locator('[data-sonner-toast]', { hasText: 'A new version is available' })
+  const checked = () => page.waitForResponse('**/build-manifest.json*')
+  await Promise.all([checked(), page.goto(origin)])
+  await page.waitForTimeout(500)
+  expect((await offer.count()) === 0, 'update: offered with no new deploy')
+
+  live = 'a-newer-one'
+  await Promise.all([checked(), page.reload()])
+  await offer.waitFor()
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: `${shots}/update-phone-light.png` })
+  await page.getByRole('button', { name: 'Close toast' }).focus()
+  await page.keyboard.press('Enter')
+  await offer.waitFor({ state: 'detached' })
+
+  await Promise.all([checked(), page.reload()])
+  await offer.waitFor()
+  live = null
+  const loaded = page.waitForEvent('load')
+  await page.getByRole('button', { name: 'Refresh' }).click()
+  await loaded
+  expect((await offer.count()) === 0, 'update: still offered after the refresh')
+  await page.context().close()
+}
+
 /* ---------- The wall stays light ---------- */
 
 async function checkLight() {
@@ -551,6 +586,7 @@ async function checkFilms() {
 
 await Promise.all([
   checkFilms(),
+  checkUpdate(),
   checkWay(),
   checkLight(),
   checkScrollbars(),

@@ -105,7 +105,10 @@ export function Demo() {
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             key={action}
-            ref={toast}
+            // The toast that leaves unmounts after the next one arrives, so it must not empty the ref.
+            ref={(el: HTMLDivElement | null) => {
+              if (el) toast.current = el
+            }}
             transition={MOVE}
           >
             <motion.span className="toast-icon" layout={auto ? false : 'position'}>

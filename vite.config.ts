@@ -1,6 +1,7 @@
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { buildManifest } from '@atom63/ui-react/inform/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -21,6 +22,7 @@ export default defineConfig(({ command, isPreview }) => {
       sharePlugin(drafts),
       react(),
       tailwindcss(),
+      buildManifest(),
     ],
     server: { port: 6320 },
   }
