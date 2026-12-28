@@ -336,7 +336,8 @@ const DEMOS = {
 }
 
 async function checkDemo(id) {
-  const page = await open({}, id)
+  // A click may copy in a real browser. The headless one refuses unless it's told.
+  const page = await open({ permissions: ['clipboard-write'] }, id)
   await page.goto(`${origin}/${id}`, { waitUntil: 'networkidle' })
   // The wall holds the demo too, playing by itself.
   await page.locator('.wall').evaluate(wall => wall.remove())
