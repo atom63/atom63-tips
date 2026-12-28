@@ -1,0 +1,56 @@
+/*
+ * One piece of Explore is one file, src/explore/<address>.ts: something made to try an idea, shown as it is. It makes no
+ * claim, so it takes no number, and it has a prompt only when there is one worth copying.
+ *
+ * `pnpm film` makes its films. Like a tip, a piece without an `approved` date is a draft.
+ */
+
+export const EXPLORE = 'Explore'
+
+export interface Film {
+  /** The film is public/explore/<address>-<film>.mp4, and its first frame the .jpg beside it. */
+  file: string
+  /** On the switch, where a piece has more than one film. */
+  name: string
+  /** What happens in it, for people who can't see it. */
+  alt: string
+}
+
+export interface ExploreFile {
+  /** The day it was made, as `2026-12-15`. */
+  made: string
+  /** The day the owner said yes, as `2026-12-28`. */
+  approved?: string
+  title: string
+  /** What it is, in a sentence or two. */
+  line: string
+  /** The first one is on the wall and in shared links. */
+  films: readonly [Film, ...Film[]]
+  prompt?: string
+}
+
+export interface Explore extends ExploreFile {
+  id: string
+  kind: typeof EXPLORE
+}
+
+export type ExploreFiles = Record<string, { explore: ExploreFile }>
+
+/** The pieces to show, newest first. Two of one day go by their address. */
+export function exploreFrom(files: ExploreFiles, drafts: boolean): Explore[] {
+  return Object.entries(files)
+    .filter(([, { explore }]) => drafts || explore.approved)
+    .map(([file, { explore }]): Explore => ({
+      ...explore,
+      id: file.replace(/^.*\/|\.ts$/g, ''),
+      kind: EXPLORE,
+    }))
+    .sort((a, b) => b.made.localeCompare(a.made) || a.id.localeCompare(b.id))
+}
+
+export const filmPath = (id: string, { file }: Film, type: 'mp4' | 'jpg') =>
+  `explore/${id}-${file}.${type}`
+
+const FILES = import.meta.glob<ExploreFiles[string]>('../explore/*.ts', { eager: true })
+
+export const visibleExplore = (drafts: boolean) => exploreFrom(FILES, drafts)

@@ -1,0 +1,576 @@
+/* What the demos show. Their frame comes first, then one part for each demo, by the tip's id. */
+
+:root {
+  --good: var(--a63-status-success);
+  --bad: color-mix(in oklab, var(--a63-action-danger) 68%, var(--a63-text-primary));
+  --raised: var(--a63-surface-overlay);
+  /* A quiet fill on what is raised. */
+  --dent: color-mix(in oklab, var(--raised), var(--a63-text-primary) 7%);
+  /* The strongest action, as on a neutral Button. */
+  --solid: var(--a63-text-primary);
+  --on-solid: var(--a63-surface-page);
+}
+
+.demo {
+  container-type: inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.stage-room {
+  position: relative;
+  flex: 1;
+}
+
+.stage-room > .stage {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-block-size: 0;
+  padding: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--a63-spacing-item);
+  padding: var(--a63-spacing-item) 0.75rem 0.75rem;
+}
+
+/* What can be set stands together, and what it does stands at the other end where there's room. */
+@container (min-width: 26rem) {
+  .demo-bar > :last-child:not(:first-child) {
+    margin-inline-start: auto;
+  }
+}
+
+.readout {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.measured {
+  font-weight: 600;
+  color: var(--bad);
+  transition: color var(--quick);
+}
+
+.measured[data-good='true'] {
+  color: var(--good);
+}
+
+.demo-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--a63-spacing-group);
+  inline-size: 14rem;
+  min-block-size: 2.5rem;
+  font-size: 0.9375rem;
+}
+
+/* The rail fades into the stage at its own colour. */
+.demo-slider [data-slot='slider-track'] {
+  background: color-mix(in oklab, transparent, var(--a63-text-primary) 18%);
+}
+
+.raised {
+  background: var(--raised);
+  box-shadow: var(--a63-elevation-2);
+}
+
+.stage b {
+  font-weight: 500;
+}
+
+/* ---------- toast ---------- */
+
+.toast-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  inline-size: min(21.25rem, 100%);
+}
+
+.toast-demo {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-xl);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.toast-icon {
+  flex: none;
+  padding-block-start: 4px;
+}
+
+.toast-text {
+  flex: 1 1 0;
+  font-weight: 500;
+}
+
+.toast-action {
+  flex: none;
+  block-size: 24px;
+  margin-inline-start: auto;
+  padding-inline: 10px;
+  border-radius: var(--radius-md);
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.toast-demo[data-version='After'] {
+  flex-wrap: wrap;
+}
+
+.toast-demo[data-version='After'] .toast-text {
+  flex-basis: 60%;
+  margin-block-start: calc((24px - 1lh) / 2);
+}
+
+.guide {
+  position: absolute;
+  inset-inline: 128px 78px;
+  block-size: 1px;
+  background: var(--bad);
+  transition: inset-block-start var(--a63-motion-duration-normal) var(--a63-motion-ease-emphasized);
+}
+
+.guide[data-good] {
+  background: var(--good);
+}
+
+/* ---------- both-ways ---------- */
+
+.pane {
+  position: relative;
+  inline-size: min(20rem, 100%);
+  block-size: 13.25rem;
+  overflow: clip;
+  border-radius: var(--radius-2xl);
+}
+
+.pane-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--a63-spacing-item);
+  padding: 8px;
+}
+
+.pane-view:has(.pane-row) {
+  gap: 0;
+}
+
+.pane-view > :is(b, p) {
+  padding-inline: 12px;
+}
+
+.pane-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  text-align: start;
+  transition: background var(--quick);
+}
+
+.pane-row:focus-visible,
+.tool:focus-visible,
+.surface-button:focus-visible::before {
+  outline: 2px solid var(--a63-focus-ring);
+  outline-offset: -2px;
+}
+
+.pane-row > i {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--hue);
+}
+
+.pane-row :is(b, .muted) {
+  display: block;
+}
+
+[data-hue='orange'] {
+  --hue: var(--a63-category-orange);
+}
+
+[data-hue='blue'] {
+  --hue: var(--a63-category-blue);
+}
+
+[data-hue='green'] {
+  --hue: var(--a63-category-green);
+}
+
+[data-hue='red'] {
+  --hue: var(--a63-category-red);
+}
+
+[data-hue='amber'] {
+  --hue: var(--a63-category-amber);
+}
+
+[data-hue='violet'] {
+  --hue: var(--a63-category-violet);
+}
+
+/* ---------- three-ideas ---------- */
+
+.tiles-place {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: min(31.25rem, 100%);
+}
+
+.tiles {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 4 / 5;
+  padding: clamp(10px, 3cqi, 16px);
+  border-radius: var(--radius-xl);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.tile[data-dark] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.tile-number {
+  font-size: clamp(2.5rem, 13cqi, 4rem);
+  font-weight: 650;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+
+.tile-words {
+  font-family: var(--display);
+  font-size: clamp(1.0625rem, 4.8cqi, 1.5rem);
+  line-height: 1.1;
+}
+
+.battery {
+  block-size: 26px;
+  padding: 2px;
+  border: 2px solid var(--hue);
+  border-radius: var(--radius-md);
+}
+
+.battery::before {
+  content: '';
+  display: block;
+  inline-size: 12%;
+  block-size: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--hue);
+}
+
+/* ---------- hit-area ---------- */
+
+.tools {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-2xl);
+}
+
+.tool {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--dent);
+  touch-action: manipulation;
+  transition:
+    background var(--quick),
+    scale var(--quick);
+}
+
+.tool:active {
+  scale: 0.94;
+}
+
+.tool::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--bad);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--bad) 18%, transparent);
+  transition:
+    inset var(--a63-motion-duration-normal) var(--a63-motion-ease-emphasized),
+    background var(--quick),
+    border-color var(--quick);
+}
+
+.tools[data-target='44px'] .tool::after {
+  inset: -6px;
+  border-color: var(--good);
+  background: color-mix(in oklab, var(--good) 18%, transparent);
+}
+
+.tap {
+  position: absolute;
+  inline-size: 14px;
+  block-size: 14px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--bad);
+  pointer-events: none;
+  animation: tap var(--a63-motion-duration-slow) var(--a63-motion-ease-emphasized) both;
+}
+
+.tap[data-good='true'] {
+  background: var(--good);
+}
+
+@keyframes tap {
+  from {
+    scale: 0.3;
+  }
+
+  to {
+    scale: 2.4;
+    opacity: 0;
+  }
+}
+
+/* ---------- readable-tint ---------- */
+
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  inline-size: min(27.5rem, 100%);
+}
+
+.shot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 3 / 4;
+  overflow: clip;
+  padding: 14px;
+  border-radius: var(--radius-2xl);
+  background:
+    linear-gradient(transparent 35%, var(--tint) 68%),
+    radial-gradient(60% 45% at 65% 28%, var(--light), transparent),
+    radial-gradient(80% 60% at 20% 45%, var(--next), transparent), var(--picture);
+  color: var(--a63-on-media-foreground);
+  font-size: 0.875rem;
+}
+
+.shot b {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* ---------- one-surface ---------- */
+
+.surface-place {
+  position: relative;
+  inline-size: 264px;
+  block-size: 196px;
+}
+
+.surface {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: clip;
+  border-radius: var(--radius-xl);
+}
+
+.surface-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: 44px;
+  padding-inline: 14px;
+  font-weight: 500;
+}
+
+.surface-button:focus-visible {
+  outline: none;
+}
+
+/* The backplate sits inside the surface, so its corners follow the surface's at every size it grows through. */
+.surface-button::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline: 4px;
+  block-size: 36px;
+  border-radius: calc(var(--radius-xl) - 4px);
+  transition: background var(--quick);
+}
+
+.surface-button > * {
+  position: relative;
+}
+
+.surface-body {
+  position: absolute;
+  inset-block-start: 52px;
+  inset-inline-start: 0;
+  inline-size: 264px;
+  padding: 6px 14px;
+  border-radius: var(--radius-xl);
+}
+
+.surface-body[data-one='true'] {
+  inset-block-start: 44px;
+}
+
+.surface-body > div {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 10px;
+}
+
+/* ---------- outlines ---------- */
+
+.profile-place {
+  position: relative;
+  inline-size: min(18.75rem, 100%);
+}
+
+.profile-twin {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  visibility: hidden;
+}
+
+.profile {
+  padding: 18px;
+  border-radius: var(--radius-2xl);
+}
+
+.profile :is(b, .muted) {
+  display: block;
+}
+
+.profile p {
+  margin-block: 14px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-head > i {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: var(--a63-category-orange);
+}
+
+.profile-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.profile-actions > span {
+  flex: 1;
+  padding: 8px;
+  border-radius: var(--radius-lg);
+  background: var(--dent);
+  font-weight: 500;
+  text-align: center;
+}
+
+.profile * {
+  border: 0 solid var(--bad);
+  outline: 0 solid var(--bad);
+  outline-offset: -1px;
+  transition:
+    border-width var(--quick),
+    outline-width var(--quick);
+}
+
+.profile[data-debug='border'] * {
+  border-width: 2px;
+}
+
+.profile[data-debug='outline'] * {
+  outline-width: 2px;
+}
+
+/* ---------- What the demos' controls answer ---------- */
+
+@media (hover: hover) {
+  .pane-row:hover,
+  .surface-button:hover::before {
+    background: var(--lit);
+  }
+
+  .tool:hover {
+    background: color-mix(in oklab, var(--dent), var(--a63-text-primary) 14%);
+  }
+}
+
+.pane-row:active,
+.surface-button:active::before {
+  background: var(--pressed);
+}
+
+.tool:active {
+  background: color-mix(in oklab, var(--dent), var(--a63-text-primary) 22%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide,
+  .tool::after,
+  .profile * {
+    transition: none;
+  }
+
+  .tap {
+    animation-timing-function: steps(1);
+  }
+}

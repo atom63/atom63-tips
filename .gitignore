@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.tanstack/
+*.tsbuildinfo
+.vercel
+.env*
+!.env.example
+.eslintcache
+page-shots/
+/share/

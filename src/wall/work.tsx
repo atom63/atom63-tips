@@ -1,0 +1,91 @@
+import { useRef, useState } from 'react'
+import { Button } from '@atom63/ui-react'
+import { Pause, Play } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+
+import { Choice } from '@/components/demo-frame'
+import type { Explore } from '@/content/explore'
+import { LEAVE, MOVE } from '@/lib/moves'
+import { useSeen } from '@/lib/seen'
+import { Prompt, Take } from './card'
+import { Film } from './film'
+
+const DATE = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' })
+
+/** The film of a piece on its tile. */
+export function SmallFilm({ explore, playing }: { explore: Explore; playing: boolean }) {
+  const frame = useRef<HTMLDivElement>(null)
+  const seen = useSeen(frame)
+  const calm = useReducedMotion()
+  return (
+    <div className="mini" ref={frame}>
+      <Film film={explore.films[0]} id={explore.id} playing={playing && seen && !calm} silent />
+    </div>
+  )
+}
+
+/** A piece of Explore opened: the work first, and beside it what it is. */
+export function Work({ explore }: { explore: Explore }) {
+  const { id, films, line, made, prompt, title } = explore
+  const [name, setName] = useState(films[0].name)
+  const [playing, setPlaying] = useState(!useReducedMotion())
+  const film = films.find(one => one.name === name) ?? films[0]
+
+  return (
+    <>
+      <div className="work-films">
+        <div className="work-film">
+          <AnimatePresence initial={false}>
+            <motion.div
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { ...LEAVE, delay: 0.2 } }}
+              initial={{ opacity: 0 }}
+              key={film.file}
+              transition={{ duration: 0.2 }}
+            >
+              <Film film={film} id={id} playing={playing} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <div className="work-bar">
+          {films.length > 1 ? (
+            <Choice
+              label="Version"
+              onChange={setName}
+              options={films.map(one => one.name)}
+              value={name}
+            />
+          ) : null}
+          <Button
+            aria-label={playing ? 'Pause' : 'Play'}
+            onClick={() => setPlaying(!playing)}
+            size="icon"
+            tone="muted"
+            variant="ghost"
+          >
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.6, transition: LEAVE }}
+                initial={{ opacity: 0, scale: 0.6 }}
+                key={String(playing)}
+                transition={MOVE}
+              >
+                {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+              </motion.span>
+            </AnimatePresence>
+          </Button>
+        </div>
+      </div>
+      <div className="side work-words">
+        <p className="muted">
+          Explore, <time dateTime={made}>{DATE.format(new Date(made))}</time>
+        </p>
+        <h2 id="tip-title">{title}</h2>
+        <p>{line}</p>
+        <Take id={id} prompt={prompt} />
+        {prompt ? <Prompt text={prompt} /> : null}
+      </div>
+    </>
+  )
+}

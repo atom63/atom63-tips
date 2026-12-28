@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+@import '@atom63/styles';
+@import '@atom63/styles/tailwind';
+@import '@atom63/styles/compat/shadcn';
+@import '@atom63/ui-react/recipes/button.css' layer(components);
+@import '@atom63/ui-react/recipes/copy-button.css' layer(components);
+@import '@atom63/ui-react/recipes/input.css' layer(components);
+@import '@atom63/ui-react/recipes/scroll-area.css' layer(components);
+@import '@atom63/ui-react/recipes/segmented-control.css' layer(components);
+@import '@atom63/ui-react/recipes/slider.css' layer(components);
+@import '@atom63/ui-react/recipes/toaster.css' layer(components);
+@import '@fontsource/hedvig-letters-serif/latin-400.css';
+@import './wall.css';
+@import './demos.css';
+
+@source '../node_modules/@atom63/ui-react/dist/**/*.js';
+
+@font-face {
+  font-family: 'Geist';
+  src: url('../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --display: 'Hedvig Letters Serif', serif;
+  /* Hover and press: a veil of the text colour over what is under it. */
+  --lit: color-mix(in oklab, var(--a63-text-primary) 7%, transparent);
+  --pressed: color-mix(in oklab, var(--a63-text-primary) 12%, transparent);
+  --quick: var(--a63-motion-duration-fast) var(--a63-motion-ease-standard);
+}
+
+body {
+  overflow-x: clip;
+  background: var(--a63-surface-page);
+  color: var(--a63-text-primary);
+  font-family: 'Geist', var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  max-inline-size: 60ch;
+  text-wrap: pretty;
+}
+
+.muted {
+  color: var(--a63-text-secondary);
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--a63-spacing-item);
+  inset-inline-start: var(--a63-spacing-item);
+  z-index: 10;
+  translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+  translate: none;
+}
+
+.text-link {
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--quick),
+    text-decoration-color var(--quick);
+}
+
+.bar-link:active {
+  background: var(--pressed);
+}
+
+/* In a line of text a backplate has no room, so a link answers with its ink and its underline. */
+.text-link:active {
+  color: var(--a63-text-secondary);
+}
+
+.bar-link:focus-visible,
+.text-link:focus-visible,
+.wall-tile:focus-visible {
+  outline: 2px solid var(--a63-focus-ring);
+  outline-offset: 2px;
+}
+
+.message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--a63-spacing-section);
+  padding: 4rem var(--edge);
+}
+
+.message h1 {
+  font-size: clamp(1.875rem, 4.4vw, 2.75rem);
+  line-height: 1.1;
+}

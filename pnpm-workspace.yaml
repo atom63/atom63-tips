@@ -1,0 +1,15 @@
+# Install settings. Since pnpm 11 these are read only from this file.
+saveExact: true
+# Never fill in a package's missing peers: every library the app imports must be
+# declared in package.json, so the dependency graph stays honest.
+autoInstallPeers: false
+strictPeerDependencies: false
+shamefullyHoist: false
+
+# pnpm 11 waits a day before it installs a newly published version. The
+# design-system packages are ours, and we bump them the day they are released.
+minimumReleaseAgeExclude:
+  - '@atom63/*'
+
+allowBuilds:
+  esbuild: true
