@@ -182,8 +182,8 @@
   gap: var(--a63-spacing-item);
 }
 
-/* A large one now and then, so that a long wall has places to look. */
-.wall li:nth-child(14n + 1) {
+/* Which ones are large, and how wide the end is: plan.ts. */
+.wall li[data-large] {
   grid-column: span 2;
   block-size: 21rem;
 }
@@ -214,26 +214,28 @@
 }
 
 .wall-tile > b {
-  font: 400 1.75rem / 0.9 var(--display);
-  letter-spacing: -0.03em;
+  opacity: 0.7;
+  font: 400 1.25rem / 1 var(--display);
+  letter-spacing: -0.02em;
 }
 
 .wall-tile > span {
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
   font-weight: 500;
+  letter-spacing: -0.01em;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-.wall li:nth-child(14n + 1) .wall-tile > b {
+.wall li[data-large] .wall-tile > b {
   font-size: 4.5rem;
 }
 
-.wall li:nth-child(14n + 1) .wall-tile {
+.wall li[data-large] .wall-tile {
   padding: 1.125rem;
 }
 
-.wall li:nth-child(14n + 1) .wall-tile > span {
+.wall li[data-large] .wall-tile > span {
   font: 400 clamp(1.5rem, 2.5vw, 2.125rem) / 1.08 var(--display);
   letter-spacing: -0.015em;
 }
@@ -255,7 +257,7 @@
 }
 
 /* Work is all film, up to the edges, and a tip is a coloured card: they tell apart from across the room. */
-.wall-tile[data-kind='Explore'] {
+.wall li .wall-tile[data-kind='Explore'] {
   gap: 0;
   padding: 0;
   background: color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 7%);
@@ -264,23 +266,39 @@
 
 .wall-tile[data-kind='Explore'] .mini {
   margin: 0;
+  overflow: clip;
 }
 
 .wall-tile[data-kind='Explore'] > span {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0 0.75rem;
   padding: 0.625rem 0.75rem;
 }
 
-.wall-tile small {
-  color: var(--a63-text-secondary);
-  font:
-    400 0.8125rem / 1.25 'Geist',
-    var(--font-sans);
-  letter-spacing: 0;
+.wall li[data-large] .wall-tile[data-kind='Explore'] > span {
+  padding: 0.875rem 1.125rem 1rem;
+}
+
+/* The end stands on the page itself, so it isn't one more piece. */
+.wall-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  grid-column: span var(--span-2);
+  padding: 0.75rem;
+}
+
+.wall-end h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+  line-height: 1.08;
+}
+
+.wall-end p {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.wall-tile .film {
+  transition: scale var(--a63-motion-duration-slow) var(--a63-motion-ease-standard);
 }
 
 .film {
@@ -500,9 +518,13 @@
     grid-auto-rows: 15.5rem;
   }
 
-  .wall li:nth-child(14n + 1) {
+  .wall li[data-large] {
     grid-row: span 2;
     block-size: auto;
+  }
+
+  .wall-end {
+    grid-column: span var(--span-3);
   }
 
   .wall-tile {
@@ -513,6 +535,10 @@
 @media (min-width: 960px) {
   .wall {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wall-end {
+    grid-column: span var(--span-4);
   }
 
   .filter > :first-child {
@@ -554,6 +580,10 @@
   .wall {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+
+  .wall-end {
+    grid-column: span var(--span-6);
+  }
 }
 
 @media (hover: hover) {
@@ -572,6 +602,11 @@
 
   .wall-tile:hover::after {
     background: var(--lit);
+  }
+
+  /* The work comes a little closer. */
+  .wall-tile:hover .film {
+    scale: 1.03;
   }
 }
 
@@ -608,7 +643,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--a63-spacing-item);
-  padding: 0.5rem 0.25rem 0;
+  padding: 0.5rem 0 0;
 }
 
 .work-bar > :only-child {
@@ -617,6 +652,14 @@
 
 .work-words {
   gap: 1rem;
+}
+
+.work-words > .muted {
+  margin-block-end: -0.5rem;
+}
+
+.work-words .prompt {
+  background: var(--dent);
 }
 
 @media (min-width: 960px) {
@@ -630,13 +673,28 @@
     min-block-size: 0;
   }
 
+  /* The close button ends where the words end, and stands on the line of the date. */
+  .opened[data-kind='Explore'] .opened-in {
+    --side: 1.5rem;
+  }
+
   .work-words {
     justify-content: flex-end;
-    padding: 1.5rem;
+    padding: 1.75rem 1.5rem 1.5rem;
   }
 
   .work-words h2 {
     font-size: 2.5rem;
+  }
+
+  /* The film decides how tall it is, and a long prompt scrolls. */
+  .opened .work-words .prompt {
+    flex-basis: 0px;
+  }
+
+  /* With a prompt the words start at the top and the prompt takes the rest, as in a tip. */
+  .work-words:has(.prompt) {
+    justify-content: flex-start;
   }
 }
 
