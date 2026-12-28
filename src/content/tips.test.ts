@@ -12,6 +12,7 @@ const file = (added: string, approved?: string) => ({
     line: '',
     why: '',
     prompt: '',
+    film: { before: '', after: [] },
   } satisfies TipFile,
   Demo: () => null,
 })
@@ -19,14 +20,23 @@ const numbers = (tips: ReturnType<typeof tipsFrom>) =>
   Object.fromEntries(tips.map(tip => [tip.id, tip.number]))
 
 describe('the tips', () => {
-  it('have an address that can be typed, a problem, a claim and a prompt', () => {
+  it('have an address that can be typed, a problem, a claim, a prompt and a film', () => {
     const tips = visibleTips(true)
     expect(tips.length).toBeGreaterThan(0)
     for (const tip of tips) {
       expect(tip.id).toMatch(/^[a-z]+(-[a-z]+)*$/)
       expect(tip.added).toMatch(/^\d{4}-\d\d-\d\d \d\d:\d\d$/)
       expect(tip.approved ?? '2026-01-01').toMatch(/^\d{4}-\d\d-\d\d$/)
-      for (const text of [tip.title, tip.line, tip.why, tip.prompt]) expect(text).not.toBe('')
+      expect(tip.film.after.length).toBeGreaterThan(0)
+      for (const text of [
+        tip.title,
+        tip.line,
+        tip.why,
+        tip.prompt,
+        tip.film.before,
+        ...tip.film.after,
+      ])
+        expect(text).not.toBe('')
     }
   })
 

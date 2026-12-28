@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@atom63/ui-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto } from '@/lib/auto'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { Choice, DemoFrame } from '@/components/demo-frame'
 import { Pointer } from '@/components/pointer'
@@ -14,6 +14,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [320, 268],
+  film: {
+    before: 'A link says there’s a page. It doesn’t say if it’s worth the click.',
+    after: ['So I show the page on hover, before you leave.'],
+  },
   title: 'Show where a link goes before the click',
   line: 'An underline says there’s a page. It doesn’t say if it’s worth leaving for.',
   why: 'My notes are full of links, and each one asks you to leave. So on hover I show a small card with a picture of the page, its name and one line about it. You decide without losing your place. The picture is a screenshot I save with the site, so it’s there at once and nobody else’s server hears about the hover.',
@@ -44,14 +48,22 @@ export function Demo() {
   const [drawn, setDrawn] = useState(false)
   const [open, setOpen] = useState(false)
   const link = useRef<HTMLElement>(null)
-  const { auto } = useAuto([
-    () => setDrawn(true),
-    () => setVersion('Preview'),
-    // It stays open a second step.
-    () => setDrawn(true),
-    () => setDrawn(false),
-    () => setVersion('Plain link'),
-  ])
+  const { auto } = useAuto(
+    [
+      () => setDrawn(true),
+      () => setVersion('Preview'),
+      // It stays open a second step.
+      () => setDrawn(true),
+      () => setDrawn(false),
+      () => setVersion('Plain link'),
+    ],
+    [
+      [1000, () => setDrawn(true)],
+      [3600, () => setDrawn(false)],
+      [FILM.turn, () => setVersion('Preview')],
+      [FILM.turn + 500, () => setDrawn(true)],
+    ]
+  )
   const on = near || drawn
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@atom63/ui-react'
 import { ChevronRight, Ellipsis } from 'lucide-react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto, useFilm } from '@/lib/auto'
 import { Choice, DemoFrame, Measured } from '@/components/demo-frame'
 import { Pointer } from '@/components/pointer'
 import type { TipFile } from '@/content/tips'
@@ -12,6 +12,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Vibecoding',
   size: [310, 200],
+  film: {
+    before: 'Five things you can press. Only Invite answers the pointer.',
+    after: ['I ask for a hover on every control. Now all five answer.'],
+  },
   title: 'Ask for a hover on everything you can press',
   line: 'Agents give the main button a hover and leave the rest dead.',
   why: 'I kept finding rows, icons and links that did nothing under the pointer, so I couldn’t tell what was a control. Now I ask for it on every control at once, and a script points at each one and fails if nothing changes. Hover only goes on devices that have one, or a tap on a phone leaves it stuck.',
@@ -40,6 +44,7 @@ export function Demo() {
   const [own, setOwn] = useState<Part>()
   const [run, setRun] = useState(false)
   const { playing } = useAuto()
+  const film = useFilm()
   const target = useRef<HTMLElement>(null)
   const parts = useRef<Partial<Record<Part, HTMLElement | null>>>({})
   const going = playing || run
@@ -52,12 +57,13 @@ export function Demo() {
         if (next < PARTS.length) return setStop(next)
         setStop(undefined)
         setRun(false)
-        if (playing) setVersion(version === 'Asked for' ? 'Left alone' : 'Asked for')
+        if (film) setVersion('Asked for')
+        else if (playing) setVersion(version === 'Asked for' ? 'Left alone' : 'Asked for')
       },
-      stop === undefined ? 0 : STAY
+      stop === undefined ? 0 : film ? FILM.turn / PARTS.length : STAY
     )
     return () => clearTimeout(timer)
-  }, [going, playing, stop, version])
+  }, [film, going, playing, stop, version])
 
   const drawn = stop === undefined ? undefined : PARTS[stop]
   useEffect(() => {

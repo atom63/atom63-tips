@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto, useFilm } from '@/lib/auto'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { Choice, DemoFrame } from '@/components/demo-frame'
+import { Pointer } from '@/components/pointer'
 import type { TipFile } from '@/content/tips'
 
 export const tip: TipFile = {
@@ -12,6 +13,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [320, 170],
+  film: {
+    before: 'I pressed copy. Did it work?',
+    after: ['Now the icon turns into a check, and a toast says what was copied.'],
+  },
   title: 'Let a copy answer twice',
   line: 'A copy changes nothing you can see, so the button has to say it worked.',
   why: 'When a copy is silent, the only way to check it is to paste. So I ask for every copy to answer in two places. The icon turns into a check, right where I’m looking, and a toast says what was copied. It’s the same answer for everything that copies.',
@@ -34,12 +39,23 @@ export function Demo() {
   const [copies, setCopies] = useState(0)
   const [fresh, setFresh] = useState(false)
   const [failed, setFailed] = useState(false)
-  const { auto } = useAuto([
-    () => press(),
-    () => setVersion('Answered'),
-    () => press(),
-    () => setVersion('Silent'),
-  ])
+  const film = useFilm()
+  const button = useRef<HTMLButtonElement>(null)
+  const { auto } = useAuto(
+    [() => press(), () => setVersion('Answered'), () => press(), () => setVersion('Silent')],
+    [
+      [1000, () => press()],
+      [2600, () => press()],
+      [
+        FILM.turn,
+        () => {
+          setVersion('Answered')
+          setFresh(false)
+        },
+      ],
+      [FILM.turn + 800, () => press()],
+    ]
+  )
 
   const press = () => {
     setCopies(before => before + 1)
@@ -56,10 +72,10 @@ export function Demo() {
   }
 
   useEffect(() => {
-    if (!fresh) return
+    if (!fresh || film) return
     const timer = setTimeout(() => setFresh(false), STAY)
     return () => clearTimeout(timer)
-  }, [fresh, copies])
+  }, [film, fresh, copies])
 
   const answers = version === 'Answered'
   const said = failed
@@ -83,6 +99,7 @@ export function Demo() {
           <button
             aria-label="Copy the link"
             className="copy-button"
+            ref={button}
             onClick={() => void copy()}
             type="button"
           >
@@ -104,6 +121,7 @@ export function Demo() {
               </motion.span>
             </AnimatePresence>
           </button>
+          {film ? <Pointer on={button} shown /> : null}
         </div>
         <AnimatePresence>
           {fresh && answers ? (

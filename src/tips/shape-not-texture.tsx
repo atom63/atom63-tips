@@ -10,6 +10,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [320, 210],
+  film: {
+    before: 'I asked for a paper ticket. The agent added paper grain.',
+    after: ['A thick edge, real holes and one shadow. No texture needed.'],
+  },
   title: 'Make it physical with shape, not texture',
   line: 'Ask for a paper ticket and the agent adds paper grain.',
   why: 'I like interfaces that feel like real things, but I didn’t like the paper texture that came with them. What makes a ticket feel like a ticket is its shape. I keep the surface clean and ask for an edge with thickness, holes that show what’s behind, and one shadow that follows the outline.',

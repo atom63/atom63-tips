@@ -19,7 +19,12 @@ interface DemoFrameProps {
 /** What every demo stands on: a stage, and under it the controls. On a card there's only the stage. */
 export function DemoFrame({ children, controls, readout, sentence, stageRef }: DemoFrameProps) {
   const { auto } = useAuto()
-  if (auto) return <div className="stage">{children}</div>
+  if (auto)
+    return (
+      <div className="stage" ref={stageRef}>
+        {children}
+      </div>
+    )
   return (
     <div className="demo">
       <Fit ref={stageRef}>{children}</Fit>

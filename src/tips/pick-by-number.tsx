@@ -12,6 +12,13 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Vibecoding',
   size: [340, 250],
+  film: {
+    before: 'The agent guessed what I didn’t like. Three rounds, all wrong.',
+    after: [
+      'So I asked for six looks, each with a number.',
+      'My whole reply was “5”. That was the style.',
+    ],
+  },
   title: 'Can’t say what’s wrong? Ask for a numbered board',
   line: 'I knew it was wrong. I didn’t know the word for it.',
   why: 'I was looking for a drawing style, and every round came back wrong. The agent guessed why, changed that, and missed again. Then I got a board: a row of looks that had nothing in common, each with a number. I answered with one number, and that was the style. Now I ask for the board first.',

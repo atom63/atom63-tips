@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, glide, useAuto } from '@/lib/auto'
 import { Choice, DemoFrame, Measured } from '@/components/demo-frame'
 import type { TipFile } from '@/content/tips'
 
@@ -9,6 +9,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [320, 236],
+  film: {
+    before: 'More rows, so a scrollbar shows up. It pushes every price 15px.',
+    after: ['Now it floats on top of the list. Nothing moves.'],
+  },
   title: 'Float the scrollbar over the content',
   line: 'A scrollbar that takes a track pushes everything when it shows up.',
   why: 'My page jumped sideways every time a card opened, because the scrollbar went away and gave its width back. You may never see it on a Mac trackpad, but it’s there with a mouse and on Windows. Now the bar floats over the content, shows while I scroll or point at the area, and takes no width at all.',
@@ -47,15 +51,33 @@ export function Demo() {
   const [recent, setRecent] = useState(false)
   const [thumb, setThumb] = useState({ top: 0, size: 1 })
   const area = useRef<HTMLDivElement>(null)
-  const { auto } = useAuto([
-    () => setAmount('9 rows'),
-    () => setAmount('3 rows'),
-    () => setBar('Floats'),
-    () => setAmount('9 rows'),
-    () => scroll(),
-    () => setAmount('3 rows'),
-    () => setBar('Takes a track'),
-  ])
+  const { auto } = useAuto(
+    [
+      () => setAmount('9 rows'),
+      () => setAmount('3 rows'),
+      () => setBar('Floats'),
+      () => setAmount('9 rows'),
+      () => scroll(),
+      () => setAmount('3 rows'),
+      () => setBar('Takes a track'),
+    ],
+    [
+      [1200, () => setAmount('9 rows')],
+      [2300, () => setAmount('3 rows')],
+      [3200, () => setAmount('9 rows')],
+      [
+        FILM.turn,
+        () => {
+          setBar('Floats')
+          setAmount('3 rows')
+        },
+      ],
+      [FILM.turn + 900, () => setAmount('9 rows')],
+      ...glide(FILM.turn + 1700, FILM.turn + 4200, part =>
+        area.current?.scrollTo({ top: 200 * part })
+      ),
+    ]
+  )
 
   const scroll = () => area.current?.scrollTo({ behavior: 'smooth', top: 200 })
   const measure = useCallback(() => {
