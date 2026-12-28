@@ -1,0 +1,65 @@
+# ATOM63 Tips
+
+What I ask agents for, and what I make with them, at [tips.atom63.io](https://tips.atom63.io). A tip is a claim, a demo to
+play with, and a prompt for your agent.
+
+## Run it
+
+```bash
+pnpm install
+pnpm dev          # http://localhost:6320, drafts included
+pnpm check        # format, lint, craft rules, tests, build
+pnpm check:pages  # every page and demo in a real browser; screenshots go to page-shots/
+```
+
+`pnpm check:pages` needs Chromium once: `pnpm exec playwright install chromium`.
+
+## Add a tip
+
+Add one file, `src/tips/<address>.tsx`. It exports `tip`, the words, and `Demo`, a component; the ones there show how.
+Style the demo with Tailwind classes and design tokens. The number, the colour, the tile, the page and the link follow
+from the file.
+
+A tip stays a draft, off the live site, until it has an `approved` date. Then make its pictures and commit the one in
+`public/share`:
+
+```bash
+pnpm share <address>   # the picture for links, and a picture and a film to post in share/ (needs ffmpeg)
+```
+
+A tip noted during other work starts as a private draft: [docs/drafts.md](docs/drafts.md) says what it holds and how it gets
+here.
+
+A demo that measures something can also get a check in `DEMOS` in `scripts/check-pages.mjs`.
+
+## Add a piece of Explore
+
+Explore is work shown as it is, without a claim: what I tried, and a sentence on what it is. Make its film, then add one
+file, `src/explore/<address>.ts`, that names it. A piece can have several films.
+
+```bash
+pnpm film <address> <film> <video>   # a square film under 1 MB and its still, in public/explore (needs ffmpeg)
+```
+
+It's a draft until it has an `approved` date, like a tip. Its first still is the picture for links.
+
+Work that was just posted goes up like this, in one sitting on the machine that holds its videos:
+
+1. Run `pnpm film` on each video of the post, the files exactly as they were posted.
+2. Write the file. `line` says what the post said, tidied and in plain English, and adds no claim. `alt` says what happens
+   in each film. `made` is the day of the work, not of the post.
+3. Show the owner the still, the title and the line. Nothing is committed before their yes, which goes into `approved`.
+4. Run `pnpm check` and `pnpm check:pages`, commit the file with its films and stills, and open the pull request.
+
+## Where things are
+
+- `src/tips`: the tips. They know nothing about how they're shown.
+- `src/explore`: the pieces of Explore.
+- `src/wall`: the wall, an opened piece, and the card in the pictures.
+
+It's made with React, TanStack Router and the [Atom63 design system](https://github.com/atom63/atom63-design-system).
+
+## License
+
+The code is under the [MIT license](LICENSE). The text of the tips, the pieces of Explore and the ATOM63 name and logo are
+not: all rights reserved.
