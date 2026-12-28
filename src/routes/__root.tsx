@@ -11,9 +11,9 @@ import { Message } from '@/components/message'
 const offerUpdate = () => {
   toast.info('A new version is available', {
     id: APP_UPDATE_TOAST_ID,
+    // No second line: the button already says what to do.
     action: { label: 'Refresh', onClick: () => window.location.reload() },
     closeButton: true,
-    description: 'Refresh to get the latest version.',
     duration: Number.POSITIVE_INFINITY,
     position: 'bottom-center',
   })
