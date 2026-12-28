@@ -257,7 +257,7 @@ async function checkDemo(id) {
   const page = await open({}, id)
   await page.goto(`${origin}/${id}`, { waitUntil: 'networkidle' })
   // The wall holds the demo too, playing by itself.
-  await page.evaluate(() => document.querySelector('.wall').remove())
+  await page.locator('.wall').evaluate(wall => wall.remove())
   try {
     await DEMOS[id](page)
   } catch (error) {
