@@ -12,6 +12,7 @@ import { build, preview } from 'vite'
 
 const outDir = 'node_modules/.pages-dist'
 const shots = 'page-shots'
+const AT_ONCE = 6
 const SIZES = [
   { name: 'phone-light', width: 390, dark: false },
   { name: 'phone-dark', width: 360, dark: true },
@@ -34,6 +35,25 @@ mkdirSync(shots)
 
 const problems = []
 const expect = (ok, message) => ok || problems.push(message)
+
+/** Whether something comes true. Waiting for it, not for a fixed time, is what a busy machine needs. */
+async function until(holds, most = 5000) {
+  const end = Date.now() + most
+  while (!(await holds())) {
+    if (Date.now() > end) return false
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+  return true
+}
+
+/** Runs the checks a few at a time: with all of them at once, each new tip slows every other one down. */
+async function inTurn(checks) {
+  const left = [...checks]
+  const next = async () => {
+    for (let check = left.shift(); check; check = left.shift()) await check()
+  }
+  await Promise.all(Array.from({ length: AT_ONCE }, next))
+}
 
 async function open(options, name) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options })
@@ -253,12 +273,11 @@ const DEMOS = {
         )
       })
     await page.getByRole('radio', { name: 'Less the gap' }).click()
-    // The corners ease to their new radius, which takes longer on a busy machine.
-    let [outer, gap, inner] = await measure()
-    for (let wait = 0; wait < 20 && inner !== outer - gap; wait++) {
-      await page.waitForTimeout(100)
-      ;[outer, gap, inner] = await measure()
-    }
+    await until(async () => {
+      const [outer, gap, inner] = await measure()
+      return inner === outer - gap
+    })
+    const [outer, gap, inner] = await measure()
     expect(inner === outer - gap, `nested-corners: ${outer} - ${gap} came to ${inner}`)
   },
   async 'every-hover'(page) {
@@ -270,8 +289,7 @@ const DEMOS = {
     expect((await fill()) === rest, 'every-hover: the row left alone answers')
     await page.getByRole('radio', { name: 'Asked for' }).click()
     await row.hover()
-    await page.waitForTimeout(300)
-    expect((await fill()) !== rest, 'every-hover: the row doesn’t answer')
+    expect(await until(async () => (await fill()) !== rest), 'every-hover: the row doesn’t answer')
   },
   async 'copy-answer'(page) {
     const copy = page.getByRole('button', { name: 'Copy the link' })
@@ -283,13 +301,14 @@ const DEMOS = {
     await page.locator('.copy-toast').waitFor({ state: 'detached' })
   },
   async 'second-mode'(page) {
-    const contrast = async mode => {
-      await page.getByRole('radio', { name: mode }).click()
-      await page.waitForTimeout(200)
-      return Number.parseFloat(await page.locator('.measured').innerText())
-    }
-    expect((await contrast('Dark')) < 1.5, 'second-mode: the lines show on dark')
-    expect((await contrast('Coffee')) > 7, 'second-mode: the lines don’t show on coffee')
+    const contrast = async () => Number.parseFloat(await page.locator('.measured').innerText())
+    await page.getByRole('radio', { name: 'Dark' }).click()
+    expect(await until(async () => (await contrast()) < 1.5), 'second-mode: the lines show on dark')
+    await page.getByRole('radio', { name: 'Coffee' }).click()
+    expect(
+      await until(async () => (await contrast()) > 7),
+      'second-mode: the lines don’t show on coffee'
+    )
   },
   async 'shape-not-texture'(page) {
     await page.getByRole('radio', { name: 'Shape' }).click()
@@ -313,11 +332,15 @@ const DEMOS = {
     const right = () => price.evaluate(el => el.getBoundingClientRect().right)
     const before = await right()
     await page.getByRole('radio', { name: '9 rows' }).click()
-    await page.waitForTimeout(200)
-    expect((await right()) < before, 'floating-scrollbar: a track takes no width')
+    expect(
+      await until(async () => (await right()) < before),
+      'floating-scrollbar: a track takes no width'
+    )
     await page.getByRole('radio', { name: 'Floats' }).click()
-    await page.waitForTimeout(200)
-    expect((await right()) === before, 'floating-scrollbar: a floating bar moves the amounts')
+    expect(
+      await until(async () => (await right()) === before),
+      'floating-scrollbar: a floating bar moves the amounts'
+    )
   },
   async 'pick-by-number'(page) {
     await page.getByRole('radio', { name: 'Show a board' }).click()
@@ -329,9 +352,8 @@ const DEMOS = {
     await page.waitForTimeout(400)
     await page.locator('.readout').getByText('0px', { exact: true }).waitFor()
     await page.getByRole('radio', { name: 'border' }).click()
-    await page.waitForTimeout(400)
-    const grew = Number.parseInt(await page.locator('.measured').innerText(), 10)
-    expect(grew > 0, 'outlines: a border doesn’t move anything')
+    const grew = async () => Number.parseInt(await page.locator('.measured').innerText(), 10)
+    expect(await until(async () => (await grew()) > 0), 'outlines: a border doesn’t move anything')
   },
 }
 
@@ -414,10 +436,7 @@ const strips = page =>
 async function checkTheme() {
   const page = await open({ colorScheme: 'light' }, 'theme')
   const isDark = () => page.evaluate(() => document.documentElement.classList.contains('dark'))
-  const press = async name => {
-    await page.getByRole('button', { name }).click()
-    await page.waitForTimeout(600)
-  }
+  const press = name => page.getByRole('button', { name }).click()
   // The theme at the first paint, before the app has run.
   await page.addInitScript(() => {
     new MutationObserver((_, watch) => {
@@ -429,7 +448,7 @@ async function checkTheme() {
   await page.goto(origin, { waitUntil: 'networkidle' })
   expect(!(await isDark()), 'the theme doesn’t follow a light system')
   await press('Switch to dark mode')
-  expect(await isDark(), 'the toggle doesn’t turn the page dark')
+  expect(await until(isDark), 'the toggle doesn’t turn the page dark')
   await page.reload({ waitUntil: 'networkidle' })
   expect(
     (await page.evaluate(() => window.firstTheme)) === 'dark',
@@ -437,9 +456,9 @@ async function checkTheme() {
   )
   await page.getByRole('button', { name: 'Switch to light mode' }).waitFor()
   await press('Switch to light mode')
+  expect(await until(async () => !(await isDark())), 'the toggle doesn’t turn the page light')
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.waitForTimeout(200)
-  expect(await isDark(), 'back on the system’s theme, the page doesn’t follow it')
+  expect(await until(isDark), 'back on the system’s theme, the page doesn’t follow it')
   await page.context().close()
 }
 
@@ -507,18 +526,22 @@ async function checkWay() {
   const address = () => new URL(page.url()).pathname
 
   await page.getByRole('radio', { name: 'Product' }).click()
-  await page.waitForTimeout(400)
+  // What doesn't match fades out before it goes.
+  await until(async () => (await tiles.count()) < ids.length)
   const some = await tiles.count()
   expect(some > 0 && some < ids.length, `filter: ${some} of ${count} pieces under Product`)
   await page.getByRole('searchbox').fill('luminance')
-  await page.waitForTimeout(400)
-  expect((await tiles.count()) === 1, 'search: “luminance” should find one tip')
+  expect(
+    await until(async () => (await tiles.count()) === 1),
+    'search: “luminance” should find one tip'
+  )
   await page.getByRole('searchbox').fill('no such words')
   await page.getByText('Nothing matches that.').waitFor()
   await page.getByRole('button', { name: 'Clear the search' }).click()
   expect((await page.getByRole('searchbox').inputValue()) === '', 'the search doesn’t clear')
   await page.getByRole('searchbox').fill('no such words')
   await page.getByRole('button', { name: 'Show everything' }).click()
+  expect(await until(async () => (await tiles.count()) === count), 'not everything comes back')
   await page.waitForTimeout(500)
 
   // From the end of the wall, to see that it stays where it was.
@@ -641,37 +664,38 @@ async function checkFilms() {
     )
   await page.goto(origin, { waitUntil: 'networkidle' })
   await page.getByRole('radio', { name: 'Explore' }).click()
-  await page.waitForTimeout(800)
-  // The others fade out first, which takes longer on a busy machine.
-  await page
-    .waitForFunction(most => document.querySelectorAll('.wall-tile').length <= most, work.length)
-    .catch(() => undefined)
-  const tiles = await page.locator('.wall-tile').count()
-  expect(tiles === work.length, `films: ${tiles} of ${work.length} pieces under Explore`)
+  // The others fade out before they go.
+  const tiles = page.locator('.wall-tile')
+  await until(async () => (await tiles.count()) === work.length)
+  const shown = await tiles.count()
+  expect(shown === work.length, `films: ${shown} of ${work.length} pieces under Explore`)
+  const right = all => all.some(film => film.seen) && all.every(film => film.plays === film.seen)
+  await until(async () => right(await films()))
   const all = await films()
   expect(
-    all.some(film => film.seen) && all.every(film => film.plays === film.seen),
+    right(all),
     `films: the ones that play aren’t the ones on the screen: ${JSON.stringify(all)}`
   )
 
   await page.locator('[data-tip="cuts-that-melt"]').click()
-  await page.waitForTimeout(800)
   const playing = async () => (await films()).filter(film => film.plays).length
-  expect((await playing()) === 1, 'films: only the open one should play')
-  await page.getByRole('radio', { name: 'Heat' }).click()
+  await page.locator('.opened').waitFor()
   await page.waitForTimeout(800)
-  const source = await page.locator('.opened video').getAttribute('src')
-  expect(source?.endsWith('-heat.mp4'), `films: Heat shows ${source}`)
+  expect(await until(async () => (await playing()) === 1), 'films: only the open one should play')
+  await page.getByRole('radio', { name: 'Heat' }).click()
+  const source = () => page.locator('.opened video').last().getAttribute('src')
+  await until(async () => (await source())?.endsWith('-heat.mp4'))
+  expect((await source())?.endsWith('-heat.mp4'), `films: Heat shows ${await source()}`)
+  // The film before it leaves first.
+  await until(async () => (await page.locator('.opened video').count()) === 1)
   await page.getByRole('button', { name: 'Pause' }).click()
-  await page.waitForTimeout(300)
-  expect((await playing()) === 0, 'films: Pause doesn’t stop it')
+  expect(await until(async () => (await playing()) === 0), 'films: Pause doesn’t stop it')
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload({ waitUntil: 'networkidle' })
   expect((await playing()) === 0, 'films: one plays by itself with reduced motion')
   await page.getByRole('button', { name: 'Play' }).click()
-  await page.waitForTimeout(300)
-  expect((await playing()) === 1, 'films: Play doesn’t start it')
+  expect(await until(async () => (await playing()) === 1), 'films: Play doesn’t start it')
   await page.context().close()
 }
 
@@ -697,9 +721,8 @@ async function checkLoading() {
   )
   arrive()
   await film.locator('img[data-ready]:not(.film-blur)').waitFor()
-  await page.waitForTimeout(300)
   expect(
-    (await film.getAttribute('data-waiting')) === null,
+    await until(async () => (await film.getAttribute('data-waiting')) === null),
     'loading: it still waits with the picture there'
   )
   await page.context().close()
@@ -707,17 +730,17 @@ async function checkLoading() {
 
 // Alone, because the bar shows for less than a second and a busy machine can miss it.
 await checkScrollbars()
-await Promise.all([
-  checkFilms(),
-  checkLoading(),
-  checkUpdate(),
-  checkWay(),
-  checkLight(),
-  checkTheme(),
-  checkHover('/'),
-  ...Object.keys(DEMOS).map(checkDemo),
+await inTurn([
+  checkFilms,
+  checkLoading,
+  checkUpdate,
+  checkWay,
+  checkLight,
+  checkTheme,
+  () => checkHover('/'),
+  ...Object.keys(DEMOS).map(id => () => checkDemo(id)),
+  ...[...ids, ...work].map(id => () => checkHover(`/${id}`)),
 ])
-await Promise.all([...ids, ...work].map(id => checkHover(`/${id}`)))
 
 await browser.close()
 await server.close()
