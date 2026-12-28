@@ -515,7 +515,13 @@ async function checkUpdate() {
   await page.keyboard.press('Enter')
   await offer.waitFor({ state: 'detached' })
 
-  await Promise.all([checked(), page.reload()])
+  // Closed is an answer to that deploy, not to the next one.
+  const back = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await Promise.all([checked(), back()])
+  await page.waitForTimeout(500)
+  expect((await offer.count()) === 0, 'update: the deploy it was closed on is offered again')
+  live = 'the-one-after'
+  await Promise.all([checked(), back()])
   await offer.waitFor()
   live = null
   const loaded = page.waitForEvent('load')

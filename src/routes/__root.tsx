@@ -1,5 +1,5 @@
-import { Button, toast, Toaster } from '@atom63/ui-react'
-import { APP_UPDATE_TOAST_ID, useAppUpdate } from '@atom63/ui-react/inform/react'
+import { Button, Toaster } from '@atom63/ui-react'
+import { useAppUpdate } from '@atom63/ui-react/inform/react'
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { MotionConfig } from 'motion/react'
 
@@ -7,24 +7,15 @@ import { ThemeProvider } from '@/lib/theme'
 import { PageScrollbar } from '@/wall/page-scrollbar'
 import { Message } from '@/components/message'
 
-/** It stays until it is answered, so it can be closed, and it keeps clear of the top of the wall. */
-const offerUpdate = () => {
-  toast.info('A new version is available', {
-    id: APP_UPDATE_TOAST_ID,
-    // No second line: the button already says what to do.
-    action: { label: 'Refresh', onClick: () => window.location.reload() },
-    closeButton: true,
-    duration: Number.POSITIVE_INFINITY,
-    position: 'bottom-center',
-  })
-}
-
 function Root() {
   // An open tab hears of a new deploy, and its reader chooses when to load it.
   useAppUpdate({
     buildId: import.meta.env.A63_BUILD_ID,
     enabled: import.meta.env.PROD,
-    onUpdate: offerUpdate,
+    // No second line: the button already says what to do.
+    description: '',
+    // Clear of the top of the wall, where Follow is.
+    position: 'bottom-center',
   })
 
   return (
