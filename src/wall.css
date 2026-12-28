@@ -270,7 +270,7 @@
 }
 
 .wall li[data-large] .wall-tile {
-  padding: 1.125rem;
+  padding: 1rem;
 }
 
 .wall li[data-large] .wall-tile > span {
@@ -308,11 +308,11 @@
 }
 
 .wall-tile[data-kind='Explore'] > span {
-  padding: 0.625rem 0.75rem;
+  padding: 0.75rem;
 }
 
 .wall li[data-large] .wall-tile[data-kind='Explore'] > span {
-  padding: 0.875rem 1.125rem 1rem;
+  padding: 1rem;
 }
 
 /* The end stands on the page itself, so it isn't one more piece. */
@@ -574,8 +574,15 @@
     grid-column: 3 / -1;
   }
 
-  .wall-tile {
+  .wall-tile,
+  .wall-tile[data-kind='Explore'] > span {
     padding: 0.875rem;
+  }
+
+  /* The words of the large ones line up with the headline's. */
+  .wall li[data-large] .wall-tile:not([data-kind='Explore']),
+  .wall li[data-large] .wall-tile[data-kind='Explore'] > span {
+    padding: 1.25rem;
   }
 }
 
