@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Button } from '@atom63/ui-react'
-import { Pause, Play } from 'lucide-react'
+import { LoaderCircle, Pause, Play } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 import { Choice } from '@/components/demo-frame'
@@ -29,7 +29,10 @@ export function Work({ explore }: { explore: Explore }) {
   const { id, films, line, made, prompt, title } = explore
   const [name, setName] = useState(films[0].name)
   const [playing, setPlaying] = useState(!useReducedMotion())
+  /** The films that have moved. Until then it's a still, and the button says the film is on its way. */
+  const [started, setStarted] = useState<readonly string[]>([])
   const film = films.find(one => one.name === name) ?? films[0]
+  const state = !playing ? 'paused' : started.includes(film.file) ? 'playing' : 'loading'
 
   return (
     <>
@@ -43,7 +46,13 @@ export function Work({ explore }: { explore: Explore }) {
               key={film.file}
               transition={{ duration: 0.2 }}
             >
-              <Film film={film} id={id} playing={playing} />
+              <Film
+                film={film}
+                id={id}
+                onRefused={() => setPlaying(false)}
+                onStarted={() => setStarted(before => [...before, film.file])}
+                playing={playing}
+              />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -57,6 +66,7 @@ export function Work({ explore }: { explore: Explore }) {
             />
           ) : null}
           <Button
+            aria-busy={state === 'loading'}
             aria-label={playing ? 'Pause' : 'Play'}
             onClick={() => setPlaying(!playing)}
             size="icon"
@@ -68,10 +78,12 @@ export function Work({ explore }: { explore: Explore }) {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.6, transition: LEAVE }}
                 initial={{ opacity: 0, scale: 0.6 }}
-                key={String(playing)}
+                key={state}
                 transition={MOVE}
               >
-                {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+                {state === 'paused' ? <Play aria-hidden /> : null}
+                {state === 'playing' ? <Pause aria-hidden /> : null}
+                {state === 'loading' ? <LoaderCircle aria-hidden className="loader" /> : null}
               </motion.span>
             </AnimatePresence>
           </Button>

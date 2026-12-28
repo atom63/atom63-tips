@@ -590,8 +590,39 @@ async function checkFilms() {
   await page.context().close()
 }
 
+/** On a slow connection a tile shows a blur of its picture, and says so, until the picture is there. */
+async function checkLoading() {
+  const page = await open({ viewport: { width: 390, height: 844 } }, 'loading')
+  let arrive
+  const slow = new Promise(resolve => {
+    arrive = resolve
+  })
+  await page.route('**/explore/*', async route => {
+    await slow
+    await route.continue().catch(() => undefined)
+  })
+  await page.goto(origin, { waitUntil: 'domcontentloaded' })
+  const film = page.locator('.film').first()
+  await film.waitFor()
+  const blur = await film.locator('.film-blur').evaluate(el => el.naturalWidth)
+  expect(blur > 0, 'loading: a picture on its way has no blur')
+  expect(
+    (await film.getAttribute('data-waiting')) !== null,
+    'loading: a picture on its way isn’t shown as one'
+  )
+  arrive()
+  await film.locator('img[data-ready]:not(.film-blur)').waitFor()
+  await page.waitForTimeout(300)
+  expect(
+    (await film.getAttribute('data-waiting')) === null,
+    'loading: it still waits with the picture there'
+  )
+  await page.context().close()
+}
+
 await Promise.all([
   checkFilms(),
+  checkLoading(),
   checkUpdate(),
   checkWay(),
   checkLight(),

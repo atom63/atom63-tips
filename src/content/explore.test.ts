@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { type ExploreFile, exploreFrom, filmPath, visibleExplore } from './explore'
+import { blurOf, type ExploreFile, exploreFrom, filmPath, visibleExplore } from './explore'
 import { mix } from './pieces'
 import { visibleTips } from './tips'
 
@@ -29,6 +29,7 @@ describe('the pieces of Explore', () => {
       for (const text of [title, line, ...films.map(film => film.alt)]) expect(text).not.toBe('')
       for (const film of films) {
         expect(existsSync(`public/${filmPath(id, film, 'jpg')}`), `${id} ${film.file}`).toBe(true)
+        expect(blurOf(id, film), `${id} ${film.file}`).toMatch(/^data:image/)
         expect(statSync(`public/${filmPath(id, film, 'mp4')}`).size).toBeLessThanOrEqual(MOST)
       }
     }

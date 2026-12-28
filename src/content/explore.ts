@@ -5,6 +5,8 @@
  * `pnpm film` makes its films. Like a tip, a piece without an `approved` date is a draft.
  */
 
+import blurs from './blurs.gen.json'
+
 export const EXPLORE = 'Explore'
 
 export interface Film {
@@ -51,6 +53,11 @@ export function exploreFrom(files: ExploreFiles, drafts: boolean): Explore[] {
 
 export const filmPath = (id: string, { file }: Film, type: 'mp4' | 'jpg') =>
   `explore/${id}-${file}.${type}`
+
+const BLURS: Record<string, string | undefined> = blurs
+
+/** The first frame in a few pixels, which is in the page itself and holds its place until the frame is there. */
+export const blurOf = (id: string, { file }: Film) => BLURS[`${id}-${file}`]
 
 const FILES = import.meta.glob<ExploreFiles[string]>('../explore/*.ts', { eager: true })
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-import { type Film as FilmFile, filmPath } from '@/content/explore'
+import { blurOf, type Film as FilmFile, filmPath } from '@/content/explore'
 
 interface FilmProps {
   id: string
@@ -8,11 +8,21 @@ interface FilmProps {
   playing: boolean
   /** On the wall the title says what it is. */
   silent?: boolean
+  /** It moves for the first time. */
+  onStarted?: () => void
+  /** The browser doesn't let it play by itself, to save power for one. */
+  onRefused?: () => void
 }
 
-/** A film of a piece. It only loads once it plays, and until then it's its first frame. */
-export function Film({ id, film, playing, silent }: FilmProps) {
+/** A film of a piece. It only loads once it plays, and until then it's its first frame, over a blur of that frame. */
+export function Film({ id, film, playing, silent, onStarted, onRefused }: FilmProps) {
   const video = useRef<HTMLVideoElement>(null)
+  const [still, setStill] = useState<'waiting' | 'ready' | 'failed'>('waiting')
+  const [started, setStarted] = useState(false)
+  const refused = useEffectEvent((error: unknown) => {
+    // Paused before it could start is not a no.
+    if (error instanceof DOMException && error.name === 'NotAllowedError') onRefused?.()
+  })
 
   useEffect(() => {
     const el = video.current
@@ -21,24 +31,41 @@ export function Film({ id, film, playing, silent }: FilmProps) {
       el.pause()
       return
     }
-    // The browser may say no, to save power for one. The first frame stays.
-    el.play().catch(() => undefined)
+    el.play().catch(refused)
   }, [playing])
 
   return (
-    <video
+    <div
       aria-hidden={silent}
       aria-label={silent ? undefined : film.alt}
       className="film"
-      loop
-      muted
-      playsInline
-      poster={import.meta.env.BASE_URL + filmPath(id, film, 'jpg')}
-      preload="none"
-      ref={video}
+      data-waiting={(still === 'waiting' && !started) || undefined}
       role={silent ? undefined : 'img'}
-      src={import.meta.env.BASE_URL + filmPath(id, film, 'mp4')}
-      tabIndex={-1}
-    />
+    >
+      <img alt="" className="film-blur" src={blurOf(id, film)} />
+      <img
+        alt=""
+        data-ready={still === 'ready' || undefined}
+        decoding="async"
+        onError={() => setStill('failed')}
+        onLoad={() => setStill('ready')}
+        src={import.meta.env.BASE_URL + filmPath(id, film, 'jpg')}
+      />
+      <video
+        data-ready={started || undefined}
+        loop
+        muted
+        onPlaying={() => {
+          if (started) return
+          setStarted(true)
+          onStarted?.()
+        }}
+        playsInline
+        preload="none"
+        ref={video}
+        src={import.meta.env.BASE_URL + filmPath(id, film, 'mp4')}
+        tabIndex={-1}
+      />
+    </div>
   )
 }

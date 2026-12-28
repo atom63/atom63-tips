@@ -342,9 +342,61 @@
 .film {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+
+/* A blur that's in the page itself, then the still, then the film. Each fades in over the one before. */
+.film > * {
+  position: absolute;
+  inset: 0;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+
+.film > :is(img, video):not(.film-blur) {
+  opacity: 0;
+  transition: opacity var(--a63-motion-duration-normal) var(--a63-motion-ease-standard);
+}
+
+.film > [data-ready]:not(.film-blur) {
+  opacity: 1;
+}
+
+/* Its few pixels end at the edge: a little larger, so the blur has no pale rim. */
+.film-blur {
+  scale: 1.15;
+  filter: blur(12px);
+}
+
+.film[data-waiting] > .film-blur {
+  animation: waiting 1.1s var(--a63-motion-ease-standard) infinite alternate;
+}
+
+@keyframes waiting {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.loader {
+  animation: turn 0.9s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film[data-waiting] > .film-blur {
+    animation: none;
+  }
+
+  .loader {
+    animation-timing-function: steps(8);
+  }
 }
 
 /* Off the screen, and not drawn until it nears it. Scrolled to fast, or brought in by the filter, it fades in. */
