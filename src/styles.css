@@ -35,10 +35,14 @@
 
 :root {
   --display: 'Hedvig Letters Serif', serif;
-  /* Hover and press: a veil of the text colour over what is under it. */
+  --quick: var(--a63-motion-duration-fast) var(--a63-motion-ease-standard);
+}
+
+/* Hover and press: a veil of the text colour over what is under it. The headline's tile has a text colour of its own. */
+:root,
+.wall-head {
   --lit: color-mix(in oklab, var(--a63-text-primary) 7%, transparent);
   --pressed: color-mix(in oklab, var(--a63-text-primary) 12%, transparent);
-  --quick: var(--a63-motion-duration-fast) var(--a63-motion-ease-standard);
 }
 
 body {

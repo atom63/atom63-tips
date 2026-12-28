@@ -133,23 +133,49 @@
 /* ---------- The wall ---------- */
 
 .wall-place {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 0.5rem var(--edge) 2rem;
+  /* Its margin is its gap, so the page is all wall. */
+  padding: var(--a63-spacing-item);
+}
+
+/* The list's pieces stand on the wall themselves, beside the headline. */
+.wall > ul {
+  display: contents;
 }
 
 .wall-head {
+  container-type: inline-size;
+  grid-column: span 2;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: last baseline;
-  gap: 0.75rem 1.5rem;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem;
+  border-radius: calc(var(--radius-2xl) * 1.1);
+  /* Lighter than a dark page, so it stands off that one too. */
+  background: var(--a63-surface-panel);
+  color: var(--a63-text-primary);
+}
+
+.wall-head > .bar {
+  block-size: auto;
+  padding: 0;
+}
+
+.wall-head .bar-link {
+  margin-inline: 0;
+  margin-inline-start: -0.5rem;
 }
 
 .wall-head h1 {
-  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
-  line-height: 1.05;
+  margin-block: auto;
+  padding-block: 1.25rem;
+  font-size: clamp(2.5rem, 10.4cqi, 5.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.wall-head h1 > span {
+  display: block;
+  text-wrap: balance;
 }
 
 .filter {
@@ -166,11 +192,23 @@
   display: none;
 }
 
+.wall > [role='status'] {
+  display: contents;
+}
+
 .no-match {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   justify-items: start;
-  gap: var(--a63-spacing-group);
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.no-match p {
+  font: 400 clamp(1.5rem, 2.5vw, 2.125rem) / 1.08 var(--display);
+  letter-spacing: -0.015em;
 }
 
 .wall {
@@ -527,6 +565,15 @@
     grid-column: span var(--span-3);
   }
 
+  .wall-head {
+    grid-row: span 2;
+    padding: 1.25rem;
+  }
+
+  .no-match {
+    grid-column: 3 / -1;
+  }
+
   .wall-tile {
     padding: 0.875rem;
   }
@@ -539,10 +586,6 @@
 
   .wall-end {
     grid-column: span var(--span-4);
-  }
-
-  .filter > :first-child {
-    flex: 0 0 15rem;
   }
 
   .opened-place {

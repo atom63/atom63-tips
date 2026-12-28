@@ -55,94 +55,99 @@ export function Wall({ pieces, open }: { pieces: Piece[]; open: Piece | undefine
   return (
     <>
       <div inert={open !== undefined}>
-        <Bar />
-        <main className="wall-place" id="main" tabIndex={-1}>
-          <div className="wall-head">
-            <h1>What I ask agents for, and what I make with them</h1>
-            <div className="filter">
-              <InputGroup>
-                <InputGroupAddon>
-                  <Search aria-hidden size={16} />
-                </InputGroupAddon>
-                <InputGroupInput
-                  aria-label="Search the wall"
-                  onChange={event => setWords(event.target.value)}
-                  placeholder="Search"
-                  ref={search}
-                  type="search"
-                  value={words}
-                />
-                <AnimatePresence>
-                  {words ? (
-                    <motion.div
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8, transition: LEAVE }}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      transition={MOVE}
-                    >
-                      <InputGroupAddon align="inline-end">
-                        <InputGroupButton
-                          aria-label="Clear the search"
-                          onClick={() => {
-                            setWords('')
-                            search.current?.focus()
-                          }}
-                          size="icon-xs"
+        <main className="wall-place">
+          <LayoutGroup>
+            <div className="wall">
+              {/* Dark in both themes, so it is the one tile that isn't a piece. */}
+              <div className="wall-head dark" data-a63-mode="dark">
+                <Bar />
+                <h1 id="main" tabIndex={-1}>
+                  <span>What I ask agents for,</span> <span>and what I make with them</span>
+                </h1>
+                <div className="filter">
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <Search aria-hidden size={16} />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      aria-label="Search the wall"
+                      onChange={event => setWords(event.target.value)}
+                      placeholder="Search"
+                      ref={search}
+                      type="search"
+                      value={words}
+                    />
+                    <AnimatePresence>
+                      {words ? (
+                        <motion.div
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8, transition: LEAVE }}
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          transition={MOVE}
                         >
-                          <X aria-hidden />
-                        </InputGroupButton>
-                      </InputGroupAddon>
+                          <InputGroupAddon align="inline-end">
+                            <InputGroupButton
+                              aria-label="Clear the search"
+                              onClick={() => {
+                                setWords('')
+                                search.current?.focus()
+                              }}
+                              size="icon-xs"
+                            >
+                              <X aria-hidden />
+                            </InputGroupButton>
+                          </InputGroupAddon>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </InputGroup>
+                  <SegmentedControl
+                    aria-label="Kind"
+                    items={FILTERS}
+                    onValueChange={value => setKind(String(value))}
+                    value={kind}
+                  />
+                </div>
+              </div>
+              <ul ref={wall}>
+                <AnimatePresence initial={false}>
+                  {found.map((piece, at) => (
+                    <Tile
+                      first={pieces.indexOf(piece) < FIRST}
+                      key={piece.id}
+                      large={isLarge(at, found.length)}
+                      open={piece === open}
+                      playing={!open}
+                      piece={piece}
+                    />
+                  ))}
+                </AnimatePresence>
+                {found.length > 0 ? <End total={found.length} /> : null}
+              </ul>
+              <div role="status">
+                <AnimatePresence>
+                  {found.length === 0 ? (
+                    <motion.div
+                      animate={{ opacity: 1 }}
+                      className="no-match"
+                      exit={{ opacity: 0, transition: LEAVE }}
+                      initial={{ opacity: 0 }}
+                      transition={{ ...MOVE, delay: 0.12 }}
+                    >
+                      <p>Nothing matches that.</p>
+                      <Button
+                        onClick={() => {
+                          setWords('')
+                          setKind(ALL)
+                        }}
+                        variant="outline"
+                      >
+                        Show everything
+                      </Button>
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
-              </InputGroup>
-              <SegmentedControl
-                aria-label="Kind"
-                items={FILTERS}
-                onValueChange={value => setKind(String(value))}
-                value={kind}
-              />
-            </div>
-          </div>
-          <LayoutGroup>
-            <ul className="wall" ref={wall}>
-              <AnimatePresence initial={false}>
-                {found.map((piece, at) => (
-                  <Tile
-                    first={pieces.indexOf(piece) < FIRST}
-                    key={piece.id}
-                    large={isLarge(at, found.length)}
-                    open={piece === open}
-                    playing={!open}
-                    piece={piece}
-                  />
-                ))}
-              </AnimatePresence>
-              {found.length > 0 ? <End total={found.length} /> : null}
-            </ul>
-            <div role="status">
-              <AnimatePresence>
-                {found.length === 0 ? (
-                  <motion.div
-                    animate={{ opacity: 1 }}
-                    className="no-match"
-                    exit={{ opacity: 0, transition: LEAVE }}
-                    initial={{ opacity: 0 }}
-                    transition={{ ...MOVE, delay: 0.12 }}
-                  >
-                    <p>Nothing matches that.</p>
-                    <Button
-                      onClick={() => {
-                        setWords('')
-                        setKind(ALL)
-                      }}
-                      variant="outline"
-                    >
-                      Show everything
-                    </Button>
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
+              </div>
             </div>
           </LayoutGroup>
         </main>
