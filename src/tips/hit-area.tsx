@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto } from '@/lib/auto'
 import { Choice, DemoFrame, Measured } from '@/components/demo-frame'
 import type { TipFile } from '@/content/tips'
 
@@ -10,6 +10,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [230, 100],
+  film: {
+    before: 'My thumb lands just outside the icon. Nothing happens.',
+    after: ['An invisible 44px area takes the tap. The icon stays the same size.'],
+  },
   title: 'Give touch a bigger target, not a bigger button',
   line: '32px buttons look right in a toolbar. A thumb needs 44px.',
   why: 'I used to grow the controls on a touch screen, and the whole layout changed with them. Now the button stays 32px and an invisible area around it takes the tap. Turn it on and tap just outside an icon.',
@@ -40,7 +44,27 @@ export function Demo() {
   const [target, setTarget] = useState<(typeof TARGETS)[number]>('32px')
   const [taps, setTaps] = useState<Tap[]>([])
   const stage = useRef<HTMLDivElement>(null)
-  useAuto([() => setTarget('44px'), () => setTarget('32px')])
+  const tap = (name: string, hit: boolean) => {
+    const el = stage.current
+    const tool = el?.querySelector<HTMLElement>(`[aria-label="${name}"]`)
+    if (!el || !tool) return
+    const box = el.getBoundingClientRect()
+    const at = tool.getBoundingClientRect()
+    const scale = box.width / el.offsetWidth
+    const x = (at.left + at.width / 2 - box.left) / scale
+    const y = (at.bottom - box.top) / scale + 3
+    setTaps(all => [...all, { id: all.length, x, y, hit }])
+  }
+  useAuto(
+    [() => setTarget('44px'), () => setTarget('32px')],
+    [
+      [1100, () => tap('Edit', false)],
+      [2700, () => tap('Download', false)],
+      [FILM.turn, () => setTarget('44px')],
+      [FILM.turn + 700, () => tap('Edit', true)],
+      [FILM.turn + 2100, () => tap('Download', true)],
+    ]
+  )
 
   // On the stage itself, so a tap that misses counts too.
   useEffect(() => {

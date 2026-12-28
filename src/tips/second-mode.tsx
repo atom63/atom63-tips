@@ -11,6 +11,11 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [320, 230],
+  film: {
+    before: 'Black crayon lines disappear on a black page.',
+    after: ['So my second mode is coffee, a warm paper. Every line shows.'],
+    mark: [100, 117, 88, 42],
+  },
   title: 'Your second mode doesn’t have to be dark',
   line: 'My drawings were made for paper. On black, their lines disappeared.',
   why: 'My notes site had a dark mode. But its pictures are crayon drawings with no background, and a black page swallowed their lines. So I replaced dark with coffee, a warm paper that is darker than white. The drawings still work on it, and it feels like the rest of the site.',

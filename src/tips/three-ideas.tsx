@@ -11,6 +11,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Vibecoding',
   size: [400, 184],
+  film: {
+    before: 'I asked for three versions. One layout, three colours.',
+    after: ['Now I ask for three ideas. Each one does a different job.'],
+  },
   title: 'Ask for three ideas, not three versions',
   line: '“Give me three variants” gets the same thing in three colours.',
   why: 'I kept getting one layout, recoloured. Now I say what has to differ: the shape, the content, and what it’s for. The brief in the demo is the same both times: tell me my battery is low.',

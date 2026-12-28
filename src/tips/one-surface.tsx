@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto, useFilm } from '@/lib/auto'
 import { EASE, SLOW } from '@/lib/moves'
 import { Choice, DemoFrame } from '@/components/demo-frame'
 import type { TipFile } from '@/content/tips'
@@ -12,6 +12,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [290, 220],
+  film: {
+    before: 'The panel just turns up near its button.',
+    after: ['Now the button itself grows into the panel.'],
+  },
   title: 'Open a panel out of its button',
   line: 'A panel that appears near a button feels separate. One that grows from it doesn’t.',
   why: 'My first version was a button and a popover. It worked, but it looked like something turned up nearby. So I made them one surface that changes size. The content is already at its final width, so no text moves while it opens. Press Display, then try it slowly.',
@@ -36,10 +40,19 @@ const SETTINGS = [
 ]
 
 export function Demo() {
+  const film = useFilm()
   const [version, setVersion] = useState<(typeof VERSIONS)[number]>('Separate')
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>('Normal')
-  const [open, setOpen] = useState(true)
-  useAuto([() => setVersion('One surface'), () => setOpen(false), () => setOpen(true)])
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(film ? 'Slow' : 'Normal')
+  const [open, setOpen] = useState(!film)
+  useAuto(
+    [() => setVersion('One surface'), () => setOpen(false), () => setOpen(true)],
+    [
+      [900, () => setOpen(true)],
+      [3000, () => setOpen(false)],
+      [FILM.turn, () => setVersion('One surface')],
+      [FILM.turn + 500, () => setOpen(true)],
+    ]
+  )
 
   const one = version === 'One surface'
   const slower = speed === 'Slow' ? SLOW : 1

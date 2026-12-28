@@ -12,6 +12,11 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [370, 130],
+  film: {
+    before: 'The text sits 2px higher than its button.',
+    after: ['Line up their middles, and it stops looking off.'],
+    size: [240, 100],
+  },
   title: 'Centre a toast’s text on its button, not on the box',
   line: 'My toast text sat 2px above its button. Long actions also squeezed the title.',
   why: 'The text line is 20px tall and the button is 24px. Both start at the top, so their middles are 2px apart. It’s small, but every toast with an action has it. I push the text down by half the difference, and let a long action wrap onto its own line.',

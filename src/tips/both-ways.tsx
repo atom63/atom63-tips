@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@atom63/ui-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto, useFilm } from '@/lib/auto'
 import { EASE, LEAVE, SLOW } from '@/lib/moves'
 import { Choice, DemoFrame } from '@/components/demo-frame'
 import type { TipFile } from '@/content/tips'
@@ -12,6 +12,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Vibecoding',
   size: [300, 236],
+  film: {
+    before: 'Slowed down: going in is smooth, going back just cuts.',
+    after: ['I ask for both directions. Now the list comes back the way it left.'],
+  },
   title: 'Ask for the way back, not only the way in',
   line: 'Agents animate the screen that arrives. The one that leaves just disappears.',
   why: '“Add a transition” usually gets you half of one. Open a message and it looks fine. Press Back and it cuts. So I name both screens and both directions, and I ask for the exit to be shorter than the entry.',
@@ -64,27 +68,42 @@ const views = {
 }
 
 export function Demo() {
+  const film = useFilm()
   const [version, setVersion] = useState<(typeof VERSIONS)[number]>('One way')
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>('Normal')
+  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(film ? 'Slow' : 'Normal')
   const [open, setOpen] = useState<number | null>(null)
   const pane = useRef<HTMLDivElement>(null)
   const from = useRef<number | null>(null)
-  useAuto([
-    () => {
-      setVersion('Both ways')
-      setOpen(0)
-    },
-    () => setOpen(null),
-  ])
+  useAuto(
+    [
+      () => {
+        setVersion('Both ways')
+        setOpen(0)
+      },
+      () => setOpen(null),
+    ],
+    [
+      [800, () => setOpen(0)],
+      [3000, () => setOpen(null)],
+      [
+        FILM.turn,
+        () => {
+          setVersion('Both ways')
+          setOpen(0)
+        },
+      ],
+      [FILM.turn + 1900, () => setOpen(null)],
+    ]
+  )
 
   // The button that was pressed leaves with its view, so the focus goes to the one that takes its place.
   useEffect(() => {
     const before = from.current
     from.current = open
-    if (before === open || pane.current?.closest('[inert]')) return
+    if (film || before === open || pane.current?.closest('[inert]')) return
     const next = open === null ? `[data-row="${before}"]` : '[data-back]'
     pane.current?.querySelector<HTMLElement>(next)?.focus({ preventScroll: true })
-  }, [open])
+  }, [film, open])
 
   const message = open === null ? null : MESSAGES[open]
   const trip: Trip = {

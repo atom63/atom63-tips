@@ -10,6 +10,11 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [300, 184],
+  film: {
+    before: 'Same radius inside and out. The highlight doesn’t fit its panel.',
+    after: ['Take the gap off: 24 outside, a gap of 10, so 14 inside.'],
+    mark: [52, 38, 56, 56],
+  },
   title: 'Take the gap off the inner radius',
   line: 'A highlight with the same corners as its panel looks like it doesn’t fit.',
   why: 'My hover plates touched the edge of their panel and still had round corners of their own. Now a plate either has the exact shape of the panel, or it sits inside with a gap. Then its radius is the panel’s less the gap, so both corners turn around the same point. Drag the gap and watch the corner.',

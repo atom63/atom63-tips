@@ -17,6 +17,8 @@ pnpm check:pages  # every page and demo in a real browser; screenshots go to pag
 ## Add a tip
 
 Add one file, `src/tips/<address>.tsx`. It exports `tip`, the words, and `Demo`, a component; the ones there show how.
+`film` is the post: one sentence for before and one for each step after, for someone who has never seen the site. Look at it
+with `TIPS_DRAFTS=1 pnpm dev` at `/<address>?picture=film`.
 Style the demo with Tailwind classes and design tokens. The number, the colour, the tile, the page and the link follow
 from the file.
 

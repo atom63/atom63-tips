@@ -44,7 +44,7 @@ One Markdown text with these parts. Leave a part empty, and say so, rather than 
 
 1. **Check it** against the rules above. A draft without a claim of the owner's own goes back to them with one question.
 2. **Build it** as one file, `src/tips/<address>.tsx`, in a local checkout. Leave out `source`, `open` and `approved`.
-   Don't commit it.
+   Write `film` too, the words of the video to post, from `line` and `why`: it makes no new claim. Don't commit it.
 3. **Look at it:** `pnpm check`, `pnpm check:pages`, and the screenshots in both themes, on a phone and a desktop.
 4. **Show the owner** a private preview made with `TIPS_DRAFTS=1 pnpm build`. It includes every draft, so it never goes
    on a public address.

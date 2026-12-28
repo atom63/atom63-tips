@@ -24,6 +24,16 @@ export interface TipFile {
   prompt: string
   /** The room the demo needs on the wall, width and height in px. It's scaled from there to its tile. */
   size?: [width: number, height: number]
+  /** The film to post, for someone who has never seen the site: what goes wrong, then each step that puts it right. */
+  film: {
+    before: string
+    /** One for each step the demo takes. */
+    after: string[]
+    /** What to look at in both, in the px of the demo: its middle and its size. */
+    mark?: [x: number, y: number, width: number, height: number]
+    /** The room it needs there, when that isn't the wall's. */
+    size?: [width: number, height: number]
+  }
   /** A longer note on the same subject. */
   note?: { title: string; url: string }
 }

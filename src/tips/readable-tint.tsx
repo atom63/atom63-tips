@@ -2,7 +2,7 @@ import { type CSSProperties, useState } from 'react'
 import { Slider } from '@atom63/ui-react'
 import { useAnimationFrame } from 'motion/react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, glide, useAuto, useFilm } from '@/lib/auto'
 import { contrastWithWhite, fromHsl, readable, type Rgb, toCss } from '@/lib/tint'
 import { DemoFrame, Measured } from '@/components/demo-frame'
 import type { TipFile } from '@/content/tips'
@@ -12,6 +12,11 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Product',
   size: [400, 264],
+  film: {
+    before: 'Same HSL lightness: fine on blue, hard to read on yellow.',
+    after: ['Same luminance: the yellow goes darker until the text reads.'],
+    size: [230, 165],
+  },
   title: 'Darken a tint by luminance, not lightness',
   line: 'At the same HSL lightness, white text reads well on blue and badly on yellow.',
   why: 'I wanted a card that takes its tint from its own picture. Capping HSL lightness was the obvious move, and it was wrong: a yellow at the same lightness is far brighter than a blue. I cap relative luminance instead, because that’s what contrast is computed from. Drag the hue through yellow.',
@@ -30,10 +35,15 @@ const LIGHTNESS = 0.34
 const shown = (tint: Rgb) => (Math.floor(contrastWithWhite(tint) * 10) / 10).toFixed(1)
 
 export function Demo() {
-  const [hue, setHue] = useState(58)
-  const { playing } = useAuto()
+  const film = useFilm()
+  const [turned, setTurned] = useState(false)
+  const [hue, setHue] = useState(film ? 230 : 58)
+  const { playing } = useAuto(
+    [],
+    [...glide(1300, 2700, part => setHue(230 - 172 * part)), [FILM.turn, () => setTurned(true)]]
+  )
   useAnimationFrame((_, delta) => {
-    if (playing) setHue(before => (before + delta / 40) % 360)
+    if (playing && !film) setHue(before => (before + delta / 40) % 360)
   })
 
   const lightness = fromHsl(hue, SATURATION, LIGHTNESS)
@@ -62,8 +72,8 @@ export function Demo() {
       sentence={passes ? 'pass' : 'fail'}
     >
       <div className="shots">
-        <Shot hue={hue} name="Same lightness" tint={lightness} />
-        <Shot hue={hue} name="Same luminance" tint={luminance} />
+        {turned ? null : <Shot hue={hue} name="Same lightness" tint={lightness} />}
+        {film && !turned ? null : <Shot hue={hue} name="Same luminance" tint={luminance} />}
       </div>
     </DemoFrame>
   )

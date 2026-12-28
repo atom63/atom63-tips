@@ -1,6 +1,6 @@
 import { type Ref, useEffect, useRef, useState } from 'react'
 
-import { useAuto } from '@/lib/auto'
+import { FILM, useAuto } from '@/lib/auto'
 import { Choice, DemoFrame, Measured } from '@/components/demo-frame'
 import type { TipFile } from '@/content/tips'
 
@@ -9,6 +9,10 @@ export const tip: TipFile = {
   approved: '2026-12-28',
   kind: 'Vibecoding',
   size: [324, 233],
+  film: {
+    before: 'Which box makes a bad gap? You can’t see any of them.',
+    after: ['One shortcut outlines every box, and the layout doesn’t move.'],
+  },
   title: 'Turn on outlines to see what the agent built',
   line: 'Most boxes on a page are invisible, so you can’t see which one makes a bad gap.',
   why: 'I keep a debug mode one shortcut away. It has to be outline and not border. A border takes up space, so the layout moves the moment you look at it.',
@@ -29,7 +33,10 @@ export function Demo() {
   const [grew, setGrew] = useState(0)
   const card = useRef<HTMLDivElement>(null)
   const twin = useRef<HTMLDivElement>(null)
-  useAuto([() => setDebug('border'), () => setDebug('outline'), () => setDebug('Off')])
+  useAuto(
+    [() => setDebug('border'), () => setDebug('outline'), () => setDebug('Off')],
+    [[FILM.turn, () => setDebug('outline')]]
+  )
 
   useEffect(() => {
     if (!card.current) return
