@@ -16,7 +16,9 @@ import { isExplore, type Piece } from '@/content/pieces'
 import { KINDS } from '@/content/tips'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { Bar } from './bar'
+import { End } from './end'
 import { Opened } from './opened'
+import { isLarge } from './plan'
 import { Tile } from './tile'
 
 /** More than fit on a screen at first. */
@@ -105,16 +107,18 @@ export function Wall({ pieces, open }: { pieces: Piece[]; open: Piece | undefine
           <LayoutGroup>
             <ul className="wall" ref={wall}>
               <AnimatePresence initial={false}>
-                {found.map(piece => (
+                {found.map((piece, at) => (
                   <Tile
                     first={pieces.indexOf(piece) < FIRST}
                     key={piece.id}
+                    large={isLarge(at, found.length)}
                     open={piece === open}
                     playing={!open}
                     piece={piece}
                   />
                 ))}
               </AnimatePresence>
+              {found.length > 0 ? <End total={found.length} /> : null}
             </ul>
             <div role="status">
               <AnimatePresence>
@@ -140,18 +144,6 @@ export function Wall({ pieces, open }: { pieces: Piece[]; open: Piece | undefine
                 ) : null}
               </AnimatePresence>
             </div>
-            <motion.p className="muted" layout="position" transition={MOVE}>
-              Longer pieces are in{' '}
-              {/* eslint-disable-next-line atom63/no-raw-control -- a link inside a line of text, without a button's box */}
-              <a
-                className="text-link"
-                href="https://notes.atom63.io"
-                rel="noopener"
-                target="_blank"
-              >
-                Design with agents<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </motion.p>
           </LayoutGroup>
         </main>
       </div>

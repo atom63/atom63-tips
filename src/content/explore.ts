@@ -1,6 +1,6 @@
 /*
  * One piece of Explore is one file, src/explore/<address>.ts: something made to try an idea, shown as it is. It makes no
- * claim, so it takes no number, and it has a prompt only when there is one worth copying.
+ * claim, so it takes no number. Its prompt hands on how it was made.
  *
  * `pnpm film` makes its films. Like a tip, a piece without an `approved` date is a draft.
  */
@@ -26,7 +26,8 @@ export interface ExploreFile {
   line: string
   /** The first one is on the wall and in shared links. */
   films: readonly [Film, ...Film[]]
-  prompt?: string
+  /** How it was really made, as a prompt that makes something else the same way. */
+  prompt: string
 }
 
 export interface Explore extends ExploreFile {

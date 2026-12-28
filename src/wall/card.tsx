@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import { Button, CopyButton, ScrollArea } from '@atom63/ui-react'
+import { CopyButton, ScrollArea } from '@atom63/ui-react'
 import { AnimatePresence, motion } from 'motion/react'
 
 import type { Tip } from '@/content/tips'
@@ -68,35 +68,24 @@ export function Prompt({ text }: { text: string }) {
 }
 
 /**
- * Copying the prompt is when a reader got something out of the tip, so that's when the site asks for the follow. A
- * piece without a prompt asks at once.
+ * Copying the prompt is when a reader got something out of the tip, so that's when the site asks for the follow.
  */
-export function Take({ id, prompt }: { id: string; prompt: string | undefined }) {
+export function Take({ id, prompt }: { id: string; prompt: string }) {
   const [took, setTook] = useState(false)
   return (
     <div className="take">
       <div>
-        {prompt ? (
-          <CopyButton
-            className="copy-main"
-            label="Copy prompt"
-            onClick={() => setTook(true)}
-            size="md"
-            successMessage="Prompt copied"
-            value={prompt}
-            variant="secondary"
-          >
-            Copy prompt
-          </CopyButton>
-        ) : (
-          <Button
-            render={
-              <a href={FOLLOW} rel="noopener" target="_blank">
-                Follow on X<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            }
-          />
-        )}
+        <CopyButton
+          className="copy-main"
+          label="Copy prompt"
+          onClick={() => setTook(true)}
+          size="md"
+          successMessage="Prompt copied"
+          value={prompt}
+          variant="secondary"
+        >
+          Copy prompt
+        </CopyButton>
         <CopyButton
           label="Copy link"
           size="md"

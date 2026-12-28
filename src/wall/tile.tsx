@@ -16,13 +16,14 @@ interface TileProps {
   /** It is open. */
   open: boolean
   playing: boolean
+  large: boolean
 }
 
 /**
  * A piece on the wall. Only the ones near the screen have their demo or film and can move, which keeps a long wall quick. The
  * others are plain links in the same place, so they can still be searched and read out.
  */
-export const Tile = memo(function Tile({ piece, first, open, playing }: TileProps) {
+export const Tile = memo(function Tile({ piece, first, open, playing, large }: TileProps) {
   const place = useRef<HTMLLIElement>(null)
   const [near, setNear] = useState(first)
   /** It has been near, so it can move from now on. Taking that back costs more than it saves. */
@@ -67,12 +68,13 @@ export const Tile = memo(function Tile({ piece, first, open, playing }: TileProp
   const words = (
     <span>
       {piece.title}
-      {explore ? <small>Explore</small> : null}
+      {explore ? <span className="sr-only">, Explore</span> : null}
     </span>
   )
 
   return (
     <motion.li
+      data-large={large || undefined}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: LEAVE }}
       initial={{ opacity: 0 }}

@@ -14,6 +14,7 @@ const file = (made: string, approved?: string): { explore: ExploreFile } => ({
     ...(approved ? { approved } : {}),
     title: '',
     line: '',
+    prompt: '',
     films: [{ file: 'loop', name: 'Loop', alt: '' }],
   },
 })
