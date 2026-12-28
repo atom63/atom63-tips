@@ -244,6 +244,86 @@ const DEMOS = {
       'one-surface: Escape doesn’t close it'
     )
   },
+  async 'nested-corners'(page) {
+    const measure = () =>
+      page.locator('.nest').evaluate(el => {
+        const { borderRadius, padding } = getComputedStyle(el)
+        return [borderRadius, padding, getComputedStyle(el.children[0]).borderRadius].map(
+          parseFloat
+        )
+      })
+    await page.getByRole('radio', { name: 'Less the gap' }).click()
+    // The corners ease to their new radius, which takes longer on a busy machine.
+    let [outer, gap, inner] = await measure()
+    for (let wait = 0; wait < 20 && inner !== outer - gap; wait++) {
+      await page.waitForTimeout(100)
+      ;[outer, gap, inner] = await measure()
+    }
+    expect(inner === outer - gap, `nested-corners: ${outer} - ${gap} came to ${inner}`)
+  },
+  async 'every-hover'(page) {
+    const row = page.locator('.press-row')
+    const fill = () => row.evaluate(el => getComputedStyle(el).backgroundColor)
+    const rest = await fill()
+    await row.hover()
+    await page.waitForTimeout(300)
+    expect((await fill()) === rest, 'every-hover: the row left alone answers')
+    await page.getByRole('radio', { name: 'Asked for' }).click()
+    await row.hover()
+    await page.waitForTimeout(300)
+    expect((await fill()) !== rest, 'every-hover: the row doesn’t answer')
+  },
+  async 'copy-answer'(page) {
+    const copy = page.getByRole('button', { name: 'Copy the link' })
+    await copy.click()
+    await page.getByText('It copied. Could you tell?').waitFor()
+    await page.getByRole('radio', { name: 'Answered' }).click()
+    await copy.click()
+    await page.locator('.copy-toast').waitFor()
+    await page.locator('.copy-toast').waitFor({ state: 'detached' })
+  },
+  async 'second-mode'(page) {
+    const contrast = async mode => {
+      await page.getByRole('radio', { name: mode }).click()
+      await page.waitForTimeout(200)
+      return Number.parseFloat(await page.locator('.measured').innerText())
+    }
+    expect((await contrast('Dark')) < 1.5, 'second-mode: the lines show on dark')
+    expect((await contrast('Coffee')) > 7, 'second-mode: the lines don’t show on coffee')
+  },
+  async 'shape-not-texture'(page) {
+    await page.getByRole('radio', { name: 'Shape' }).click()
+    // It fades out, which takes longer on a busy machine.
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.ticket-grain')).opacity === '0'
+    )
+  },
+  async 'link-preview'(page) {
+    const card = page.locator('.link-card')
+    await page.getByRole('link', { name: 'becoming a design engineer' }).hover()
+    await page.waitForTimeout(500)
+    expect((await card.count()) === 0, 'link-preview: a plain link opens it')
+    await page.getByRole('radio', { name: 'Preview' }).click()
+    await page.getByRole('button', { name: 'Point at it' }).click()
+    await card.waitFor()
+    await card.waitFor({ state: 'detached' })
+  },
+  async 'floating-scrollbar'(page) {
+    const price = page.locator('.spend-area b').first()
+    const right = () => price.evaluate(el => el.getBoundingClientRect().right)
+    const before = await right()
+    await page.getByRole('radio', { name: '9 rows' }).click()
+    await page.waitForTimeout(200)
+    expect((await right()) < before, 'floating-scrollbar: a track takes no width')
+    await page.getByRole('radio', { name: 'Floats' }).click()
+    await page.waitForTimeout(200)
+    expect((await right()) === before, 'floating-scrollbar: a floating bar moves the amounts')
+  },
+  async 'pick-by-number'(page) {
+    await page.getByRole('radio', { name: 'Show a board' }).click()
+    await page.getByRole('button', { name: '5, Crayon' }).click()
+    await page.locator('.readout').getByText('My whole reply: 5').waitFor()
+  },
   async outlines(page) {
     await page.getByRole('radio', { name: 'outline' }).click()
     await page.waitForTimeout(400)
@@ -429,9 +509,9 @@ async function checkWay() {
   await page.waitForTimeout(400)
   const some = await tiles.count()
   expect(some > 0 && some < ids.length, `filter: ${some} of ${count} pieces under Product`)
-  await page.getByRole('searchbox').fill('toast')
+  await page.getByRole('searchbox').fill('luminance')
   await page.waitForTimeout(400)
-  expect((await tiles.count()) === 1, 'search: “toast” should find one tip')
+  expect((await tiles.count()) === 1, 'search: “luminance” should find one tip')
   await page.getByRole('searchbox').fill('no such words')
   await page.getByText('Nothing matches that.').waitFor()
   await page.getByRole('button', { name: 'Clear the search' }).click()
@@ -561,6 +641,10 @@ async function checkFilms() {
   await page.goto(origin, { waitUntil: 'networkidle' })
   await page.getByRole('radio', { name: 'Explore' }).click()
   await page.waitForTimeout(800)
+  // The others fade out first, which takes longer on a busy machine.
+  await page
+    .waitForFunction(most => document.querySelectorAll('.wall-tile').length <= most, work.length)
+    .catch(() => undefined)
   const tiles = await page.locator('.wall-tile').count()
   expect(tiles === work.length, `films: ${tiles} of ${work.length} pieces under Explore`)
   const all = await films()
@@ -620,13 +704,14 @@ async function checkLoading() {
   await page.context().close()
 }
 
+// Alone, because the bar shows for less than a second and a busy machine can miss it.
+await checkScrollbars()
 await Promise.all([
   checkFilms(),
   checkLoading(),
   checkUpdate(),
   checkWay(),
   checkLight(),
-  checkScrollbars(),
   checkTheme(),
   checkHover('/'),
   ...Object.keys(DEMOS).map(checkDemo),
