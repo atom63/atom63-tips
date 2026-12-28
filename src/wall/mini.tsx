@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 
 import type { Tip } from '@/content/tips'
@@ -17,14 +17,17 @@ export function Mini({ tip, playing }: { tip: Tip; playing: boolean }) {
   const seen = useSeen(frame)
   const calm = useReducedMotion()
 
-  useEffect(() => {
+  // Before the first paint, or the demo shows at its own size for a frame and then jumps to the tile's.
+  useLayoutEffect(() => {
     const el = frame.current
     if (!el) return
-    const resized = new ResizeObserver(() => {
+    const fit = () => {
       const scale = Math.min(el.clientWidth / width, el.clientHeight / height, LARGEST)
       if (scale <= 0) return
       setBox({ scale, left: (el.clientWidth - width * scale) / 2, height: el.clientHeight / scale })
-    })
+    }
+    fit()
+    const resized = new ResizeObserver(fit)
     resized.observe(el)
     return () => resized.disconnect()
   }, [width, height])
