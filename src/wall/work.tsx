@@ -84,7 +84,7 @@ export function Work({ explore }: { explore: Explore }) {
         <h2 id="tip-title">{title}</h2>
         <p>{line}</p>
         <Take id={id} prompt={prompt} />
-        {prompt ? <Prompt text={prompt} /> : null}
+        <Prompt text={prompt} />
       </div>
     </>
   )

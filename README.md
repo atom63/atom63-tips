@@ -34,7 +34,7 @@ A demo that measures something can also get a check in `DEMOS` in `scripts/check
 
 ## Add a piece of Explore
 
-Explore is work shown as it is, without a claim: what I tried, and a sentence on what it is. Make its film, then add one
+Explore is work shown as it is, without a claim: what I tried, a sentence on what it is, and a prompt with how I made it. Make its film, then add one
 file, `src/explore/<address>.ts`, that names it. A piece can have several films.
 
 ```bash
@@ -47,8 +47,9 @@ Work that was just posted goes up like this, in one sitting on the machine that 
 
 1. Run `pnpm film` on each video of the post, the files exactly as they were posted.
 2. Write the file. `line` says what the post said, tidied and in plain English, and adds no claim. `alt` says what happens
-   in each film. `made` is the day of the work, not of the post.
-3. Show the owner the still, the title and the line. Nothing is committed before their yes, which goes into `approved`.
+   in each film. `made` is the day of the work, not of the post. `prompt` comes from how the piece was really made, says
+   what to check, and has a [slot] where a reader puts their own subject.
+3. Show the owner the still, the title, the line and the prompt. Nothing is committed before their yes, which goes into `approved`.
 4. Run `pnpm check` and `pnpm check:pages`, commit the file with its films and stills, and open the pull request.
 
 ## Where things are

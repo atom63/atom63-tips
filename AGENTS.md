@@ -23,8 +23,8 @@ merge-deploys: yes. Vercel deploys `main` to tips.atom63.io on merge.
   text has no room for a plate: it answers with its ink and underline.
 - A tip is one file in `src/tips`, and only that: its number, colour and pages are worked out. Never write them down.
 - Explore holds the owner's own work, already shown elsewhere: never other people's. A piece is one file in `src/explore`
-  plus the films `pnpm film` makes, under 1 MB each. It makes no claim, takes no number, and has a prompt only when
-  there is one worth copying. It needs the same `approved` as a tip.
+  plus the films `pnpm film` makes, under 1 MB each. It makes no claim and takes no number. Its
+  prompt hands on how the piece was really made, so that an agent can make something else that way. It needs the same `approved` as a tip.
 - On the wall a demo plays by itself: give `useAuto` its steps. Its `size` is the room it needs there: keep it
   tight, so the demo is drawn large.
 - Run `pnpm check` and `pnpm check:pages` before calling work done, and look at the screenshots.

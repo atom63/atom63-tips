@@ -11,6 +11,11 @@
   --on-solid: var(--a63-surface-page);
 }
 
+/* The dark overlay is nearly the page's own black, and what is raised has to come off a dark stage. */
+:root.dark {
+  --raised: var(--a63-surface-muted);
+}
+
 .demo {
   container-type: inline-size;
   flex: 1;

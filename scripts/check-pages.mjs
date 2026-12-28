@@ -438,7 +438,7 @@ async function checkWay() {
   await page.getByRole('button', { name: 'Show everything' }).click()
   await page.waitForTimeout(500)
 
-  // From the end of the wall, to see that it stays where it was. A piece of Explore has no prompt to copy.
+  // From the end of the wall, to see that it stays where it was.
   const tile = page.locator(".wall-tile:not([data-kind='Explore'])").last()
   await tile.scrollIntoViewIfNeeded()
   const scrolled = await page.evaluate(() => scrollY)

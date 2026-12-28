@@ -5,6 +5,19 @@ export const explore: ExploreFile = {
   approved: '2026-12-28',
   title: 'final, final.',
   line: 'One stack of file versions with the same layout on four surfaces. Each surface moves in its own way.',
+  prompt: `Build one interaction for [the component], then give it four surfaces: bold flat colour, editorial type, a physical object, frosted glass.
+
+Keep the same in all four: the layout, the content, the order of events, and where the cursor goes.
+
+Let the surface decide how it moves:
+- Bold: a stiff spring with a hard shadow.
+- Editorial: it slows into place with no bounce, and the type slides in behind a clean edge.
+- Physical: it lifts out of its slot, then settles.
+- Glass: a soft spring, while the light behind it drifts.
+
+While it closes, fade the content out before the cards overlap, so no two lines of text sit on top of each other.
+
+Measure the text contrast in the middle of the motion, not only at rest. Anything under 4.5 to 1 gets fixed. Show me all four side by side.`,
   films: [
     {
       file: 'bold',
