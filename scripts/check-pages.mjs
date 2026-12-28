@@ -174,6 +174,8 @@ const DEMOS = {
     await says('0px')
     await page.getByRole('radio', { name: 'Long' }).click()
     await says('2 lines')
+    // Once the first toast has left, the demo still has to measure the second.
+    await page.waitForFunction(() => document.querySelectorAll('.toast-demo').length === 1)
     await page.getByRole('radio', { name: 'Before' }).click()
     await says('3 lines')
   },
