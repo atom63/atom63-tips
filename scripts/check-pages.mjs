@@ -1,0 +1,569 @@
+/*
+ * Opens every page, drafts included, at phone, tablet and desktop width in light and dark. Fails when a page throws,
+ * logs an error or scrolls sideways, when a control doesn't answer the pointer, or when a demo doesn't show what its
+ * tip says. Screenshots go to page-shots/.
+ *
+ * Usage: pnpm check:pages
+ */
+import { mkdirSync, readdirSync, rmSync } from 'node:fs'
+import process from 'node:process'
+import { chromium } from 'playwright'
+import { build, preview } from 'vite'
+
+const outDir = 'node_modules/.pages-dist'
+const shots = 'page-shots'
+const SIZES = [
+  { name: 'phone-light', width: 390, dark: false },
+  { name: 'phone-dark', width: 360, dark: true },
+  { name: 'tablet-light', width: 768, dark: false },
+  { name: 'desktop-light', width: 1280, dark: false },
+  { name: 'desktop-dark', width: 1280, dark: true },
+]
+
+process.env.TIPS_DRAFTS = '1'
+await build({ logLevel: 'warn', build: { outDir, emptyOutDir: true } })
+const server = await preview({ build: { outDir }, preview: { port: 4340 } })
+const origin = 'http://localhost:4340'
+const browser = await chromium.launch({
+  // Playwright hides scrollbars, and this looks at what they do to the page.
+  ignoreDefaultArgs: ['--hide-scrollbars'],
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+})
+rmSync(shots, { recursive: true, force: true })
+mkdirSync(shots)
+
+const problems = []
+const expect = (ok, message) => ok || problems.push(message)
+
+async function open(options, name) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options })
+  const page = await context.newPage()
+  page.setDefaultTimeout(8000)
+  page.on('pageerror', error => problems.push(`${name} ${page.url()}: ${error.message}`))
+  page.on('console', message => {
+    if (message.type() === 'error') problems.push(`${name} ${page.url()}: ${message.text()}`)
+  })
+  return page
+}
+
+/* ---------- Every control answers the pointer ---------- */
+
+/** The look of an element and all it holds, to compare before and under the pointer. */
+const look = el =>
+  [el, ...el.querySelectorAll('*')]
+    .flatMap(part =>
+      [null, '::before', '::after'].map(pseudo => {
+        const s = getComputedStyle(part, pseudo)
+        return [
+          s.backgroundColor,
+          s.color,
+          s.borderColor,
+          s.textDecorationColor,
+          s.boxShadow,
+          s.opacity,
+          s.textDecorationLine,
+        ]
+      })
+    )
+    .join()
+
+/**
+ * What is wrong with the shape of the backplate under the pointer, if anything. A plate has the shape of the surface it
+ * covers, or sits inside it with corners that follow the surface's: its radius less the gap. Edge to edge with corners
+ * of its own, it looks like a second box dropped into the first. A plate far inside only needs the smaller radius.
+ */
+const plateFault = el => {
+  const NEAR = 9
+  const clear = colour => /^rgba\(.*, 0\)$|^transparent$|\/ 0\)$/.test(colour)
+  const round = s => parseFloat(s.borderTopLeftRadius) || 0
+  const box = el.getBoundingClientRect()
+  const before = getComputedStyle(el, '::before')
+  const own = getComputedStyle(el)
+  let plate = null
+  if (before.content !== 'none' && !clear(before.backgroundColor)) {
+    const x = box.left + parseFloat(before.left)
+    const y = box.top + parseFloat(before.top)
+    plate = {
+      left: x,
+      top: y,
+      right: x + parseFloat(before.width),
+      bottom: y + parseFloat(before.height),
+      radius: round(before),
+    }
+  } else if (!clear(own.backgroundColor)) {
+    const { left, top, right, bottom } = box
+    plate = { left, top, right, bottom, radius: round(own) }
+  }
+  if (!plate) return null
+  let around = el.parentElement
+  while (
+    around &&
+    (round(getComputedStyle(around)) === 0 || clear(getComputedStyle(around).backgroundColor))
+  ) {
+    around = around.parentElement
+  }
+  if (!around) return null
+  const outer = around.getBoundingClientRect()
+  const radius = round(getComputedStyle(around))
+  const gaps = [
+    plate.left - outer.left,
+    plate.top - outer.top,
+    outer.right - plate.right,
+    outer.bottom - plate.bottom,
+  ]
+  const nearest = Math.min(...gaps)
+  if (gaps.every(gap => Math.abs(gap) < 1.5) && Math.abs(plate.radius - radius) < 1.5) return null
+  const said = `a ${plate.radius}px plate, ${Math.round(nearest)}px inside a ${radius}px surface`
+  if (nearest < 2) return `${said}: it needs a gap`
+  const follows = Math.max(0, radius - nearest)
+  // Beside a straight edge there is no corner to follow.
+  const [left, top, right, bottom] = gaps
+  const cornered = Math.min(left, right) <= NEAR && Math.min(top, bottom) <= NEAR
+  if (cornered && Math.abs(plate.radius - follows) > 2)
+    return `${said}: its corners should be ${follows}px`
+  return plate.radius > radius ? `${said}: it is rounder than what holds it` : null
+}
+
+async function checkPlate(control, name) {
+  await control.hover()
+  await control.page().waitForTimeout(250)
+  const fault = await control.evaluate(plateFault)
+  expect(!fault, `${name}: ${fault}`)
+}
+
+async function checkHover(route) {
+  // Behind an open tip the wall is inert.
+  const page = await open({}, 'hover')
+  await page.goto(origin + route, { waitUntil: 'networkidle' })
+  // A demo that plays by itself changes with no pointer on it, so only the tile around it counts.
+  await page.addStyleTag({ content: '.mini > div { display: none }' })
+  const controls = page.locator(':is(a, button, [role="radio"]):visible:not(.skip-link)')
+  for (const control of await controls.all()) {
+    // The chosen segment has nothing left to answer.
+    if (await control.evaluate(el => el.closest('[inert], [data-checked]') !== null)) continue
+    await control.scrollIntoViewIfNeeded()
+    await page.mouse.move(0, 0)
+    await page.waitForTimeout(250)
+    const before = await control.evaluate(look)
+    await control.hover({ force: true })
+    // It fades in, which takes longer on a busy machine.
+    let after = before
+    for (let wait = 0; wait < 8 && after === before; wait++) {
+      await page.waitForTimeout(250)
+      after = await control.evaluate(look)
+    }
+    if (after === before) {
+      problems.push(`${route}: no hover on “${(await control.innerText()).trim().slice(0, 40)}”`)
+    }
+    const fault = await control.evaluate(plateFault)
+    expect(!fault, `${route}: “${(await control.innerText()).trim().slice(0, 40)}” has ${fault}`)
+  }
+  await page.context().close()
+}
+
+/* ---------- What each demo has to show, for the tips that have a check ---------- */
+
+const DEMOS = {
+  async toast(page) {
+    const readout = page.locator('.readout')
+    const says = async text => {
+      await readout.getByText(text).waitFor()
+    }
+    await says('2px')
+    await page.getByRole('radio', { name: 'After' }).click()
+    await says('0px')
+    await page.getByRole('radio', { name: 'Long' }).click()
+    await says('2 lines')
+    await page.getByRole('radio', { name: 'Before' }).click()
+    await says('3 lines')
+  },
+  async 'both-ways'(page) {
+    const opacity = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('.pane-view')].map(el => Number(getComputedStyle(el).opacity))
+      )
+    await page.getByRole('radio', { name: 'Slow' }).click()
+    await page.getByRole('button', { name: /Mina/ }).click()
+    await page.waitForTimeout(250)
+    expect((await opacity()).length === 2, 'both-ways: the way in is a cut')
+    await page.waitForTimeout(1500)
+    expect(
+      await page.evaluate(() => document.activeElement?.hasAttribute('data-back')),
+      'both-ways: the focus is lost on the way in'
+    )
+    await page.getByRole('button', { name: 'Back' }).click()
+    await page.waitForTimeout(100)
+    expect((await opacity()).length === 1, 'both-ways: “One way” should cut on the way back')
+    await page.getByRole('radio', { name: 'Both ways' }).click()
+    await page.getByRole('button', { name: /Theo/ }).click()
+    await page.waitForTimeout(1500)
+    await page.getByRole('button', { name: 'Back' }).click()
+    await page.waitForTimeout(200)
+    expect((await opacity()).length === 2, 'both-ways: “Both ways” cuts on the way back')
+  },
+  async 'three-ideas'(page) {
+    await page.getByRole('radio', { name: 'Three ideas' }).click()
+    await page.getByText('Charger is in your bag').waitFor()
+  },
+  async 'hit-area'(page) {
+    const box = await page.getByRole('button', { name: 'Add' }).boundingBox()
+    for (const [target, says] of [
+      ['32px', '1 missed'],
+      ['44px', '1 hit'],
+    ]) {
+      await page.getByRole('radio', { name: target }).click()
+      await page.waitForTimeout(500)
+      await page.mouse.click(box.x - 5, box.y + 10)
+      await page.locator('.readout').getByText(says).waitFor()
+    }
+  },
+  async 'readable-tint'(page) {
+    const slider = page.locator('.demo-slider input')
+    await page.locator('.readout').getByText('under 4.5').waitFor()
+    await slider.focus()
+    await page.keyboard.press('End')
+    await page.locator('.readout').getByText('Both pass').waitFor()
+  },
+  async 'one-surface'(page) {
+    await page.getByRole('radio', { name: 'One surface' }).click()
+    const button = page.getByRole('button', { name: 'Display' })
+    await button.click()
+    await page.waitForTimeout(500)
+    expect((await page.locator('.surface-body').count()) === 0, 'one-surface: doesn’t close')
+    await button.click()
+    await page.waitForTimeout(600)
+    const height = await page.locator('.surface').evaluate(el => el.offsetHeight)
+    expect(height === 178, `one-surface: opens to ${height}px`)
+    await checkPlate(button, 'one-surface, open')
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(500)
+    expect(
+      (await page.locator('.surface-body').count()) === 0,
+      'one-surface: Escape doesn’t close it'
+    )
+  },
+  async outlines(page) {
+    await page.getByRole('radio', { name: 'outline' }).click()
+    await page.waitForTimeout(400)
+    await page.locator('.readout').getByText('0px', { exact: true }).waitFor()
+    await page.getByRole('radio', { name: 'border' }).click()
+    await page.waitForTimeout(400)
+    const grew = Number.parseInt(await page.locator('.measured').innerText(), 10)
+    expect(grew > 0, 'outlines: a border doesn’t move anything')
+  },
+}
+
+async function checkDemo(id) {
+  const page = await open({}, id)
+  await page.goto(`${origin}/${id}`, { waitUntil: 'networkidle' })
+  // The wall holds the demo too, playing by itself.
+  await page.evaluate(() => document.querySelector('.wall').remove())
+  try {
+    await DEMOS[id](page)
+  } catch (error) {
+    problems.push(`${id}: ${error.message.split('\n')[0]}`)
+  }
+  await page.context().close()
+}
+
+const ids = readdirSync('src/tips').map(file => file.replace('.tsx', ''))
+const work = readdirSync('src/explore').map(file => file.replace('.ts', ''))
+const count = ids.length + work.length
+
+/* ---------- Every page at every size ---------- */
+
+await Promise.all(
+  SIZES.map(async ({ name, width, dark }) => {
+    const page = await open(
+      {
+        viewport: { width, height: 900 },
+        colorScheme: dark ? 'dark' : 'light',
+        reducedMotion: 'reduce',
+      },
+      name
+    )
+    await page.goto(origin, { waitUntil: 'networkidle' })
+    const links = await page
+      .locator('.wall-tile')
+      .evaluateAll(all => all.map(link => link.getAttribute('href')))
+    expect(links.length === count, `${name}: ${links.length} tiles for ${count} pieces`)
+    for (const route of ['/', ...links, '/no-such-page']) {
+      await page.goto(origin + route, { waitUntil: 'networkidle' })
+      const over = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      )
+      expect(over <= 0, `${name} ${route}: scrolls ${over}px sideways`)
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll('.opened, .opened .side, .wall-tile')]
+          .filter(el => el.scrollWidth > el.clientWidth)
+          .map(el => el.className)
+      )
+      expect(cut.length === 0, `${name} ${route}: content wider than ${cut.join(', ')}`)
+      const titles = await page.locator('.opened h2:visible').count()
+      expect(titles === (links.includes(route) ? 1 : 0), `${name} ${route}: ${titles} titles`)
+      const file = route === '/' ? 'home' : route.slice(1)
+      // Bring in what loads only near the screen, so the picture has it.
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await page.waitForLoadState('networkidle')
+      await page.waitForTimeout(200)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.screenshot({ path: `${shots}/${file}-${name}.png`, fullPage: route === '/' })
+    }
+    await page.context().close()
+  })
+)
+
+/* ---------- Scrollbars lie over the page ---------- */
+
+/** What scrolls and gives a strip of its width to its scrollbar. */
+const strips = page =>
+  page.evaluate(() => {
+    const root = document.documentElement
+    const all = [...document.querySelectorAll('body *')].filter(el => {
+      const { overflowY, borderInlineStartWidth, borderInlineEndWidth } = getComputedStyle(el)
+      const borders =
+        Number.parseFloat(borderInlineStartWidth) + Number.parseFloat(borderInlineEndWidth)
+      return /auto|scroll/.test(overflowY) && el.offsetWidth - el.clientWidth > borders
+    })
+    return [...(innerWidth > root.clientWidth ? ['the page'] : []), ...all.map(el => el.className)]
+  })
+
+async function checkTheme() {
+  const page = await open({ colorScheme: 'light' }, 'theme')
+  const isDark = () => page.evaluate(() => document.documentElement.classList.contains('dark'))
+  const press = async name => {
+    await page.getByRole('button', { name }).click()
+    await page.waitForTimeout(600)
+  }
+  // The theme at the first paint, before the app has run.
+  await page.addInitScript(() => {
+    new MutationObserver((_, watch) => {
+      if (!document.body) return
+      window.firstTheme = document.documentElement.className
+      watch.disconnect()
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto(origin, { waitUntil: 'networkidle' })
+  expect(!(await isDark()), 'the theme doesn’t follow a light system')
+  await press('Switch to dark mode')
+  expect(await isDark(), 'the toggle doesn’t turn the page dark')
+  await page.reload({ waitUntil: 'networkidle' })
+  expect(
+    (await page.evaluate(() => window.firstTheme)) === 'dark',
+    'a picked theme isn’t there at the first paint'
+  )
+  await page.getByRole('button', { name: 'Switch to light mode' }).waitFor()
+  await press('Switch to light mode')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.waitForTimeout(200)
+  expect(await isDark(), 'back on the system’s theme, the page doesn’t follow it')
+  await page.context().close()
+}
+
+async function checkScrollbars() {
+  // Short, so that the page, the tip and its prompt all scroll.
+  const page = await open({ viewport: { width: 1280, height: 480 } }, 'scrollbars')
+  await page.goto(origin, { waitUntil: 'networkidle' })
+  const bar = () =>
+    page.locator('.page-scrollbar').evaluate(el => Number(getComputedStyle(el).opacity))
+  const title = () => page.locator('h1').evaluate(el => el.getBoundingClientRect().x)
+  const before = await title()
+  expect((await strips(page)).length === 0, `a scrollbar takes width: ${await strips(page)}`)
+  expect((await bar()) === 0, 'the page’s scrollbar shows at rest')
+  await page.mouse.move(600, 300)
+  await page.mouse.wheel(0, 120)
+  // It fades in, which takes longer on a busy machine, and goes a second after the last scroll.
+  const shown = await page
+    .waitForFunction(
+      () => getComputedStyle(document.querySelector('.page-scrollbar')).opacity === '1',
+      null,
+      { timeout: 2000 }
+    )
+    .then(() => true)
+    .catch(() => false)
+  expect(shown, 'the page’s scrollbar doesn’t show while it scrolls')
+  await page.waitForTimeout(1300)
+  expect((await bar()) === 0, 'the page’s scrollbar stays after scrolling')
+  await page.mouse.move(1276, 300)
+  await page.waitForTimeout(400)
+  expect((await bar()) === 1, 'the page’s scrollbar doesn’t show under the pointer')
+  const thumb = await page.locator('.page-scrollbar > div').boundingBox()
+  await page.mouse.move(1274, thumb.y + thumb.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(1274, 479, { steps: 4 })
+  await page.mouse.up()
+  const left = await page.evaluate(
+    () => document.documentElement.scrollHeight - innerHeight - scrollY
+  )
+  expect(left < 2, `dragging the scrollbar to the end leaves ${left}px`)
+
+  await page.locator('.wall-tile').last().click()
+  await page.waitForTimeout(700)
+  expect((await strips(page)).length === 0, `a scrollbar takes width: ${await strips(page)}`)
+  expect((await title()) === before, 'opening a tip moves the page sideways')
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab')
+    const out = await page.evaluate(
+      () => !document.activeElement.closest('.opened') && document.activeElement !== document.body
+    )
+    if (out) problems.push('Tab leaves an open tip for the page behind it')
+  }
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(700)
+  expect((await title()) === before, 'closing a tip moves the page sideways')
+  await page.context().close()
+}
+
+/* ---------- The way through the site ---------- */
+
+async function checkWay() {
+  const page = await open({ permissions: ['clipboard-read', 'clipboard-write'] }, 'way')
+  await page.goto(origin, { waitUntil: 'networkidle' })
+  const tiles = page.locator('.wall-tile')
+  const opened = page.locator('.opened')
+  const address = () => new URL(page.url()).pathname
+
+  await page.getByRole('radio', { name: 'Product' }).click()
+  await page.waitForTimeout(400)
+  const some = await tiles.count()
+  expect(some > 0 && some < ids.length, `filter: ${some} of ${count} pieces under Product`)
+  await page.getByRole('searchbox').fill('toast')
+  await page.waitForTimeout(400)
+  expect((await tiles.count()) === 1, 'search: “toast” should find one tip')
+  await page.getByRole('searchbox').fill('no such words')
+  await page.getByText('Nothing matches that.').waitFor()
+  await page.getByRole('button', { name: 'Clear the search' }).click()
+  expect((await page.getByRole('searchbox').inputValue()) === '', 'the search doesn’t clear')
+  await page.getByRole('searchbox').fill('no such words')
+  await page.getByRole('button', { name: 'Show everything' }).click()
+  await page.waitForTimeout(500)
+
+  // From the end of the wall, to see that it stays where it was. A piece of Explore has no prompt to copy.
+  const tile = page.locator(".wall-tile:not([data-kind='Explore'])").last()
+  await tile.scrollIntoViewIfNeeded()
+  const scrolled = await page.evaluate(() => scrollY)
+  const id = await tile.getAttribute('data-tip')
+  const isBack = async how => {
+    await opened.waitFor({ state: 'detached' })
+    expect(address() === '/', `${how}: the address is still ${address()}`)
+    expect((await page.evaluate(() => scrollY)) === scrolled, `${how}: the wall moved`)
+    expect(
+      (await page.evaluate(() => document.activeElement?.getAttribute('data-tip'))) === id,
+      `${how}: the focus isn’t back on the tile`
+    )
+  }
+  const press = async () => {
+    await tile.click()
+    await opened.waitFor()
+    await page.waitForTimeout(600)
+    expect(address() === `/${id}`, `a tip opens at ${address()}`)
+  }
+  await press()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await isBack('Close')
+  await press()
+  await page.keyboard.press('Escape')
+  await isBack('Escape')
+  await press()
+  await page.mouse.click(4, 450)
+  await isBack('a press beside the tip')
+  await press()
+  await page.goBack()
+  await isBack('the browser’s Back')
+  await press()
+
+  const copied = () => page.evaluate(() => navigator.clipboard.readText())
+  await opened.getByRole('button', { name: 'Copy link' }).click()
+  await page.getByText('Link copied').first().waitFor()
+  expect((await copied()) === `https://tips.atom63.io/${id}`, 'the link copies wrong')
+  await opened.getByRole('button', { name: 'Copy prompt' }).click()
+  await opened.getByText('Want the next one?').waitFor()
+  expect(
+    (await copied()) === (await opened.locator('pre').textContent()),
+    'the prompt copies wrong'
+  )
+  for (let count = 0; count < 20; count++) {
+    await page.keyboard.press('Tab')
+    const out = await page.evaluate(() => document.activeElement?.closest('[inert]') !== null)
+    if (out) problems.push('the keyboard reaches the wall behind an open tip')
+  }
+  await page.context().close()
+}
+
+/* ---------- The wall stays light ---------- */
+
+async function checkLight() {
+  const page = await open({ viewport: { width: 390, height: 844 } }, 'light')
+  await page.goto(origin, { waitUntil: 'networkidle' })
+  const drawn = () => page.locator('.mini:not(:empty)').count()
+  expect((await drawn()) < count, 'the wall draws demos far from the screen')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload({ waitUntil: 'networkidle' })
+  const still = () => page.locator('.wall-tile').first().locator('.mini').innerHTML()
+  const before = await still()
+  await page.waitForTimeout(2600)
+  expect(before === (await still()), 'with reduced motion a demo still plays by itself')
+  await page.context().close()
+}
+
+/* ---------- Explore: films that play only where they are seen ---------- */
+
+async function checkFilms() {
+  const page = await open({ viewport: { width: 390, height: 844 } }, 'films')
+  const films = () =>
+    page.locator('video').evaluateAll(all =>
+      all.map(video => {
+        const { top, bottom } = video.getBoundingClientRect()
+        return { plays: !video.paused, seen: top < innerHeight && bottom > 0 }
+      })
+    )
+  await page.goto(origin, { waitUntil: 'networkidle' })
+  await page.getByRole('radio', { name: 'Explore' }).click()
+  await page.waitForTimeout(800)
+  const tiles = await page.locator('.wall-tile').count()
+  expect(tiles === work.length, `films: ${tiles} of ${work.length} pieces under Explore`)
+  const all = await films()
+  expect(
+    all.some(film => film.seen) && all.every(film => film.plays === film.seen),
+    `films: the ones that play aren’t the ones on the screen: ${JSON.stringify(all)}`
+  )
+
+  await page.locator('[data-tip="cuts-that-melt"]').click()
+  await page.waitForTimeout(800)
+  const playing = async () => (await films()).filter(film => film.plays).length
+  expect((await playing()) === 1, 'films: only the open one should play')
+  await page.getByRole('radio', { name: 'Heat' }).click()
+  await page.waitForTimeout(800)
+  const source = await page.locator('.opened video').getAttribute('src')
+  expect(source?.endsWith('-heat.mp4'), `films: Heat shows ${source}`)
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await page.waitForTimeout(300)
+  expect((await playing()) === 0, 'films: Pause doesn’t stop it')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload({ waitUntil: 'networkidle' })
+  expect((await playing()) === 0, 'films: one plays by itself with reduced motion')
+  await page.getByRole('button', { name: 'Play' }).click()
+  await page.waitForTimeout(300)
+  expect((await playing()) === 1, 'films: Play doesn’t start it')
+  await page.context().close()
+}
+
+await Promise.all([
+  checkFilms(),
+  checkWay(),
+  checkLight(),
+  checkScrollbars(),
+  checkTheme(),
+  checkHover('/'),
+  ...Object.keys(DEMOS).map(checkDemo),
+])
+await Promise.all([...ids, ...work].map(id => checkHover(`/${id}`)))
+
+await browser.close()
+await server.close()
+if (problems.length > 0) {
+  console.error(problems.map(problem => `✗ ${problem}`).join('\n'))
+  process.exit(1)
+}
+console.log(`✓ ${count + 2} pages at ${SIZES.length} sizes. Screenshots are in ${shots}/.`)

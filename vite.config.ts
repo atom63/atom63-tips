@@ -1,0 +1,27 @@
+import path from 'node:path'
+import process from 'node:process'
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
+import { TanStackRouterVite } from '@tanstack/router-plugin/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+import { sharePlugin } from './config/share.ts'
+
+const root = path.dirname(fileURLToPath(import.meta.url))
+
+export default defineConfig(({ command, isPreview }) => {
+  // Tips without an approval date show under `pnpm dev` and in a build with TIPS_DRAFTS=1, never on the live site.
+  const drafts = (command === 'serve' && !isPreview) || process.env.TIPS_DRAFTS === '1'
+  return {
+    define: { __DRAFTS__: JSON.stringify(drafts) },
+    resolve: { alias: { '@': path.join(root, 'src') } },
+    plugins: [
+      TanStackRouterVite({ quoteStyle: 'single', autoCodeSplitting: true }),
+      sharePlugin(drafts),
+      react(),
+      tailwindcss(),
+    ],
+    server: { port: 6320 },
+  }
+})

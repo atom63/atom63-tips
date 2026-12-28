@@ -1,0 +1,8 @@
+node_modules/
+dist/
+pnpm-lock.yaml
+**/*.gen.ts
+
+# Content, not code: Prettier rewrites emphasis and escapes MDX comments.
+*.md
+*.mdx
