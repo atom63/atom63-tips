@@ -27,6 +27,7 @@ A tip stays a draft, off the live site, until it has an `approved` date. Then ma
 
 ```bash
 pnpm share <address>   # the picture for links, and a picture and a film to post in share/ (needs ffmpeg)
+pnpm share home        # the home page's picture for links: the top of the wall
 ```
 
 A tip noted during other work starts as a private draft: [docs/drafts.md](docs/drafts.md) says what it holds and how it gets

@@ -2,24 +2,64 @@ import { expect, it } from 'vitest'
 
 import { pageHtml } from './share.ts'
 
-const html = '<head><title>x</title><meta name="description" content="" /></head><body></body>'
+const html =
+  '<head><title>x</title><meta name="description" content="" /></head><body><div id="root"></div></body>'
+const tip = {
+  id: 'one',
+  kind: 'Product' as const,
+  title: 'Say "no" & go',
+  line: 'A <b> line.',
+  why: 'Because.',
+  prompt: 'Do </script> this.',
+}
+const work = {
+  id: 'two',
+  kind: 'Explore' as const,
+  title: 'Two',
+  line: 'A film.',
+  prompt: 'Make it.',
+}
+const pieces = [tip, work]
 
 it('gives a tip its own title, description and address', () => {
-  const page = pageHtml(html, { id: 'one', title: 'Say "no" & go', line: 'A <b> line.' })
+  const page = pageHtml(html, { pieces, piece: tip })
   expect(page).toContain('<title>Say &quot;no&quot; &amp; go | Tips by ATOM63</title>')
-  expect(page).toContain('name="description" content="A &lt;b> line."')
+  expect(page).toContain('name="description" content="A &lt;b> line. With a demo')
   expect(page).toContain('<link rel="canonical" href="https://tips.atom63.io/one" />')
 })
 
-it('shows the picture of a tip that has one', () => {
-  const tip = { id: 'one', title: 'One', line: 'Two' }
-  expect(pageHtml(html, tip, 'share/one.png')).toContain(
+it('has the words of a page for a reader without JavaScript', () => {
+  const page = pageHtml(html, { pieces, piece: tip })
+  expect(page).toContain('<h1>Say &quot;no&quot; &amp; go</h1>')
+  expect(page).toContain('<p>Because.</p>')
+  expect(page).toContain('<pre>Do &lt;/script> this.</pre>')
+  expect(page).toContain('<a href="/two">Two</a>')
+  expect(page).not.toContain('<a href="/one">')
+  const home = pageHtml(html, { pieces })
+  for (const { id } of pieces) expect(home).toContain(`<a href="/${id}">`)
+})
+
+it('says what each page is, and never when', () => {
+  const dataOf = (page: string) =>
+    JSON.parse(/ld\+json">(.*?)<\/script>/.exec(page)?.[1] ?? '') as Record<string, unknown>
+  expect(dataOf(pageHtml(html, { pieces, piece: tip }))).toMatchObject({
+    '@type': 'Article',
+    headline: tip.title,
+    url: 'https://tips.atom63.io/one',
+  })
+  expect(dataOf(pageHtml(html, { pieces, piece: work }))['@type']).toBe('CreativeWork')
+  expect(dataOf(pageHtml(html, { pieces }))['@type']).toBe('WebSite')
+  expect(pageHtml(html, { pieces, piece: tip })).not.toMatch(/date(Published|Modified)/)
+})
+
+it('shows the picture of a page that has one', () => {
+  expect(pageHtml(html, { pieces, piece: tip, picture: 'share/one.png' })).toContain(
     'content="https://tips.atom63.io/share/one.png"'
   )
-  expect(pageHtml(html, tip)).not.toContain('og:image')
+  expect(pageHtml(html, { pieces, piece: tip })).not.toContain('og:image')
 })
 
 it('describes the site on the home page', () => {
-  expect(pageHtml(html)).toContain('<title>Tips by ATOM63</title>')
-  expect(pageHtml(html)).toContain('href="https://tips.atom63.io/"')
+  expect(pageHtml(html, { pieces })).toContain('<title>Tips by ATOM63: ')
+  expect(pageHtml(html, { pieces })).toContain('rel="canonical" href="https://tips.atom63.io/"')
 })
