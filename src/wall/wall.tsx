@@ -20,6 +20,7 @@ import { End } from './end'
 import { Opened } from './opened'
 import { isLarge } from './plan'
 import { Tile } from './tile'
+import { SITE_HEADLINE } from '../../config/site'
 
 /** More than fit on a screen at first. */
 const FIRST = 12
@@ -62,7 +63,7 @@ export function Wall({ pieces, open }: { pieces: Piece[]; open: Piece | undefine
               <div className="wall-head dark" data-a63-mode="dark">
                 <Bar />
                 <h1 id="main" tabIndex={-1}>
-                  <span>What I ask agents for,</span> <span>and what I make with them</span>
+                  <span>{SITE_HEADLINE[0]}</span> <span>{SITE_HEADLINE[1]}</span>
                 </h1>
                 <div className="filter">
                   <InputGroup>

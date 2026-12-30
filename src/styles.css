@@ -114,6 +114,24 @@ main:focus {
   outline-offset: 2px;
 }
 
+/* The words of a page without JavaScript, from config/share.ts. */
+.words {
+  max-width: 44rem;
+  padding: 2rem var(--edge);
+}
+
+.words > * + * {
+  margin-top: var(--a63-spacing-group);
+}
+
+.words pre {
+  white-space: pre-wrap;
+}
+
+.words a {
+  text-decoration: underline;
+}
+
 .message {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

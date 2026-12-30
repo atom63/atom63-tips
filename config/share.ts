@@ -3,44 +3,111 @@ import path from 'node:path'
 import { type Plugin, type ResolvedConfig, runnerImport } from 'vite'
 
 import type { Piece } from '../src/content/pieces.ts'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site.ts'
+import {
+  AUTHOR,
+  HOME_TITLE,
+  SITE_DESCRIPTION,
+  SITE_HEADLINE,
+  SITE_NAME,
+  SITE_URL,
+  SITE_CONTENTS,
+} from './site.ts'
 
 /*
- * What a link shows where it is shared, and what a search engine reads. Neither runs the site's code, so a build
- * writes an HTML file for the home page, each tip, each piece of Explore and the 404 page, all the same app with their own head.
+ * What a link shows where it is shared, and what a search engine reads. Most of them don't run the site's code, so a
+ * build writes an HTML file for the home page, each tip, each piece of Explore and the 404 page, all the same app with
+ * their own head, and their own words for a reader without JavaScript.
+ *
+ * No dates: the wall doesn't show when it last changed, and a search result shouldn't either.
  */
+
+type Shown = Pick<Piece, 'id' | 'kind' | 'title' | 'line' | 'prompt'> & { why?: string }
 
 const escaped = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 
+const PERSON = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.x] }
+
+/** The words of a page, which the site's code draws for everyone else. */
+function wordsOf(pieces: Shown[], piece?: Shown): string {
+  const text = piece
+    ? [
+        `<h1>${escaped(piece.title)}</h1>`,
+        `<p>${escaped(piece.line)}</p>`,
+        ...(piece.why ? [`<p>${escaped(piece.why)}</p>`] : []),
+        '<h2>The prompt</h2>',
+        `<pre>${escaped(piece.prompt)}</pre>`,
+        `<h2><a href="/">More from ${SITE_NAME}</a></h2>`,
+      ]
+    : [`<h1>${SITE_HEADLINE.join(' ')}</h1>`, `<p>${SITE_CONTENTS}</p>`]
+  const links = pieces
+    .filter(({ id }) => id !== piece?.id)
+    .map(
+      ({ id, title, line }) =>
+        `<li><a href="/${id}">${escaped(title)}</a>${piece ? '' : `: ${escaped(line)}`}</li>`
+    )
+  return `<noscript><main class="words">${[...text, `<ul>${links.join('')}</ul>`].join('\n')}</main></noscript>`
+}
+
 export function pageHtml(
   html: string,
-  tip?: Pick<Piece, 'id' | 'title' | 'line'>,
-  /** Its picture, as a path from the root of the site. */
-  picture?: string
+  {
+    pieces,
+    piece,
+    picture,
+  }: { pieces: Shown[]; piece?: Shown; /** From the root of the site. */ picture?: string }
 ): string {
-  const title = tip?.title ?? SITE_NAME
-  const description = tip?.line ?? SITE_DESCRIPTION
-  const url = `${SITE_URL}/${tip?.id ?? ''}`
+  const url = `${SITE_URL}/${piece?.id ?? ''}`
+  const image = picture && `${SITE_URL}/${picture}`
+  const line = piece?.line ?? SITE_DESCRIPTION
+  const tip = piece?.why !== undefined
+  const description = piece
+    ? `${line} ${tip ? 'With a demo to try and a prompt to copy.' : 'With the prompt behind it.'}`
+    : line
   const tags = [
-    ['og:site_name', SITE_NAME],
-    ['og:type', tip ? 'article' : 'website'],
-    ['og:title', title],
-    ['og:description', description],
-    ['og:url', url],
-    ...(tip && picture ? [['og:image', `${SITE_URL}/${picture}`]] : []),
-  ].map(([name = '', text = '']) => `<meta property="${name}" content="${escaped(text)}" />`)
-  if (tip && picture) tags.push('<meta name="twitter:card" content="summary_large_image" />')
+    ['property', 'og:site_name', SITE_NAME],
+    ['property', 'og:type', piece ? 'article' : 'website'],
+    ['property', 'og:title', piece?.title ?? SITE_NAME],
+    ['property', 'og:description', line],
+    ['property', 'og:url', url],
+    ...(image
+      ? [
+          ['property', 'og:image', image],
+          ['property', 'og:image:alt', piece?.title ?? SITE_HEADLINE.join(' ')],
+          ['name', 'twitter:card', 'summary_large_image'],
+        ]
+      : []),
+    ['name', 'twitter:site', '@atom63_'],
+  ].map(
+    ([key = '', name = '', text = '']) => `<meta ${key}="${name}" content="${escaped(text)}" />`
+  )
+  const site = { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` }
+  const data = {
+    '@context': 'https://schema.org',
+    ...(piece
+      ? { '@type': tip ? 'Article' : 'CreativeWork', headline: piece.title, isPartOf: site }
+      : site),
+    description: line,
+    url,
+    ...(image ? { image } : {}),
+    inLanguage: 'en',
+    author: PERSON,
+  }
+  tags.push(
+    `<link rel="canonical" href="${url}" />`,
+    `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
+  )
   return html
-    .replace(/<title>[^<]*/, () => `<title>${escaped(tip ? `${title} | ${SITE_NAME}` : SITE_NAME)}`)
+    .replace(
+      /<title>[^<]*/,
+      () => `<title>${escaped(piece ? `${piece.title} | ${SITE_NAME}` : HOME_TITLE)}`
+    )
     .replace(
       /(name="description"\s+content=")[^"]*/,
       (_, start: string) => start + escaped(description)
     )
-    .replace(
-      '</head>',
-      () => `  ${tags.join('\n    ')}\n    <link rel="canonical" href="${url}" />\n  </head>`
-    )
+    .replace('</head>', () => `  ${tags.join('\n    ')}\n  </head>`)
+    .replace('</body>', () => `  ${wordsOf(pieces, piece)}\n  </body>`)
 }
 
 export function sharePlugin(drafts: boolean): Plugin {
@@ -60,12 +127,14 @@ export function sharePlugin(drafts: boolean): Plugin {
         { configFile: false, logLevel: 'error', resolve: { alias } }
       )
       const pieces = module.visiblePieces(drafts)
-      write('index.html', pageHtml(html))
+      // A picture that isn't made yet is left out.
+      const made = (picture: string) =>
+        fs.existsSync(path.join(dir, picture)) ? picture : undefined
+      write('index.html', pageHtml(html, { pieces, picture: made('share/home.png') }))
       for (const piece of pieces) {
         // Work is its own picture. A tip has one made for it.
         const picture = module.isExplore(piece) ? module.pictureOf(piece) : `share/${piece.id}.png`
-        const made = fs.existsSync(path.join(dir, picture))
-        write(`${piece.id}.html`, pageHtml(html, piece, made ? picture : undefined))
+        write(`${piece.id}.html`, pageHtml(html, { pieces, piece, picture: made(picture) }))
       }
       // Vercel answers an address that leads nowhere with this, and with the status 404.
       write(

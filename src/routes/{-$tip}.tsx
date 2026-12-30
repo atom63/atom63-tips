@@ -4,6 +4,7 @@ import { isExplore, visiblePieces } from '@/content/pieces'
 import { TipFilm } from '@/wall/tip-film'
 import { Picture } from '@/wall/picture'
 import { Wall } from '@/wall/wall'
+import { HOME_TITLE, SITE_NAME } from '../../config/site'
 
 const PIECES = visiblePieces(__DRAFTS__)
 
@@ -26,7 +27,7 @@ function Home() {
     return picture === 'film' ? <TipFilm tip={open} /> : <Picture tip={open} />
   return (
     <>
-      <title>{open ? `${open.title} | Tips by ATOM63` : 'Tips by ATOM63'}</title>
+      <title>{open ? `${open.title} | ${SITE_NAME}` : HOME_TITLE}</title>
       <Wall open={open} pieces={PIECES} />
     </>
   )

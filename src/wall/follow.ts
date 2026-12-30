@@ -1,1 +1,3 @@
-export const FOLLOW = 'https://x.com/atom63_'
+import { AUTHOR } from '../../config/site'
+
+export const FOLLOW = AUTHOR.x

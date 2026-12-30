@@ -4,6 +4,7 @@
  * - share/<id>/post.png and post.mp4, 1080×1350, to post: before, after and where the prompt is. Not in Git.
  *
  * Usage: pnpm share <id>...   every approved tip without a picture when no id is given. Needs ffmpeg.
+ *        pnpm share home      only the home page's picture: the top of the wall, without its controls.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
@@ -26,14 +27,19 @@ const ids =
     : all
         .filter(tip => tip.approved && !existsSync(`public/share/${tip.id}.png`))
         .map(tip => tip.id)
-const unknown = ids.filter(id => !all.some(tip => tip.id === id))
+const unknown = ids.filter(id => id !== 'home' && !all.some(tip => tip.id === id))
 if (unknown.length > 0) {
   console.error(`No such tip: ${unknown.join(', ')}`)
   process.exit(1)
 }
+if (ids.includes('home') && ids.length > 1) {
+  console.error('Make the home page’s picture on its own: pnpm share home')
+  process.exit(1)
+}
 
 const outDir = 'node_modules/.share-dist'
-process.env.TIPS_DRAFTS = '1'
+// The home page is pictured as visitors see it.
+if (!ids.includes('home')) process.env.TIPS_DRAFTS = '1'
 await build({ logLevel: 'warn', build: { outDir, emptyOutDir: true } })
 const server = await preview({ build: { outDir }, preview: { port: 4350 } })
 const browser = await chromium.launch(
@@ -53,6 +59,22 @@ async function photograph(id) {
   await page.waitForTimeout(500)
   await page.screenshot({ path: `public/share/${id}.png` })
   await page.close()
+}
+
+/** The top of the wall. What can be pressed on the page can't be in a picture, so it's left out. */
+async function photographHome() {
+  const page = await browser.newPage({
+    viewport: { width: 800, height: 420 },
+    deviceScaleFactor: 1.5,
+    reducedMotion: 'reduce',
+  })
+  await page.goto('http://localhost:4350/')
+  await page.addStyleTag({
+    content: '.bar-end, .filter { visibility: hidden } .wall-head h1 { font-size: 2.5rem }',
+  })
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForTimeout(1500)
+  await page.screenshot({ path: 'public/share/home.png' })
 }
 
 /** Steps the page's clock a frame at a time, so the film is smooth however long a picture takes. */
@@ -103,6 +125,11 @@ const left = [...ids]
 await Promise.all(
   Array.from({ length: 3 }, async () => {
     for (let id = left.shift(); id; id = left.shift()) {
+      if (id === 'home') {
+        await photographHome()
+        console.log('✓ public/share/home.png')
+        continue
+      }
       await photograph(id)
       await film(id)
       console.log(`✓ public/share/${id}.png, share/${id}/post.png, share/${id}/post.mp4`)
