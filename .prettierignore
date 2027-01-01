@@ -3,6 +3,9 @@ dist/
 pnpm-lock.yaml
 **/*.gen.ts
 
+# Pages that stand on their own, as they were made
+public/play/
+
 # Content, not code: Prettier rewrites emphasis and escapes MDX comments.
 *.md
 *.mdx

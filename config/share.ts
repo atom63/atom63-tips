@@ -21,7 +21,10 @@ import {
  * No dates: the wall doesn't show when it last changed, and a search result shouldn't either.
  */
 
-type Shown = Pick<Piece, 'id' | 'kind' | 'title' | 'line' | 'prompt'> & { why?: string }
+type Shown = Pick<Piece, 'id' | 'kind' | 'title' | 'line' | 'prompt'> & {
+  why?: string
+  page?: { name: string; label: string }
+}
 
 const escaped = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
@@ -35,6 +38,9 @@ function wordsOf(pieces: Shown[], piece?: Shown): string {
         `<h1>${escaped(piece.title)}</h1>`,
         `<p>${escaped(piece.line)}</p>`,
         ...(piece.why ? [`<p>${escaped(piece.why)}</p>`] : []),
+        ...(piece.page
+          ? [`<p><a href="/play/${piece.page.name}">${escaped(piece.page.label)}</a></p>`]
+          : []),
         '<h2>The prompt</h2>',
         `<pre>${escaped(piece.prompt)}</pre>`,
         `<h2><a href="/">More from ${SITE_NAME}</a></h2>`,
@@ -143,7 +149,10 @@ export function sharePlugin(drafts: boolean): Plugin {
           .replace(/<title>[^<]*/, `<title>Page not found | ${SITE_NAME}`)
           .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
       )
-      const urls = ['', ...pieces.map(piece => piece.id)].map(
+      const pages = pieces.flatMap(piece =>
+        module.isExplore(piece) && piece.page ? [module.pagePath(piece.page)] : []
+      )
+      const urls = ['', ...pieces.map(piece => piece.id), ...pages].map(
         address => `  <url><loc>${SITE_URL}/${address}</loc></url>`
       )
       write(

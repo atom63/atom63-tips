@@ -4,7 +4,7 @@ import { LoaderCircle, Pause, Play } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 import { Choice } from '@/components/demo-frame'
-import type { Explore } from '@/content/explore'
+import { type Explore, pagePath } from '@/content/explore'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { useSeen } from '@/lib/seen'
 import { Prompt, Take } from './card'
@@ -26,7 +26,7 @@ export function SmallFilm({ explore, playing }: { explore: Explore; playing: boo
 
 /** A piece of Explore opened: the work first, and beside it what it is. */
 export function Work({ explore }: { explore: Explore }) {
-  const { id, films, line, made, prompt, title } = explore
+  const { id, films, line, made, page, prompt, title } = explore
   const [name, setName] = useState(films[0].name)
   const [playing, setPlaying] = useState(!useReducedMotion())
   /** The films that have moved. Until then it's a still, and the button says the film is on its way. */
@@ -95,6 +95,15 @@ export function Work({ explore }: { explore: Explore }) {
         </p>
         <h2 id="tip-title">{title}</h2>
         <p>{line}</p>
+        {page ? (
+          // A page outside the app, so a plain link and not the router's.
+          <Button
+            className="work-page"
+            render={<a href={`/${pagePath(page)}`}>{page.label}</a>}
+            size="md"
+            variant="outline"
+          />
+        ) : null}
         <Take id={id} prompt={prompt} />
         <Prompt text={prompt} />
       </div>

@@ -28,6 +28,8 @@ export interface ExploreFile {
   line: string
   /** The first one is on the wall and in shared links. */
   films: readonly [Film, ...Film[]]
+  /** A page of its own that the piece opens, public/play/<name>.html, and the words on its button. */
+  page?: { name: string; label: string }
   /** How it was really made, as a prompt that makes something else the same way. */
   prompt: string
 }
@@ -53,6 +55,9 @@ export function exploreFrom(files: ExploreFiles, drafts: boolean): Explore[] {
 
 export const filmPath = (id: string, { file }: Film, type: 'mp4' | 'jpg') =>
   `explore/${id}-${file}.${type}`
+
+/** No slash at the end: Vercel would send the reader on once more. */
+export const pagePath = ({ name }: { name: string }) => `play/${name}`
 
 const BLURS: Record<string, string | undefined> = blurs
 
