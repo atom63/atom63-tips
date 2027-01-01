@@ -1,7 +1,14 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { blurOf, type ExploreFile, exploreFrom, filmPath, visibleExplore } from './explore'
+import {
+  blurOf,
+  type ExploreFile,
+  exploreFrom,
+  filmPath,
+  pagePath,
+  visibleExplore,
+} from './explore'
 import { mix } from './pieces'
 import { visibleTips } from './tips'
 
@@ -32,6 +39,15 @@ describe('the pieces of Explore', () => {
         expect(blurOf(id, film), `${id} ${film.file}`).toMatch(/^data:image/)
         expect(statSync(`public/${filmPath(id, film, 'mp4')}`).size).toBeLessThanOrEqual(MOST)
       }
+    }
+  })
+
+  it('name a page that is there, whose files are found without a slash at the end', () => {
+    for (const { page } of visibleExplore(true)) {
+      if (!page) continue
+      const html = readFileSync(`public/${pagePath(page)}.html`, 'utf8')
+      const files = [...html.matchAll(/(?:src|href|poster)="([^"#$]+)"/g)].map(found => found[1])
+      for (const at of files) expect(at, page.name).toMatch(/^(\/|https:)/)
     }
   })
 

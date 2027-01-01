@@ -728,11 +728,54 @@ async function checkLoading() {
   await page.context().close()
 }
 
+/* ---------- The handbook, a page outside the app ---------- */
+
+async function checkHandbook() {
+  for (const { name, width, dark } of SIZES) {
+    const page = await open({ viewport: { width, height: 900 } }, `handbook ${name}`)
+    page.on('response', answer => {
+      if (answer.status() >= 400) problems.push(`handbook: ${answer.status()} ${answer.url()}`)
+    })
+    await page.addInitScript(
+      theme => localStorage.setItem('tips-theme', theme),
+      dark ? 'dark' : 'light'
+    )
+    await page.goto(`${origin}/transitions`, { waitUntil: 'networkidle' })
+    await page.getByRole('link', { name: 'Open the handbook' }).click()
+    await page.waitForURL('**/play/transitions')
+    await page.waitForLoadState('networkidle')
+    expect(
+      (await page.evaluate(() => document.documentElement.dataset.theme)) ===
+        (dark ? 'dark' : 'light'),
+      `handbook ${name}: it doesn’t follow the theme picked on the wall`
+    )
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    expect(over <= 0, `handbook ${name}: scrolls ${over}px sideways`)
+    const drawn = () =>
+      page.evaluate(() => {
+        const wall = document.getElementById('src')
+        return wall.readyState > 1 && wall.currentTime > 0
+      })
+    expect(await until(drawn), `handbook ${name}: the wall doesn’t play`)
+    await page.screenshot({ path: `${shots}/handbook-${name}.png`, fullPage: true })
+    await page.locator('.wall a').nth(1).click()
+    const playing = () =>
+      page.locator('#pair video').evaluateAll(all => all.some(v => v.readyState > 1 && !v.paused))
+    expect(await until(playing), `handbook ${name}: a clip doesn’t play`)
+    await page.screenshot({ path: `${shots}/handbook-clip-${name}.png` })
+    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('link', { name: 'All tips' }).click()
+    await page.waitForURL(`${origin}/`)
+    await page.context().close()
+  }
+}
+
 // Alone, because the bar shows for less than a second and a busy machine can miss it.
 await checkScrollbars()
 await inTurn([
   checkFilms,
   checkLoading,
+  checkHandbook,
   checkUpdate,
   checkWay,
   checkLight,

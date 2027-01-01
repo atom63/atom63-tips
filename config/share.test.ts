@@ -18,6 +18,7 @@ const work = {
   title: 'Two',
   line: 'A film.',
   prompt: 'Make it.',
+  page: { name: 'two', label: 'Open it' },
 }
 const pieces = [tip, work]
 
@@ -35,6 +36,7 @@ it('has the words of a page for a reader without JavaScript', () => {
   expect(page).toContain('<pre>Do &lt;/script> this.</pre>')
   expect(page).toContain('<a href="/two">Two</a>')
   expect(page).not.toContain('<a href="/one">')
+  expect(pageHtml(html, { pieces, piece: work })).toContain('<a href="/play/two">Open it</a>')
   const home = pageHtml(html, { pieces })
   for (const { id } of pieces) expect(home).toContain(`<a href="/${id}">`)
 })

@@ -1,5 +1,7 @@
-import { EXPLORE, type Explore, filmPath, visibleExplore } from './explore'
+import { EXPLORE, type Explore, filmPath, pagePath, visibleExplore } from './explore'
 import { type Tip, visibleTips } from './tips'
+
+export { pagePath }
 
 /** What stands on the wall. */
 export type Piece = Tip | Explore

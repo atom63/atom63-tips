@@ -44,6 +44,10 @@ file, `src/explore/<address>.ts`, that names it. A piece can have several films.
 pnpm film <address> <film> <video>   # a square film under 1 MB and its still, in public/explore (needs ffmpeg)
 ```
 
+A piece that is more than a film can have a page of its own, `public/play/<name>.html`, and name it in `page`: its
+card then has a button to it. Its files are in `public/play/<name>/`, and it names them from the root of the
+site. Under `pnpm dev` its address ends in `.html`.
+
 It's a draft until it has an `approved` date, like a tip. Its first still is the picture for links.
 
 Work that was just posted goes up like this, in one sitting on the machine that holds its videos:
