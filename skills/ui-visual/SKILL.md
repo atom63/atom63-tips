@@ -52,6 +52,8 @@ Around a region of a web page: 32, 64, 80, 128 or 160 on a desktop, at most 96 o
 - Try space first, then a line, then a box. One edge per element: a border, a fill or a shadow. No card inside a card.
 - A heading further down a page has 40px above it and 16 below, so it clearly belongs to what follows. 40 is `group` and `section` together (`calc()`).
 - Everything in a column shares one start edge, icons included. Check it on an enlarged crop.
+- **Under a heading, the words of a menu or list start where the heading starts.** A row has padding for its plate, and agents line up the plate, so the words end up 12px to the right. Pull the row out by
+  its own padding (`margin-inline: -12px; padding-inline: 12px`) and compare the left edge of both texts: they are equal.
 - People see ink, not boxes: two text rows 16px apart read as about 26. Correct by whole 4px steps.
 - One corner for each role (all dialogs, all menus, all controls); a nested corner is the outer one minus the gap ([precision](references/precision.md)).
 - The same gap in every state. This is where gaps go missing. Check open, selected, empty and error.
@@ -63,7 +65,7 @@ Around a region of a web page: 32, 64, 80, 128 or 160 on a desktop, at most 96 o
 - One neutral ramp and three text levels: main, secondary, quiet. All of them readable: 4.5:1, or 3:1 from 24px.
 - On a coloured surface, quiet text is a tint of that colour, not grey. Over a picture, text gets its own ground (a scrim or a plain area) that holds for any picture.
 - Dark is composed, not inverted: higher layers are lighter, edges come from light and not from shadow.
-- The accent marks one or two things in a view. Selection is neutral. Red, green and amber only mean status, and never on their own.
+- The accent marks one or two things in a view. Selection is neutral: a quiet fill and a stronger label, with no coloured stripe down the side of a row, a card or a notice. Red, green and amber only mean status, and never on their own.
 - Levels that touch need a visible step between them, in light and in dark: a tab and the bar behind it, a menu and the page.
 - A heading says what the thing is, plainly. No label above it repeating the same idea.
 
