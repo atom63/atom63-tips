@@ -387,7 +387,7 @@ async function checkDemo(id) {
 const ids = readdirSync('src/tips').map(file => file.replace('.tsx', ''))
 const work = readdirSync('src/explore').map(file => file.replace('.ts', ''))
 const fields = ['motion', 'product', 'agents', 'tools']
-const pages = ['/', ...fields.map(id => `/${id}`)]
+const pages = ['/', ...fields.map(id => `/${id}`), '/skills']
 const count = ids.length + work.length
 
 /* ---------- Every page at every size ---------- */
@@ -975,11 +975,69 @@ async function checkCatalogPhone() {
   await page.context().close()
 }
 
+/* ---------- With and without the skills ---------- */
+
+/** The page stays where it was while its frames load, a play leaves the focus alone, and shows the widths it names. */
+async function checkComparison() {
+  const page = await open({}, 'skills')
+  await page.goto(`${origin}/tools`, { waitUntil: 'networkidle' })
+  await page.getByRole('link', { name: 'See what they change' }).click()
+  await page.waitForURL(`${origin}/skills`)
+  await page.waitForLoadState('networkidle')
+  const at = await page.evaluate(() => scrollY)
+  expect(at === 0, `skills: it opens ${at}px down the page`)
+  // At rest the two sides of an example are as tall as each other and say the same, so that one thing differs.
+  for (const example of await page.locator('.example').all()) {
+    await example.scrollIntoViewIfNeeded()
+    const sides = () =>
+      example.locator('iframe').evaluateAll(frames =>
+        frames.map(frame => {
+          const shown = frame.contentDocument?.querySelector('[data-shown]')
+          return shown ? `${shown.innerText} ${shown.offsetHeight}` : ''
+        })
+      )
+    const same = async () => {
+      const [one, other] = await sides()
+      return Boolean(one) && one === other
+    }
+    expect(await until(same), `skills: the sides differ at rest: ${(await sides()).join(' / ')}`)
+  }
+  const part = page.locator('.parts > li', { hasText: 'The label changes' })
+  const play = part.getByRole('button', { name: /^Play both/ })
+  await play.scrollIntoViewIfNeeded()
+  // Once by itself, and then again on a press.
+  await page.waitForTimeout(3500)
+  await play.press('Enter')
+  const widths = [new Set(), new Set()]
+  for (const end = Date.now() + 3200; Date.now() < end; await page.waitForTimeout(30)) {
+    const now = await part.locator('iframe').evaluateAll(frames =>
+      frames.map(frame => {
+        const button = frame.contentDocument?.querySelector('#p3 button')
+        return button ? Math.round(button.getBoundingClientRect().width) : 0
+      })
+    )
+    now.forEach((width, side) => width && widths[side].add(width))
+  }
+  expect([...widths[0]].join() === '62,90', `skills: without, it is ${[...widths[0]].join()} wide`)
+  expect([...widths[1]].join() === '160', `skills: with, it is ${[...widths[1]].join()} wide`)
+  expect(
+    await play.evaluate(el => el === document.activeElement),
+    'skills: a play takes the focus away'
+  )
+  await page.getByRole('button', { name: 'Read the report' }).first().click()
+  expect(
+    await until(() => page.getByRole('region', { name: 'Report without' }).isVisible()),
+    'skills: the report doesn’t open'
+  )
+  await page.context().close()
+}
+
 // Alone, because the bar shows for less than a second and a busy machine can miss it.
 await checkScrollbars()
 await inTurn([
   checkFilms,
   checkLoading,
+  checkComparison,
   checkCatalog,
   checkCatalogCenter,
   checkCatalogLoading,

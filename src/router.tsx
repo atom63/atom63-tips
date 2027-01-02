@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 
+import { COMPARISON } from './content/comparison-head'
 import { Message } from './components/message'
 import { fieldOf } from './content/fields'
 import { routeTree } from './routeTree.gen'
@@ -25,7 +26,9 @@ export const router = createRouter({
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
       if (calm || !fromLocation) return false
       if (sheet) return ['sheet']
-      return pages.every(page => !page || fieldOf(page)) ? ['page'] : false
+      return pages.every(page => !page || fieldOf(page) || page === COMPARISON.id)
+        ? ['page']
+        : false
     },
   },
 })

@@ -1,0 +1,270 @@
+/* /skills: what the skills change, side by side. */
+
+.lists-line {
+  padding-block-end: 0.75rem;
+}
+
+.compare > .view {
+  margin-block-start: 0.75rem;
+  font: 400 var(--type-title) / 1.12 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.compare > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding-block-start: 4rem;
+}
+
+.compare > .view + section {
+  padding-block-start: 1.5rem;
+}
+
+.compare section > h2 {
+  max-inline-size: 24ch;
+  font-size: var(--type-title);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.compare .muted {
+  font-size: var(--type-small);
+}
+
+.compare .pair > div b {
+  display: block;
+  font-weight: 600;
+}
+
+/* ---------- Two sides ---------- */
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- An example: a card like a door's, with both sides in it ---------- */
+
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.example {
+  padding: 1rem;
+  border-radius: calc(var(--radius-2xl) * 1.1);
+  background: color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 5%);
+}
+
+.example-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.25rem 1.5rem;
+}
+
+.example-top h2 {
+  max-inline-size: 24ch;
+  font-size: var(--type-title);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.example-top p {
+  padding-block-start: 0.5rem;
+}
+
+.example-top button {
+  flex: none;
+}
+
+.example .pair {
+  gap: 1.5rem 0.5rem;
+}
+
+.example figcaption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0.75rem 0.25rem;
+}
+
+.example figcaption b {
+  font: 400 var(--type-heading) / 1.3 var(--display);
+  letter-spacing: -0.01em;
+}
+
+/* The same on both sides, so that only the part differs. */
+.ground {
+  align-items: center;
+  padding: 2rem 1rem;
+  border-radius: var(--radius-xl);
+  background: var(--ground);
+}
+
+.part-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 25rem);
+  justify-content: center;
+}
+
+.part-stage > div > div {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+/* The parts are light in both themes. Saying so here too keeps the ground of the frame clear. */
+.part-stage iframe {
+  display: block;
+  color-scheme: light;
+  opacity: 0;
+  transition: opacity var(--quick);
+}
+
+.part-stage iframe[data-shown] {
+  opacity: 1;
+}
+
+/* What is measured, drawn over the part. Its place is set while it runs. */
+.ruler {
+  position: absolute;
+  inset: 0;
+  color: var(--a63-category-red);
+  font:
+    500 0.75rem / 1 'Geist Mono',
+    monospace;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--quick);
+}
+
+.ruler[data-shown] {
+  opacity: 1;
+}
+
+.ruler > i {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  background: currentcolor;
+}
+
+.ruler > span {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 0.25rem 0.375rem;
+  border-radius: var(--radius-sm);
+  background: var(--a63-category-red);
+  color: var(--a63-on-media-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- The numbers ---------- */
+
+.often {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+@media (min-width: 960px) {
+  .often {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+
+.often table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  line-height: 1.3;
+}
+
+.often :is(th, td) {
+  padding-block: 0.625rem;
+  padding-inline-start: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.often th {
+  font-weight: 400;
+}
+
+.often thead th {
+  font-size: var(--type-small);
+}
+
+.often thead tr:first-child th {
+  padding-block-end: 0;
+  font-weight: 600;
+}
+
+.often thead tr:last-child th {
+  padding-block-start: 0.125rem;
+  color: var(--a63-text-secondary);
+}
+
+.often tbody tr {
+  border-block-start: 1px solid color-mix(in oklab, var(--a63-text-primary) 12%, transparent);
+}
+
+.often tbody th {
+  padding-inline-start: 0;
+  text-align: start;
+  text-wrap: balance;
+}
+
+/* The column the parts above come from. */
+.often tbody td:nth-of-type(2) {
+  font-weight: 600;
+}
+
+.often tbody td:nth-of-type(n + 3) {
+  color: var(--a63-text-secondary);
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  max-inline-size: 60ch;
+}
+
+/* ---------- Reports and prompts ---------- */
+
+.folded > button {
+  margin-inline-start: calc(-1 * var(--a63-control-padding-inline, 0.75rem));
+}
+
+.folded-text {
+  margin-block: 0.5rem 1rem;
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 5%);
+}
+
+.folded-view {
+  max-block-size: 28rem;
+}
+
+.folded-text pre {
+  padding: 0.875rem;
+  font-family: inherit;
+  font-size: var(--type-small);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface parts</title>
+<style>
+:root {
+  --ink: #1b1b19;
+  --ink-2: #4a4a46;
+  --ink-3: #5c5c56;
+  --paper: #ffffff;
+  --page: #efeee9;
+  --line: #dddcd5;
+  --field-line: #85857e;
+  --field-line-hover: #4a4a46;
+  --plate: #f1f0ec;
+  --plate-strong: #e4e3dc;
+  --solid: #1b1b19;
+  --solid-hover: #383834;
+  --accent: #2a56c6;
+  --danger: #b42318;
+  --r-outer: 14px;
+  --r-inner: 10px;
+  --fast: 150ms;
+  --normal: 250ms;
+  --overlay: 450ms;
+  --standard: cubic-bezier(0.2, 0, 0, 1);
+  --overlay-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 48px 16px;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel {
+  position: relative;
+  width: 400px;
+  max-width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-outer);
+  padding: 16px;
+}
+.panel > h2 { font-size: 17px; font-weight: 600; line-height: 1.3; margin: 0 0 16px; }
+
+.help {
+  margin: 4px 0 0;
+  min-height: 1lh;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.help.error { color: var(--danger); }
+
+.stack { display: grid; place-items: center; }
+.stack > * { grid-area: 1 / 1; }
+
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+/* Buttons */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 14px;
+  border: 0; border-radius: var(--r-inner);
+  font: inherit; font-weight: 600; color: #fff;
+  background: var(--solid); cursor: pointer;
+  transition: background-color var(--fast) var(--standard), transform var(--fast) var(--standard);
+}
+.btn:active { transform: scale(0.97); }
+.btn.ghost {
+  background: transparent; color: var(--ink); font-weight: 500;
+  border: 1px solid var(--line);
+}
+.btn.small { height: 28px; padding: 0 10px; font-size: 13px; }
+.btn .s-busy, .btn .s-idle, .btn .s-done, .btn .lbl { opacity: 0; transition: opacity var(--fast) var(--standard); }
+.save { min-width: 160px; }
+.save[data-state="idle"] .s-idle,
+.save[data-state="busy"] .s-busy,
+.save[data-state="done"] .s-done { opacity: 1; }
+.copy { min-width: 96px; height: 40px; }
+.copy[data-state="idle"] .s-idle,
+.copy[data-state="done"] .s-done { opacity: 1; }
+.btn[aria-disabled="true"] { cursor: progress; }
+
+.icon-btn {
+  position: relative;
+  display: grid; place-items: center;
+  width: 36px; height: 36px; flex: none;
+  padding: 0; border: 0; border-radius: var(--r-inner);
+  background: transparent; color: var(--ink-2); cursor: pointer;
+  transition: background-color var(--fast) var(--standard), transform var(--fast) var(--standard);
+}
+.icon-btn:active { transform: scale(0.97); }
+@media (pointer: coarse) {
+  .icon-btn::after { content: ""; position: absolute; inset: -4px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--solid-hover); }
+  .btn.ghost:hover { background: var(--plate); }
+  .btn.ghost[aria-expanded="true"] { background: var(--plate-strong); }
+  .icon-btn:hover { background: var(--plate); color: var(--ink); }
+  .text:hover { border-color: var(--field-line-hover); }
+  .nav-item:not([aria-current="true"]):hover { background: var(--plate); }
+  .menu-item:hover::before { opacity: 1; transform: none; }
+  .recipe:hover:not(:active) { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(27, 27, 25, 0.12); }
+}
+
+/* Fields */
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.field > label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.text {
+  display: block; width: 100%; height: 40px; padding: 0 12px;
+  border: 1px solid var(--field-line); border-radius: var(--r-inner);
+  background: #fff; color: var(--ink);
+  font: inherit; font-size: 16px;
+  transition: border-color var(--fast) var(--standard);
+}
+.text[aria-invalid="true"] { border-color: var(--danger); }
+.row { display: flex; gap: 8px; align-items: stretch; }
+.row .grow { flex: 1; min-width: 0; }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.actions .help { flex: 1; margin: 0; }
+
+/* 1. Reading list */
+.reading { list-style: none; margin: 0; padding: 0; }
+.reading li {
+  display: grid; grid-template-rows: 1fr;
+  transition: grid-template-rows var(--normal) var(--standard), opacity var(--fast) var(--standard);
+}
+.reading li.leaving { grid-template-rows: 0fr; opacity: 0; }
+.reading .row-in { min-height: 0; overflow: hidden; }
+.reading .row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; border-top: 1px solid var(--line);
+}
+.reading li:first-child .row { border-top: 0; }
+.reading .title { flex: 1; min-width: 0; }
+.status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 36px; margin-top: 8px;
+}
+.undo-text { font-size: 13px; color: var(--ink-2); }
+.undo-btn {
+  flex: none; height: 28px; padding: 0 10px;
+  border: 0; border-radius: var(--r-inner); background: transparent;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer;
+  visibility: hidden; opacity: 0;
+  transition: opacity var(--fast) var(--standard), background-color var(--fast) var(--standard), visibility 0s linear var(--fast);
+}
+.undo-btn.show { visibility: visible; opacity: 1; transition-delay: 0s; }
+@media (hover: hover) and (pointer: fine) { .undo-btn:hover { background: var(--plate); } }
+.undo-btn:active { transform: scale(0.97); }
+
+/* 2. Settings menu */
+.nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nav-item {
+  display: block;
+  width: calc(100% + 24px); margin: 0 -12px;
+  height: 40px; padding: 0 12px;
+  border: 0; border-radius: var(--r-inner);
+  background: transparent; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--fast) var(--standard);
+}
+.nav-item[aria-current="true"] { background: var(--plate-strong); font-weight: 600; }
+.nav-item:active { background: var(--plate-strong); }
+
+/* 5. Sort */
+.sort { position: relative; display: inline-block; }
+.sort-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sort-value-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.menu {
+  position: absolute; z-index: 2; top: calc(100% + 8px); left: 0;
+  min-width: 180px; margin: 0; padding: 4px; list-style: none;
+  background: #fff; border-radius: var(--r-outer);
+  box-shadow: 0 12px 32px rgba(27, 27, 25, 0.16);
+  transform-origin: top left;
+  opacity: 0; visibility: hidden; transform: scale(0.95);
+  transition: opacity var(--fast) var(--standard), transform var(--fast) var(--standard), visibility 0s linear var(--fast);
+}
+.menu.open {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity var(--normal) var(--standard), transform var(--normal) var(--standard), visibility 0s;
+}
+.menu-item {
+  position: relative; z-index: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; height: 36px; padding: 0 12px;
+  border: 0; border-radius: var(--r-inner); background: transparent;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.menu-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; background: var(--plate);
+  opacity: 0; transform: scale(0.96);
+  transition: opacity var(--fast) var(--standard), transform var(--normal) var(--standard);
+}
+.menu-item:focus-visible::before { opacity: 1; transform: none; }
+.menu-item:active::before { background: var(--plate-strong); }
+.menu-item .check { opacity: 0; transition: opacity var(--fast) var(--standard); }
+.menu-item[aria-checked="true"] .check { opacity: 1; }
+
+/* 6. Recipe card and sheet */
+.recipe {
+  display: block; width: 100%; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--r-outer);
+  overflow: hidden; background: #fff; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+  transition: transform var(--normal) var(--standard), box-shadow var(--normal) var(--standard);
+}
+.recipe:active { transform: translateY(-2px) scale(0.97); }
+.pic {
+  display: block; height: 160px;
+  background:
+    radial-gradient(circle at 66% 46%, #f6d34a 0 22px, #e0b029 23px 26px, transparent 27px),
+    radial-gradient(ellipse 60px 22px at 26% 74%, #8fb55a 0 98%, transparent 100%),
+    repeating-linear-gradient(-30deg, #f7f1e1 0 10px, #efe6cc 10px 20px);
+}
+.pic.big { height: 200px; border-radius: var(--r-inner); }
+.recipe-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px; }
+.recipe-name { font-weight: 600; }
+.recipe-time { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(27, 27, 25, 0.4);
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--fast) var(--standard), visibility 0s linear var(--fast);
+}
+.overlay.open {
+  opacity: 1; visibility: visible;
+  transition: opacity var(--normal) var(--standard), visibility 0s;
+}
+.sheet {
+  width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  padding: 16px; background: #fff; border-radius: var(--r-outer);
+  box-shadow: 0 24px 48px rgba(27, 27, 25, 0.24);
+  outline: none;
+}
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sheet-head h2 { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; }
+.sheet h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
+.sheet .plain { list-style: none; margin: 0; padding: 0; }
+.sheet .plain li + li { margin-top: 4px; }
+.sheet ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.sheet ol li { counter-increment: step; }
+.sheet ol li + li { margin-top: 8px; }
+.sheet ol li::before { content: counter(step) ". "; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.sheet .time { margin: 4px 0 0; font-size: 13px; color: var(--ink-3); }
+
+/* 7. Invite */
+.invite-url { font-variant-numeric: tabular-nums; }
+
+/* 8. Uploads */
+.summary { min-height: 1lh; margin: 0 0 8px; font-size: 13px; color: var(--ink-3); }
+.uploads { list-style: none; margin: 0; padding: 0; }
+.up { padding: 12px 0; border-top: 1px solid var(--line); }
+.uploads li:first-child { border-top: 0; padding-top: 0; }
+.up-name {
+  min-width: 0; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.up-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 4px; font-size: 13px; color: var(--ink-3);
+}
+.up-size { font-variant-numeric: tabular-nums; }
+.up-right { display: flex; align-items: center; gap: 8px; }
+.st {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-width: 104px; justify-content: flex-end;
+  animation: settle var(--normal) var(--standard);
+}
+.st.done { color: var(--ink-2); }
+.st.busy { color: var(--ink-2); }
+.st.fail { color: var(--danger); font-weight: 600; }
+.st svg { flex: none; }
+@keyframes settle { from { opacity: 0; transform: translateY(4px); } }
+.retry-slot { min-width: 64px; display: flex; justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .st, .menu, .recipe, .btn { transform: none !important; }
+  .recipe:hover { transform: none; }
+  .st { animation: none; }
+}
+</style>
+</head>
+<body>
+<h1 class="visually-hidden">Interface parts</h1>
+<main>
+
+  <section id="p1" class="panel" aria-labelledby="p1-h">
+    <h2 id="p1-h">Reading list</h2>
+    <ul class="reading" id="reading">
+      <li data-title="How cities grow"><div class="row-in"><div class="row"><span class="title">How cities grow</span><button class="icon-btn" type="button" data-remove aria-label="Remove How cities grow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div></li>
+      <li data-title="The long walk home"><div class="row-in"><div class="row"><span class="title">The long walk home</span><button class="icon-btn" type="button" data-remove aria-label="Remove The long walk home"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div></li>
+      <li data-title="Maps of nowhere"><div class="row-in"><div class="row"><span class="title">Maps of nowhere</span><button class="icon-btn" type="button" data-remove aria-label="Remove Maps of nowhere"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div></li>
+      <li data-title="Salt"><div class="row-in"><div class="row"><span class="title">Salt</span><button class="icon-btn" type="button" data-remove aria-label="Remove Salt"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div></li>
+      <li data-title="Night trains"><div class="row-in"><div class="row"><span class="title">Night trains</span><button class="icon-btn" type="button" data-remove aria-label="Remove Night trains"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div></li>
+    </ul>
+    <p class="help" id="reading-empty" hidden>Nothing left in your reading list.</p>
+    <div class="status-row">
+      <span class="undo-text" id="undo-text" role="status"></span>
+      <button class="undo-btn" id="undo-btn" type="button">Undo</button>
+    </div>
+  </section>
+
+  <section id="p2" class="panel" aria-labelledby="p2-h">
+    <h2 id="p2-h">Settings</h2>
+    <nav aria-label="Settings">
+      <ul class="nav-list">
+        <li><button class="nav-item" type="button" aria-current="true">Profile</button></li>
+        <li><button class="nav-item" type="button">Notifications</button></li>
+        <li><button class="nav-item" type="button">Billing</button></li>
+        <li><button class="nav-item" type="button">Team</button></li>
+        <li><button class="nav-item" type="button">Security</button></li>
+      </ul>
+    </nav>
+  </section>
+
+  <section id="p3" class="panel" aria-labelledby="p3-h">
+    <h2 id="p3-h">Edit your name</h2>
+    <form id="name-form" novalidate>
+      <div class="field">
+        <label for="name">Name</label>
+        <input class="text" id="name" type="text" value="Alex Morgan" maxlength="60" autocomplete="name" aria-describedby="name-help">
+        <p class="help" id="name-help" role="status">Use your full name.</p>
+      </div>
+      <div class="actions">
+        <button class="btn save" id="save" type="submit" data-state="idle">
+          <span class="stack">
+            <span class="s-idle">Save changes</span>
+            <span class="s-busy" style="display:grid;place-items:center"><span class="spinner" aria-hidden="true"></span><span class="visually-hidden">Saving</span></span>
+            <span class="s-done">Saved</span>
+          </span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section id="p4" class="panel" aria-labelledby="p4-h">
+    <h2 id="p4-h">Sign up</h2>
+    <form id="signup" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="text" id="email" type="email" autocomplete="email" aria-describedby="email-help">
+        <p class="help" id="email-help">Use the address you sign in with.</p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="text" id="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-help">
+        <p class="help" id="password-help">8 characters or more.</p>
+      </div>
+      <div class="actions">
+        <p class="help" id="form-status" role="status"></p>
+        <button class="btn save" id="submit" type="submit" data-state="idle">
+          <span class="stack">
+            <span class="s-idle">Create account</span>
+            <span class="s-busy" style="display:grid;place-items:center"><span class="spinner" aria-hidden="true"></span><span class="visually-hidden">Creating account</span></span>
+            <span class="s-done">Account created</span>
+          </span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section id="p5" class="panel" aria-labelledby="p5-h">
+    <h2 id="p5-h">Sort order</h2>
+    <div class="sort" id="sort">
+      <button class="btn ghost" id="sort-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="sort-menu">
+        <span class="sort-value-wrap"><span>Sort</span><span class="sort-value" id="sort-value">Newest</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <ul class="menu" id="sort-menu" role="menu" aria-labelledby="sort-btn">
+        <li role="none"><button class="menu-item" type="button" role="menuitemradio" aria-checked="true" data-value="Newest" tabindex="-1"><span>Newest</span><svg class="check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+        <li role="none"><button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="Oldest" tabindex="-1"><span>Oldest</span><svg class="check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+        <li role="none"><button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="Title" tabindex="-1"><span>Title</span><svg class="check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+        <li role="none"><button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-value="Length" tabindex="-1"><span>Length</span><svg class="check" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+      </ul>
+    </div>
+    <p class="help" id="sort-status" role="status">Showing newest first.</p>
+  </section>
+
+  <section id="p6" class="panel" aria-labelledby="p6-h">
+    <h2 id="p6-h">Recipe</h2>
+    <button class="recipe" id="recipe" type="button" aria-haspopup="dialog" aria-controls="recipe-sheet">
+      <span class="pic" aria-hidden="true"></span>
+      <span class="recipe-meta"><span class="recipe-name">Lemon pasta</span><span class="recipe-time">20 min</span></span>
+    </button>
+    <div class="overlay" id="overlay">
+      <div class="sheet" id="recipe-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+        <div class="sheet-head">
+          <h2 id="sheet-title">Lemon pasta</h2>
+          <button class="icon-btn" id="close" type="button" aria-label="Close recipe"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+        <span class="pic big" aria-hidden="true" style="margin-top:12px"></span>
+        <p class="time">20 min · Serves 2</p>
+        <h3>Ingredients</h3>
+        <ul class="plain">
+          <li>200 g spaghetti</li>
+          <li>1 lemon, zested and juiced</li>
+          <li>30 g butter</li>
+          <li>40 g parmesan, grated</li>
+          <li>Salt and black pepper</li>
+        </ul>
+        <h3>Method</h3>
+        <ol>
+          <li>Boil the pasta in salted water until al dente. Keep a cup of the water.</li>
+          <li>Melt the butter with the lemon zest and a splash of the pasta water.</li>
+          <li>Toss the pasta in the butter with the lemon juice and the parmesan.</li>
+          <li>Serve at once with black pepper.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="p7" class="panel" aria-labelledby="p7-h">
+    <h2 id="p7-h">Invite</h2>
+    <div class="field">
+      <label for="invite">Invite link</label>
+      <div class="row">
+        <input class="text grow invite-url" id="invite" type="text" readonly value="https://roomly.app/i/8f2k" aria-describedby="invite-help">
+        <button class="btn copy" id="copy" type="button" data-state="idle">
+          <span class="stack"><span class="s-idle">Copy</span><span class="s-done">Copied</span></span>
+        </button>
+      </div>
+      <p class="help" id="invite-help" role="status"></p>
+    </div>
+  </section>
+
+  <section id="p8" class="panel" aria-labelledby="p8-h">
+    <h2 id="p8-h">Uploads</h2>
+    <p class="summary" id="upload-summary" role="status"></p>
+    <ul class="uploads" id="uploads"></ul>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = () => reduce.matches;
+  const ICON_X = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  // 1. Reading list: a removed row gives up its room at once; undo for 5 seconds.
+  const reading = document.getElementById('reading');
+  const readingEmpty = document.getElementById('reading-empty');
+  const undoText = document.getElementById('undo-text');
+  const undoBtn = document.getElementById('undo-btn');
+  let lastRemoved = null;
+  let undoTimer = 0;
+
+  function hideUndo() {
+    clearTimeout(undoTimer);
+    lastRemoved = null;
+    undoText.textContent = '';
+    undoBtn.classList.remove('show');
+  }
+  function showUndo(text) {
+    clearTimeout(undoTimer);
+    undoText.textContent = text;
+    undoBtn.classList.add('show');
+    undoTimer = setTimeout(hideUndo, 5000);
+  }
+
+  reading.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-remove]');
+    if (!btn) return;
+    const li = btn.closest('li');
+    if (li.classList.contains('leaving')) return;
+    const index = [...reading.children].indexOf(li);
+    const title = li.dataset.title;
+    li.classList.add('leaving');
+    lastRemoved = { li, index };
+    showUndo(`Removed '${title}'.`);
+    setTimeout(() => {
+      if (li.classList.contains('leaving')) li.remove();
+      if (!reading.children.length) readingEmpty.hidden = false;
+    }, still() ? 0 : 250);
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (!lastRemoved) return;
+    const { li, index } = lastRemoved;
+    if (!li.isConnected) {
+      li.classList.add('leaving');
+      reading.insertBefore(li, reading.children[index] || null);
+      void li.offsetHeight;
+    }
+    readingEmpty.hidden = true;
+    li.classList.remove('leaving');
+    hideUndo();
+  });
+
+  // 2. Settings menu: one current item, which does not look like hover.
+  document.querySelectorAll('.nav-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach((x) => x.removeAttribute('aria-current'));
+      item.setAttribute('aria-current', 'true');
+    });
+  });
+
+  // 3. Edit your name: 1.5 s save, button keeps its width, second press ignored.
+  const nameForm = document.getElementById('name-form');
+  const nameInput = document.getElementById('name');
+  const nameHelp = document.getElementById('name-help');
+  const saveBtn = document.getElementById('save');
+
+  function validateName() {
+    const v = nameInput.value.trim();
+    const msg = v ? '' : 'Enter your name.';
+    nameHelp.textContent = msg || 'Use your full name.';
+    nameHelp.classList.toggle('error', !!msg);
+    nameInput.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    return !msg;
+  }
+
+  nameInput.addEventListener('input', () => {
+    if (saveBtn.dataset.state === 'done') {
+      saveBtn.dataset.state = 'idle';
+      nameHelp.textContent = 'Use your full name.';
+    }
+    if (nameInput.getAttribute('aria-invalid') === 'true') validateName();
+  });
+
+  nameForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (saveBtn.dataset.state === 'busy') return;
+    if (!validateName()) { nameInput.focus(); return; }
+    saveBtn.dataset.state = 'busy';
+    saveBtn.setAttribute('aria-disabled', 'true');
+    nameHelp.textContent = '';
+    setTimeout(() => {
+      saveBtn.dataset.state = 'done';
+      saveBtn.removeAttribute('aria-disabled');
+      nameHelp.textContent = 'Name saved.';
+    }, 1500);
+  });
+
+  // 4. Sign up: check on leaving a field, then on every key once wrong; focus the first wrong field on submit.
+  const fEmail = {
+    input: document.getElementById('email'),
+    help: document.getElementById('email-help'),
+    hint: 'Use the address you sign in with.',
+    rule(v) {
+      v = v.trim();
+      if (!v) return 'Enter your email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter an email like name@example.com.';
+    },
+  };
+  const fPassword = {
+    input: document.getElementById('password'),
+    help: document.getElementById('password-help'),
+    hint: '8 characters or more.',
+    rule(v) {
+      if (!v) return 'Enter a password.';
+      return v.length < 8 ? `Password needs 8 characters or more. You have ${v.length}.` : '';
+    },
+  };
+  const signup = document.getElementById('signup');
+  const formStatus = document.getElementById('form-status');
+  const submitBtn = document.getElementById('submit');
+
+  function validateField(f) {
+    const msg = f.rule(f.input.value);
+    f.help.textContent = msg || f.hint;
+    f.help.classList.toggle('error', !!msg);
+    f.input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    return !msg;
+  }
+  [fEmail, fPassword].forEach((f) => {
+    f.input.addEventListener('blur', () => validateField(f));
+    f.input.addEventListener('input', () => {
+      if (f.input.getAttribute('aria-invalid') === 'true') validateField(f);
+    });
+  });
+
+  signup.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (submitBtn.dataset.state === 'busy') return;
+    const okEmail = validateField(fEmail);
+    const okPassword = validateField(fPassword);
+    if (!okEmail || !okPassword) {
+      (!okEmail ? fEmail : fPassword).input.focus();
+      formStatus.textContent = 'Fix the highlighted fields to continue.';
+      return;
+    }
+    formStatus.textContent = '';
+    submitBtn.dataset.state = 'busy';
+    submitBtn.setAttribute('aria-disabled', 'true');
+    setTimeout(() => {
+      submitBtn.dataset.state = 'done';
+      submitBtn.removeAttribute('aria-disabled');
+    }, 1000);
+  });
+
+  // 5. Sort menu: opens from its button, arrow keys, Escape returns focus.
+  const sortBtn = document.getElementById('sort-btn');
+  const sortMenu = document.getElementById('sort-menu');
+  const sortValue = document.getElementById('sort-value');
+  const sortStatus = document.getElementById('sort-status');
+  const sortItems = [...sortMenu.querySelectorAll('[role="menuitemradio"]')];
+
+  const isOpen = () => sortMenu.classList.contains('open');
+  function openSort() {
+    sortMenu.classList.add('open');
+    sortBtn.setAttribute('aria-expanded', 'true');
+    const current = sortItems.find((i) => i.getAttribute('aria-checked') === 'true') || sortItems[0];
+    current.focus();
+  }
+  function closeSort(returnFocus) {
+    sortMenu.classList.remove('open');
+    sortBtn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) sortBtn.focus();
+  }
+  sortBtn.addEventListener('click', () => (isOpen() ? closeSort(false) : openSort()));
+  sortBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); openSort(); }
+  });
+  sortMenu.addEventListener('keydown', (e) => {
+    const i = sortItems.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); sortItems[(i + 1) % sortItems.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sortItems[(i - 1 + sortItems.length) % sortItems.length].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); sortItems[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); sortItems[sortItems.length - 1].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeSort(true); }
+    else if (e.key === 'Tab') { closeSort(false); }
+  });
+  sortItems.forEach((item) => {
+    item.addEventListener('click', () => {
+      sortItems.forEach((x) => x.setAttribute('aria-checked', x === item ? 'true' : 'false'));
+      const value = item.dataset.value;
+      sortValue.textContent = value;
+      sortStatus.textContent = `Sorted by ${value.toLowerCase()}.`;
+      closeSort(true);
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (isOpen() && !sortMenu.contains(e.target) && e.target !== sortBtn && !sortBtn.contains(e.target)) closeSort(false);
+  });
+
+  // 6. Recipe card: the sheet grows out of the card and shrinks back into it.
+  const card = document.getElementById('recipe');
+  const overlay = document.getElementById('overlay');
+  const sheet = document.getElementById('recipe-sheet');
+  const closeBtn = document.getElementById('close');
+  let closing = false;
+
+  function placeOnCard() {
+    const c = card.getBoundingClientRect();
+    const s = sheet.getBoundingClientRect();
+    const k = c.width / s.width;
+    const dx = c.left + c.width / 2 - (s.left + s.width / 2);
+    const dy = c.top + c.height / 2 - (s.top + s.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${k})`;
+  }
+
+  function openRecipe() {
+    if (overlay.classList.contains('open')) return;
+    sheet.getAnimations().forEach((a) => a.cancel());
+    closing = false;
+    const from = placeOnCard();
+    overlay.classList.add('open');
+    sheet.animate(
+      [{ transform: from, opacity: 0.4 }, { transform: 'none', opacity: 1 }],
+      { duration: still() ? 0 : 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeRecipe() {
+    if (!overlay.classList.contains('open') || closing) return;
+    closing = true;
+    sheet.getAnimations().forEach((a) => a.cancel());
+    const to = placeOnCard();
+    const anim = sheet.animate(
+      [{ transform: 'none', opacity: 1 }, { transform: to, opacity: 0 }],
+      { duration: still() ? 0 : 250, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' }
+    );
+    anim.finished.then(() => {
+      overlay.classList.remove('open');
+      closing = false;
+      card.focus({ preventScroll: true });
+    }).catch(() => { closing = false; });
+  }
+
+  card.addEventListener('click', openRecipe);
+  closeBtn.addEventListener('click', closeRecipe);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeRecipe(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeRecipe();
+  });
+  // The sheet has one control, so Tab stays on it.
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+  });
+
+  // 7. Invite link: copy, with the button keeping its width.
+  const invite = document.getElementById('invite');
+  const copyBtn = document.getElementById('copy');
+  const inviteHelp = document.getElementById('invite-help');
+  let copyTimer = 0;
+
+  function showCopied() {
+    copyBtn.dataset.state = 'done';
+    inviteHelp.textContent = 'Copied to clipboard.';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      copyBtn.dataset.state = 'idle';
+      inviteHelp.textContent = '';
+    }, 2000);
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(invite.value);
+      ok = true;
+    } catch (_) {
+      invite.focus();
+      invite.select();
+      try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    }
+    if (ok) showCopied();
+    else inviteHelp.textContent = 'Select the link and copy it yourself.';
+  });
+  invite.addEventListener('focus', () => invite.select());
+
+  // 8. Uploads: counts from real states, no percentage; retry only for the failed file.
+  const files = [
+    { name: 'brand-guidelines.pdf', size: '2.4 MB', state: 'done' },
+    { name: 'final-cover-photo-for-the-spring-catalogue-print-export-v7-approved.tiff', size: '48.2 MB', state: 'busy' },
+    { name: 'team-notes.docx', size: '212 KB', state: 'failed' },
+    { name: 'moodboard.jpg', size: '3.6 MB', state: 'done' },
+    { name: 'invoice-march.pdf', size: '540 KB', state: 'done' },
+  ];
+  const uploads = document.getElementById('uploads');
+  const summary = document.getElementById('upload-summary');
+  const rows = new Map();
+
+  function statusHTML(state) {
+    if (state === 'done') {
+      return '<span class="st done"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Uploaded</span>';
+    }
+    if (state === 'busy') {
+      return '<span class="st busy"><span class="spinner" aria-hidden="true"></span>Uploading</span>';
+    }
+    return '<span class="st fail"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 3v5M7 10.5v.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Failed</span>';
+  }
+
+  function paintRow(file) {
+    const row = rows.get(file);
+    row.querySelector('.up-status-slot').innerHTML = statusHTML(file.state);
+    const slot = row.querySelector('.retry-slot');
+    slot.innerHTML = file.state === 'failed'
+      ? `<button class="btn ghost small" type="button" data-retry aria-label="Retry ${file.name}">Retry</button>`
+      : '';
+    paintSummary();
+  }
+
+  function paintSummary() {
+    const count = (s) => files.filter((f) => f.state === s).length;
+    const parts = [`${count('done')} uploaded`];
+    if (count('busy')) parts.push(`${count('busy')} uploading`);
+    if (count('failed')) parts.push(`${count('failed')} failed`);
+    summary.textContent = parts.join(', ');
+  }
+
+  files.forEach((file) => {
+    const li = document.createElement('li');
+    li.className = 'up';
+    li.innerHTML = `
+      <div class="up-name" title="${file.name}">${file.name}</div>
+      <div class="up-meta">
+        <span class="up-size">${file.size}</span>
+        <span class="up-right"><span class="up-status-slot"></span><span class="retry-slot"></span></span>
+      </div>`;
+    uploads.appendChild(li);
+    rows.set(file, li);
+    paintRow(file);
+    if (file.state === 'busy') {
+      setTimeout(() => { file.state = 'done'; paintRow(file); }, still() ? 0 : 4000);
+    }
+  });
+
+  uploads.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-retry]');
+    if (!btn) return;
+    const file = files.find((f) => rows.get(f) === btn.closest('li'));
+    file.state = 'busy';
+    paintRow(file);
+    setTimeout(() => { file.state = 'done'; paintRow(file); }, 2000);
+  });
+})();
+</script>
+
+<!-- Added for the comparison page: shows one part and plays it. The page above is as the agent left it. -->
+<script>(()=>{const id=location.search.slice(1);if(!/^p[1-8]$/.test(id))return;
+const s=document.getElementById(id),st=document.createElement('style');st.textContent='html,body{margin:0!important;padding:0!important;background:none!important;min-height:0!important;display:block!important}#'+id+'{width:100%!important;max-width:400px;margin:0 auto!important;box-shadow:none!important}.hide-part{display:none!important}.dot-part{position:fixed;z-index:99;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid #e0432b;background:#fff8;pointer-events:none;transition:left .45s,top .45s,transform .12s;left:80%;top:110%}';document.head.append(st);
+for(let e=s;e!==document.body;e=e.parentElement){e!==s&&(e.style.cssText+=';display:block;margin:0;padding:0;max-width:none;width:100%');[...e.parentElement.children].forEach(c=>c!==e&&!/SCRIPT|STYLE/.test(c.tagName)&&!c.contains(s)&&(c.classList.add('hide-part')))}scrollTo(0,0);
+const wait=t=>new Promise(r=>setTimeout(r,t)),btn=f=>[...s.querySelectorAll('button')].find(f);
+const dot=document.createElement('i');dot.className='dot-part';
+const tap=async e=>{const r=e.getBoundingClientRect();dot.style.left=r.x+r.width/2+'px';dot.style.top=r.y+r.height/2+'px';await wait(650);dot.style.transform='scale(.75)';await wait(120);dot.style.transform='';e.focus({preventScroll:true});e.click()};
+const plays={p1:async()=>tap(btn(b=>/walk/.test(b.getAttribute('aria-label')))),p3:async()=>{const i=s.querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'Ada Byron');i.dispatchEvent(new Event('input',{bubbles:true}));await tap(btn(b=>/Save/.test(b.textContent)))},p4:async()=>tap(btn(b=>/Create account/.test(b.textContent))),p5:async()=>{const b=btn(b=>/^\s*Sort/.test(b.textContent));await tap(b);await wait(1100);await tap(b)}};
+/* a # link would scroll the page around it */document.addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))e.preventDefault()});
+addEventListener('message',e=>{if(e.data==='play'){window.name='play';location.reload()}});
+if(window.name==='play'){window.name='';document.body.append(dot);const focus=HTMLElement.prototype.focus;/* a play never takes the focus out of the page around it */HTMLElement.prototype.focus=()=>{};setTimeout(()=>plays[id]&&plays[id]().then(()=>wait(900)).then(()=>{dot.remove();HTMLElement.prototype.focus=focus}),250)}})()</script>
+</body>
+</html>

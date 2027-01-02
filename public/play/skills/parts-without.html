@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface parts</title>
+<style>
+  :root {
+    --ink: #1d1d1f;
+    --muted: #6b6b70;
+    --line: #e4e4e8;
+    --accent: #2f5bd3;
+    --accent-ink: #ffffff;
+    --danger: #c23030;
+    --ok: #1f7a4d;
+    --radius: 10px;
+    --ease: 180ms ease;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 16px 64px;
+    background: #eef0f4;
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  section {
+    width: 400px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+  }
+  section > h2 {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  button, input { font: inherit; color: inherit; }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 7px 12px;
+    transition: background var(--ease), border-color var(--ease), color var(--ease), transform var(--ease);
+  }
+  button:hover { background: #f3f4f7; border-color: #cfd1d8; }
+  button:active { transform: scale(.98); }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { cursor: default; opacity: .6; transform: none; }
+  .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .primary:hover { background: #2549b4; border-color: #2549b4; }
+  input[type=text], input[type=email], input[type=password] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cfd1d8;
+    border-radius: 8px;
+    background: #fff;
+    transition: border-color var(--ease), box-shadow var(--ease);
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,91,211,.15); outline: none; }
+  input[aria-invalid=true] { border-color: var(--danger); }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .error { font-size: 13px; color: var(--danger); margin: 6px 0 0; min-height: 0; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input { flex: 1; min-width: 0; }
+  .status { font-size: 13px; color: var(--ok); margin-left: 4px; }
+  .fade { transition: opacity var(--ease); }
+
+  /* p1 reading list */
+  #p1 ul { list-style: none; margin: 0; padding: 0; }
+  #p1 li {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 8px; border-bottom: 1px solid var(--line); border-radius: 8px;
+    transition: opacity 200ms ease, transform 200ms ease, background var(--ease);
+  }
+  #p1 li:hover { background: #f7f8fa; }
+  #p1 li.leaving { opacity: 0; transform: translateX(8px); }
+  #p1 li:last-child { border-bottom: 0; }
+  #p1 .remove {
+    border: 0; background: transparent; color: var(--muted); padding: 4px 8px;
+  }
+  #p1 .remove:hover { background: #ecedf1; color: var(--ink); border: 0; }
+  #p1 .empty { color: var(--muted); padding: 10px 8px; margin: 0; display: none; }
+
+  /* p2 settings */
+  #p2 nav { display: flex; flex-direction: column; gap: 2px; }
+  #p2 a {
+    display: block; padding: 9px 10px; border-radius: 8px; color: var(--ink);
+    text-decoration: none; transition: background var(--ease), color var(--ease);
+  }
+  #p2 a:hover { background: #f3f4f7; }
+  #p2 a[aria-current=page] { background: #e8edfb; color: #1f3f9c; font-weight: 600; }
+  #p2 h3 { margin: 0 0 10px; font-size: 20px; }
+
+  /* p5 sort */
+  #p5 .wrap { position: relative; display: inline-block; }
+  #p5 .menu {
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 180px; z-index: 2;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    opacity: 0; transform: translateY(-4px); pointer-events: none;
+    transition: opacity var(--ease), transform var(--ease);
+  }
+  #p5 .menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #p5 .menu button {
+    display: flex; justify-content: space-between; width: 100%;
+    border: 0; border-radius: 6px; background: transparent; text-align: left; padding: 8px 10px;
+  }
+  #p5 .menu button:hover, #p5 .menu button:focus-visible { background: #f0f2f6; }
+  #p5 .menu button[aria-checked=true]::after { content: "\2713"; color: var(--accent); }
+  #p5 .sort-button::after { content: " \25BE"; color: var(--muted); }
+  #p5 .current { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+
+  /* p6 recipe */
+  #p6 .card {
+    border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    transition: box-shadow var(--ease), border-color var(--ease);
+  }
+  #p6 .card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); border-color: #d6d8df; }
+  #p6 .art { display: block; width: 100%; height: 150px; background: #fdf3d6; }
+  #p6 .body { padding: 12px 14px 14px; }
+  #p6 .body h3 { margin: 0 0 2px; font-size: 17px; }
+  #p6 .meta { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  #p6 .details { max-height: 0; overflow: hidden; transition: max-height 300ms ease, opacity 300ms ease; opacity: 0; }
+  #p6 .details.open { max-height: 520px; opacity: 1; }
+  #p6 .details ol, #p6 .details ul { padding-left: 20px; margin: 8px 0; }
+  #p6 .details li { margin: 3px 0; }
+  #p6 .details h4 { margin: 12px 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+
+  /* p7 invite */
+  #p7 .link {
+    flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
+    background: #f7f8fa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px;
+  }
+  #p7 .copy.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+  #p7 .copy { min-width: 76px; transition: background var(--ease), border-color var(--ease), color var(--ease); }
+
+  /* p8 uploads */
+  #p8 ul { list-style: none; margin: 0; padding: 0; }
+  #p8 li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  #p8 li:last-child { border-bottom: 0; }
+  #p8 .line { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  #p8 .fname {
+    min-width: 0; font-weight: 500; overflow-wrap: anywhere; word-break: break-all;
+  }
+  #p8 .fsize { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  #p8 .fstatus { font-size: 13px; white-space: nowrap; }
+  #p8 .fstatus.failed { color: var(--danger); }
+  #p8 .fstatus.done { color: var(--ok); }
+  #p8 .fstatus.busy { color: var(--muted); }
+  #p8 .bar { height: 4px; border-radius: 2px; background: #e6e8ee; margin-top: 8px; overflow: hidden; }
+  #p8 .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 200ms linear; }
+  #p8 .retry { margin-top: 8px; font-size: 13px; padding: 4px 10px; }
+  #p8 .summary { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- p1: Reading list -->
+<section id="p1" aria-labelledby="p1-h">
+  <h2 id="p1-h">Reading list</h2>
+  <ul id="p1-list">
+    <li><span>How cities grow</span><button class="remove" aria-label="Remove How cities grow">Remove</button></li>
+    <li><span>The long walk home</span><button class="remove" aria-label="Remove The long walk home">Remove</button></li>
+    <li><span>Maps of nowhere</span><button class="remove" aria-label="Remove Maps of nowhere">Remove</button></li>
+    <li><span>Salt</span><button class="remove" aria-label="Remove Salt">Remove</button></li>
+    <li><span>Night trains</span><button class="remove" aria-label="Remove Night trains">Remove</button></li>
+  </ul>
+  <p class="empty" id="p1-empty" role="status">Your reading list is empty.</p>
+</section>
+
+<!-- p2: Settings menu -->
+<section id="p2" aria-labelledby="p2-h">
+  <h2>Settings menu</h2>
+  <h3 id="p2-h">Settings</h3>
+  <nav aria-label="Settings">
+    <a href="#p2" aria-current="page">Profile</a>
+    <a href="#p2">Notifications</a>
+    <a href="#p2">Billing</a>
+    <a href="#p2">Team</a>
+    <a href="#p2">Security</a>
+  </nav>
+</section>
+
+<!-- p3: Edit your name -->
+<section id="p3" aria-labelledby="p3-h">
+  <h2 id="p3-h">Edit your name</h2>
+  <form id="p3-form" novalidate>
+    <label for="p3-name" class="hint" style="margin:0 0 6px;display:block;color:var(--ink)">Name</label>
+    <div class="row">
+      <input type="text" id="p3-name" value="Alex Morgan" autocomplete="name">
+      <button type="submit" class="primary" id="p3-save">Save</button>
+    </div>
+    <p class="error" id="p3-error" role="alert"></p>
+    <p class="status fade" id="p3-status" role="status" style="opacity:0"></p>
+  </form>
+</section>
+
+<!-- p4: Sign up -->
+<section id="p4" aria-labelledby="p4-h">
+  <h2 id="p4-h">Sign up</h2>
+  <form id="p4-form" novalidate>
+    <label for="p4-email" style="display:block;margin-bottom:6px">Email</label>
+    <input type="email" id="p4-email" autocomplete="email" aria-describedby="p4-email-err">
+    <p class="error" id="p4-email-err"></p>
+
+    <label for="p4-pass" style="display:block;margin:10px 0 6px">Password</label>
+    <input type="password" id="p4-pass" autocomplete="new-password" aria-describedby="p4-pass-hint p4-pass-err">
+    <p class="hint" id="p4-pass-hint">8 characters or more.</p>
+    <p class="error" id="p4-pass-err"></p>
+
+    <button type="submit" class="primary" style="width:100%;margin-top:14px;padding:10px">Create account</button>
+    <p class="status" id="p4-ok" role="status" style="display:none;margin:10px 0 0">Account created.</p>
+  </form>
+</section>
+
+<!-- p5: Sort -->
+<section id="p5" aria-labelledby="p5-h">
+  <h2 id="p5-h">Sort</h2>
+  <div class="wrap">
+    <button type="button" class="sort-button" id="p5-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="p5-menu">Sort</button>
+    <div class="menu" id="p5-menu" role="menu" aria-labelledby="p5-btn">
+      <button type="button" role="menuitemradio" aria-checked="true" data-sort="Newest">Newest</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-sort="Oldest">Oldest</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-sort="Title">Title</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-sort="Length">Length</button>
+    </div>
+  </div>
+  <p class="current" id="p5-current" aria-live="polite">Sorted by Newest</p>
+</section>
+
+<!-- p6: Recipe card -->
+<section id="p6" aria-labelledby="p6-h">
+  <h2 id="p6-h">Recipe</h2>
+  <article class="card">
+    <svg class="art" viewBox="0 0 400 150" role="img" aria-label="Lemon pasta in a white bowl">
+      <rect width="400" height="150" fill="#fdf3d6"/>
+      <circle cx="200" cy="90" r="58" fill="#ffffff" stroke="#e2e0da" stroke-width="3"/>
+      <circle cx="200" cy="90" r="44" fill="#f7e7a6"/>
+      <path d="M160 84 q10 -14 22 -2 t22 -2 t22 -2 t22 -2 t22 -2" fill="none" stroke="#e8c85a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M166 100 q10 -14 22 -2 t22 -2 t22 -2 t22 -2" fill="none" stroke="#e8c85a" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="224" cy="70" r="11" fill="#ffd93b" stroke="#e0b400" stroke-width="2"/>
+      <path d="M224 59 v22 M213 70 h22" stroke="#e0b400" stroke-width="1.5"/>
+      <circle cx="180" cy="102" r="9" fill="#ffe27a" stroke="#e0b400" stroke-width="2"/>
+      <ellipse cx="300" cy="120" rx="28" ry="8" fill="#d9d6cc"/>
+      <path d="M92 40 q6 -14 0 -26 M110 44 q6 -14 0 -26" fill="none" stroke="#c9c5b8" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#ffd93b" stroke="#e0b400" stroke-width="1.5">
+        <ellipse cx="330" cy="40" rx="11" ry="8" transform="rotate(-30 330 40)"/>
+        <ellipse cx="60" cy="120" rx="10" ry="7" transform="rotate(20 60 120)"/>
+      </g>
+    </svg>
+    <div class="body">
+      <h3 id="p6-title">Lemon pasta</h3>
+      <p class="meta">20 min</p>
+      <div class="details" id="p6-details" aria-hidden="true">
+        <h4>Ingredients</h4>
+        <ul>
+          <li>200 g spaghetti</li>
+          <li>1 lemon, zest and juice</li>
+          <li>30 g butter</li>
+          <li>40 g parmesan, grated</li>
+          <li>Salt and black pepper</li>
+        </ul>
+        <h4>Method</h4>
+        <ol>
+          <li>Boil the pasta in salted water until just tender.</li>
+          <li>Melt the butter, add the lemon zest and juice.</li>
+          <li>Toss the drained pasta with the sauce and the parmesan.</li>
+          <li>Season and serve straight away.</li>
+        </ol>
+      </div>
+      <button type="button" class="primary" id="p6-toggle" aria-expanded="false" aria-controls="p6-details" style="margin-top:8px">Open recipe</button>
+    </div>
+  </article>
+</section>
+
+<!-- p7: Invite link -->
+<section id="p7" aria-labelledby="p7-h">
+  <h2 id="p7-h">Invite link</h2>
+  <div class="row">
+    <span class="link" id="p7-link">https://roomly.app/i/8f2k</span>
+    <button type="button" class="copy" id="p7-copy">Copy</button>
+  </div>
+  <p class="hint" id="p7-msg" role="status" aria-live="polite" style="min-height:1.45em"></p>
+</section>
+
+<!-- p8: Uploads -->
+<section id="p8" aria-labelledby="p8-h">
+  <h2 id="p8-h">Uploads</h2>
+  <p class="summary" id="p8-summary" role="status">5 files</p>
+  <ul id="p8-list">
+    <li data-state="done">
+      <div class="line"><span class="fname">notes-march.pdf</span><span class="fsize">1.2 MB</span></div>
+      <div class="line"><span class="fstatus done">Done</span></div>
+    </li>
+    <li data-state="uploading" data-total="4.8">
+      <div class="line"><span class="fname">hero-shot-final-v3.png</span><span class="fsize">4.8 MB</span></div>
+      <div class="line"><span class="fstatus busy" data-status>Uploading 0%</span></div>
+      <div class="bar"><span data-bar></span></div>
+    </li>
+    <li data-state="failed">
+      <div class="line"><span class="fname">budget-2026.xlsx</span><span class="fsize">356 KB</span></div>
+      <div class="line"><span class="fstatus failed">Failed: connection lost</span></div>
+      <button type="button" class="retry" data-retry>Try again</button>
+    </li>
+    <li data-state="done">
+      <div class="line"><span class="fname">logo-transparent.svg</span><span class="fsize">18 KB</span></div>
+      <div class="line"><span class="fstatus done">Done</span></div>
+    </li>
+    <li data-state="done">
+      <div class="line"><span class="fname">client-onboarding-presentation-draft-with-all-the-final-edits-and-comments-from-the-review-round-two-FINAL-copy-2.pptx</span><span class="fsize">12.6 MB</span></div>
+      <div class="line"><span class="fstatus done">Done</span></div>
+    </li>
+  </ul>
+</section>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // p1: remove items
+  var list = document.getElementById("p1-list");
+  var empty = document.getElementById("p1-empty");
+  function updateEmpty() {
+    var left = list.querySelectorAll("li:not(.leaving)").length;
+    empty.style.display = left ? "none" : "block";
+  }
+  list.addEventListener("click", function (e) {
+    var btn = e.target.closest(".remove");
+    if (!btn) return;
+    var li = btn.closest("li");
+    li.classList.add("leaving");
+    setTimeout(function () { li.remove(); updateEmpty(); }, reduce ? 0 : 200);
+  });
+
+  // p3: save name, 1.5 s fake wait
+  var p3form = document.getElementById("p3-form");
+  var p3name = document.getElementById("p3-name");
+  var p3save = document.getElementById("p3-save");
+  var p3status = document.getElementById("p3-status");
+  var p3error = document.getElementById("p3-error");
+  var p3timer = null;
+  p3form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = p3name.value.trim();
+    if (!v) {
+      p3error.textContent = "Enter your name. It can't be empty.";
+      p3name.setAttribute("aria-invalid", "true");
+      p3name.focus();
+      return;
+    }
+    p3error.textContent = "";
+    p3name.removeAttribute("aria-invalid");
+    p3save.disabled = true;
+    p3save.textContent = "Saving\u2026";
+    p3status.style.opacity = "0";
+    clearTimeout(p3timer);
+    p3timer = setTimeout(function () {
+      p3save.disabled = false;
+      p3save.textContent = "Save";
+      p3status.textContent = "Saved as " + v;
+      p3status.style.opacity = "1";
+    }, 1500);
+  });
+
+  // p4: sign up validation
+  var p4form = document.getElementById("p4-form");
+  var p4email = document.getElementById("p4-email");
+  var p4pass = document.getElementById("p4-pass");
+  var p4emailErr = document.getElementById("p4-email-err");
+  var p4passErr = document.getElementById("p4-pass-err");
+  var p4ok = document.getElementById("p4-ok");
+  p4form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ok = true;
+    var em = p4email.value.trim();
+    var pw = p4pass.value;
+    p4ok.style.display = "none";
+    if (!em) {
+      p4emailErr.textContent = "Enter your email address.";
+      ok = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      p4emailErr.textContent = "That email is missing an @ or a domain, like name@example.com.";
+      ok = false;
+    } else {
+      p4emailErr.textContent = "";
+    }
+    if (!pw) {
+      p4passErr.textContent = "Enter a password.";
+      ok = false;
+    } else if (pw.length < 8) {
+      p4passErr.textContent = "Use 8 characters or more. This one has " + pw.length + ".";
+      ok = false;
+    } else {
+      p4passErr.textContent = "";
+    }
+    p4email.setAttribute("aria-invalid", p4emailErr.textContent ? "true" : "false");
+    p4pass.setAttribute("aria-invalid", p4passErr.textContent ? "true" : "false");
+    if (!ok) {
+      var first = p4emailErr.textContent ? p4email : p4pass;
+      first.focus();
+      return;
+    }
+    p4ok.style.display = "block";
+  });
+
+  // p5: sort menu
+  var p5btn = document.getElementById("p5-btn");
+  var p5menu = document.getElementById("p5-menu");
+  var p5current = document.getElementById("p5-current");
+  var p5items = p5menu.querySelectorAll("[role=menuitemradio]");
+  function p5open(open) {
+    p5menu.classList.toggle("open", open);
+    p5btn.setAttribute("aria-expanded", String(open));
+  }
+  p5btn.addEventListener("click", function () {
+    p5open(!p5menu.classList.contains("open"));
+    if (p5menu.classList.contains("open")) p5items[0].focus();
+  });
+  p5items.forEach(function (item, i) {
+    item.addEventListener("click", function () {
+      p5items.forEach(function (o) { o.setAttribute("aria-checked", "false"); });
+      item.setAttribute("aria-checked", "true");
+      p5current.textContent = "Sorted by " + item.dataset.sort;
+      p5open(false);
+      p5btn.focus();
+    });
+    item.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); p5items[(i + 1) % p5items.length].focus(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); p5items[(i + p5items.length - 1) % p5items.length].focus(); }
+      if (e.key === "Escape") { p5open(false); p5btn.focus(); }
+    });
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#p5 .wrap")) p5open(false);
+  });
+
+  // p6: recipe open/close
+  var p6t = document.getElementById("p6-toggle");
+  var p6d = document.getElementById("p6-details");
+  p6t.addEventListener("click", function () {
+    var open = !p6d.classList.contains("open");
+    p6d.classList.toggle("open", open);
+    p6d.setAttribute("aria-hidden", String(!open));
+    p6t.setAttribute("aria-expanded", String(open));
+    p6t.textContent = open ? "Close recipe" : "Open recipe";
+  });
+
+  // p7: copy invite link
+  var p7copy = document.getElementById("p7-copy");
+  var p7msg = document.getElementById("p7-msg");
+  var p7timer = null;
+  var LINK = "https://roomly.app/i/8f2k";
+  function flashCopied(ok) {
+    p7copy.classList.toggle("done", ok);
+    p7copy.textContent = ok ? "Copied" : "Copy";
+    p7msg.textContent = ok ? "Link copied. Paste it anywhere." : "Could not copy. Select the link and copy it by hand.";
+    clearTimeout(p7timer);
+    p7timer = setTimeout(function () {
+      p7copy.classList.remove("done");
+      p7copy.textContent = "Copy";
+      p7msg.textContent = "";
+    }, 1800);
+  }
+  p7copy.addEventListener("click", function () {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = LINK;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      ta.remove();
+      flashCopied(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(LINK).then(function () { flashCopied(true); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  // p8: fake uploads with a timer
+  var p8list = document.getElementById("p8-list");
+  var p8summary = document.getElementById("p8-summary");
+  function p8update() {
+    var items = p8list.querySelectorAll("li");
+    var done = p8list.querySelectorAll("li[data-state=done]").length;
+    var failed = p8list.querySelectorAll("li[data-state=failed]").length;
+    var busy = p8list.querySelectorAll("li[data-state=uploading]").length;
+    p8summary.textContent = items.length + " files: " + done + " done, " + busy + " uploading, " + failed + " failed";
+  }
+  function runUpload(li, stopAt) {
+    li.dataset.state = "uploading";
+    var status = li.querySelector("[data-status]");
+    var bar = li.querySelector("[data-bar]");
+    var retry = li.querySelector("[data-retry]");
+    if (retry) retry.remove();
+    var pct = 0;
+    status.className = "fstatus busy";
+    status.textContent = "Uploading 0%";
+    bar.style.width = "0%";
+    p8update();
+    var t = setInterval(function () {
+      pct = Math.min(100, pct + 10);
+      bar.style.width = pct + "%";
+      status.textContent = "Uploading " + pct + "%";
+      if (pct >= (stopAt || 100)) {
+        clearInterval(t);
+        if (stopAt) return;
+        li.dataset.state = "done";
+        status.className = "fstatus done";
+        status.textContent = "Done";
+        p8update();
+      }
+    }, 300);
+  }
+  // The uploading file moves on its own and stalls at 60%, so it stays in progress.
+  p8update();
+  var uploading = p8list.querySelector("li[data-state=uploading]");
+  if (uploading) setTimeout(function () { runUpload(uploading, 60); }, 0);
+  p8list.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-retry]");
+    if (!btn) return;
+    var li = btn.closest("li");
+    var status = li.querySelector(".fstatus");
+    status.className = "fstatus busy";
+    status.textContent = "Retrying\u2026";
+    btn.disabled = true;
+    setTimeout(function () {
+      li.dataset.state = "done";
+      status.className = "fstatus done";
+      status.textContent = "Done";
+      btn.remove();
+      p8update();
+    }, 1500);
+  });
+})();
+</script>
+
+<!-- Added for the comparison page: shows one part and plays it. The page above is as the agent left it. -->
+<script>(()=>{const id=location.search.slice(1);if(!/^p[1-8]$/.test(id))return;
+const s=document.getElementById(id),st=document.createElement('style');st.textContent='html,body{margin:0!important;padding:0!important;background:none!important;min-height:0!important;display:block!important}#'+id+'{width:100%!important;max-width:400px;margin:0 auto!important;box-shadow:none!important}.hide-part{display:none!important}.dot-part{position:fixed;z-index:99;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid #e0432b;background:#fff8;pointer-events:none;transition:left .45s,top .45s,transform .12s;left:80%;top:110%}';document.head.append(st);
+for(let e=s;e!==document.body;e=e.parentElement){e!==s&&(e.style.cssText+=';display:block;margin:0;padding:0;max-width:none;width:100%');[...e.parentElement.children].forEach(c=>c!==e&&!/SCRIPT|STYLE/.test(c.tagName)&&!c.contains(s)&&(c.classList.add('hide-part')))}scrollTo(0,0);
+const wait=t=>new Promise(r=>setTimeout(r,t)),btn=f=>[...s.querySelectorAll('button')].find(f);
+const dot=document.createElement('i');dot.className='dot-part';
+const tap=async e=>{const r=e.getBoundingClientRect();dot.style.left=r.x+r.width/2+'px';dot.style.top=r.y+r.height/2+'px';await wait(650);dot.style.transform='scale(.75)';await wait(120);dot.style.transform='';e.focus({preventScroll:true});e.click()};
+const plays={p1:async()=>tap(btn(b=>/walk/.test(b.getAttribute('aria-label')))),p3:async()=>{const i=s.querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'Ada Byron');i.dispatchEvent(new Event('input',{bubbles:true}));await tap(btn(b=>/Save/.test(b.textContent)))},p4:async()=>tap(btn(b=>/Create account/.test(b.textContent))),p5:async()=>{const b=btn(b=>/^\s*Sort/.test(b.textContent));await tap(b);await wait(1100);await tap(b)}};
+/* a # link would scroll the page around it */document.addEventListener('click',e=>{if(e.target.closest?.('a[href^="#"]'))e.preventDefault()});
+addEventListener('message',e=>{if(e.data==='play'){window.name='play';location.reload()}});
+if(window.name==='play'){window.name='';document.body.append(dot);const focus=HTMLElement.prototype.focus;/* a play never takes the focus out of the page around it */HTMLElement.prototype.focus=()=>{};setTimeout(()=>plays[id]&&plays[id]().then(()=>wait(900)).then(()=>{dot.remove();HTMLElement.prototype.focus=focus}),250)}})()</script>
+</body>
+</html>

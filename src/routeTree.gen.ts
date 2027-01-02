@@ -9,9 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as Char123TipChar125RouteImport } from './routes/{-$tip}'
 import { Route as PlayPageRouteImport } from './routes/play.$page'
 
+const SkillsRoute = SkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123TipChar125Route = Char123TipChar125RouteImport.update({
   id: '/{-$tip}',
   path: '/{-$tip}',
@@ -24,33 +30,44 @@ const PlayPageRoute = PlayPageRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/skills': typeof SkillsRoute
   '/{-$tip}': typeof Char123TipChar125Route
   '/play/$page': typeof PlayPageRoute
 }
 export interface FileRoutesByTo {
+  '/skills': typeof SkillsRoute
   '/{-$tip}': typeof Char123TipChar125Route
   '/play/$page': typeof PlayPageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/skills': typeof SkillsRoute
   '/{-$tip}': typeof Char123TipChar125Route
   '/play/$page': typeof PlayPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$tip}' | '/play/$page'
+  fullPaths: '/skills' | '/{-$tip}' | '/play/$page'
   fileRoutesByTo: FileRoutesByTo
-  to: '/{-$tip}' | '/play/$page'
-  id: '__root__' | '/{-$tip}' | '/play/$page'
+  to: '/skills' | '/{-$tip}' | '/play/$page'
+  id: '__root__' | '/skills' | '/{-$tip}' | '/play/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SkillsRoute: typeof SkillsRoute
   Char123TipChar125Route: typeof Char123TipChar125Route
   PlayPageRoute: typeof PlayPageRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/skills': {
+      id: '/skills'
+      path: '/skills'
+      fullPath: '/skills'
+      preLoaderRoute: typeof SkillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$tip}': {
       id: '/{-$tip}'
       path: '/{-$tip}'
@@ -69,6 +86,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  SkillsRoute: SkillsRoute,
   Char123TipChar125Route: Char123TipChar125Route,
   PlayPageRoute: PlayPageRoute,
 }
