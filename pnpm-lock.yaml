@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@atom63/styles':
-        specifier: 0.1.0-beta.62
-        version: 0.1.0-beta.62(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))
+        specifier: 0.1.0-beta.64
+        version: 0.1.0-beta.64(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))
       '@atom63/ui-react':
-        specifier: 0.2.0-beta.79
-        version: 0.2.0-beta.79(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))
+        specifier: 0.2.0-beta.82
+        version: 0.2.0-beta.82(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))
       '@fontsource/hedvig-letters-serif':
         specifier: 5.3.1
         version: 5.3.1
@@ -40,11 +40,11 @@ importers:
         version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@atom63/cli':
-        specifier: 0.1.0-beta.50
-        version: 0.1.0-beta.50
+        specifier: 0.1.0-beta.52
+        version: 0.1.0-beta.52
       '@atom63/eslint-plugin':
-        specifier: 0.1.0-beta.32
-        version: 0.1.0-beta.32(eslint@10.15.0(jiti@2.7.0))(typescript@5.8.3)
+        specifier: 0.1.0-beta.34
+        version: 0.1.0-beta.34(eslint@10.15.0(jiti@2.7.0))(typescript@5.8.3)
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.15.0(jiti@2.7.0))
@@ -111,30 +111,30 @@ importers:
 
 packages:
 
-  '@atom63/cli@0.1.0-beta.50':
-    resolution: {integrity: sha512-7ie4fDGOsW/gamuY5q/OLIwGHAmHn1GZfPl7+T3dE7LISpLKOFIUqPKF5HIDTihxY4tkPXoJl/kzMe0inIv9kQ==}
+  '@atom63/cli@0.1.0-beta.52':
+    resolution: {integrity: sha512-DDWSH4kMqJR41xj5RwWNou7th112d3N8pAPiyVVF5Q/jSSPu2+MxOWdtYuKRQ3q0g91Yg6bEOiFl78EIie/3Ug==}
     hasBin: true
 
-  '@atom63/eslint-plugin@0.1.0-beta.32':
-    resolution: {integrity: sha512-AFq1zqcbUYTh8J6+3UF1+fTbeLFrc7jGnlSENJnlh34LWSXhLvuxsTY2XW3vHGPPn3C2+lkmLZ6ssd8/H56M0w==}
+  '@atom63/eslint-plugin@0.1.0-beta.34':
+    resolution: {integrity: sha512-mw+uJahFzTRjGxLTAPZ/Voi21WeE3lgP3q8ln548omf3UJXDaR7Nrd6BTeNj3FKns8aXt5UNGywHXTmJ6okIbQ==}
     hasBin: true
     peerDependencies:
       eslint: '>=9'
       typescript: '>=5'
 
-  '@atom63/styles@0.1.0-beta.62':
-    resolution: {integrity: sha512-fOwhStpgLCl02rUTjgQcWPExlLWJ8DJ7ao/8gxCGdn68tefk/sur9JZInF+Sl0mhkXINBEuNmOPFFE13mGhTig==}
+  '@atom63/styles@0.1.0-beta.64':
+    resolution: {integrity: sha512-uT1+cB06C98OzP9P0Uz2RD1DYVLz7jtvFxyQuJW/qydroYd7w9rLdhjexN7l7N45S6jKVx1UfMOoZbXWUt6UCA==}
     peerDependencies:
       vite: ^8.0.0
     peerDependenciesMeta:
       vite:
         optional: true
 
-  '@atom63/ui-foundation@0.2.0-beta.56':
-    resolution: {integrity: sha512-SkytQoJErJu026Amhw45dh4VQB2L01Kvb7Oe3DsKTDhImh3XZTqh0/7DbooC31v0vtIkcfPIn2nYk+Qfmrk57A==}
+  '@atom63/ui-foundation@0.2.0-beta.58':
+    resolution: {integrity: sha512-F6jdUdcIyQRvz6bFM3ZkuzC9v1W0UmbSk60DGq0ZsE4sykervh9xRQg8c61EOuGd+5TN2hzZTcK7bGtN2dsCaw==}
 
-  '@atom63/ui-react@0.2.0-beta.79':
-    resolution: {integrity: sha512-siXKeJsIna/fh+rv9kV7Md3NbVR4KnIx+kNdaVkHRtWqIM9OKziGLCXimbMZiWAzqSHTx0uPtjIRqFMEnPjxIg==}
+  '@atom63/ui-react@0.2.0-beta.82':
+    resolution: {integrity: sha512-rNJ0yj1KMd5r27L84lEdzUmkB4YBQwbt2XkGqfgR5J3KIwTOKHWodOZUJGzWMMGNHZHR8LuwKioO9w8mW1bPzA==}
     peerDependencies:
       react: ^19.2.0
       react-dom: ^19.2.0
@@ -2183,17 +2183,17 @@ packages:
 
 snapshots:
 
-  '@atom63/cli@0.1.0-beta.50':
+  '@atom63/cli@0.1.0-beta.52':
     dependencies:
       '@modelcontextprotocol/server': 2.4.0
       zod: 4.6.7
 
-  '@atom63/eslint-plugin@0.1.0-beta.32(eslint@10.15.0(jiti@2.7.0))(typescript@5.8.3)':
+  '@atom63/eslint-plugin@0.1.0-beta.34(eslint@10.15.0(jiti@2.7.0))(typescript@5.8.3)':
     dependencies:
       eslint: 10.15.0(jiti@2.7.0)
       typescript: 5.8.3
 
-  '@atom63/styles@0.1.0-beta.62(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))':
+  '@atom63/styles@0.1.0-beta.64(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))':
     dependencies:
       postcss: 8.5.35
       postcss-selector-parser: 7.2.1
@@ -2201,12 +2201,12 @@ snapshots:
     optionalDependencies:
       vite: 8.4.0(@types/node@26.6.12)(jiti@2.7.0)
 
-  '@atom63/ui-foundation@0.2.0-beta.56': {}
+  '@atom63/ui-foundation@0.2.0-beta.58': {}
 
-  '@atom63/ui-react@0.2.0-beta.79(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))':
+  '@atom63/ui-react@0.2.0-beta.82(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))':
     dependencies:
-      '@atom63/styles': 0.1.0-beta.62(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))
-      '@atom63/ui-foundation': 0.2.0-beta.56
+      '@atom63/styles': 0.1.0-beta.64(vite@8.4.0(@types/node@26.6.12)(jiti@2.7.0))
+      '@atom63/ui-foundation': 0.2.0-beta.58
       '@base-ui/react': 1.6.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx: 2.1.1
       embla-carousel-react: 8.6.0(react@19.3.1)
