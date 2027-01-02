@@ -35,6 +35,8 @@ Start with what usually breaks, in this order, and stop to fix what blocks the j
 5. **A bad day:** slow, offline, sent twice, refreshed halfway. If anything loads late, record what jumps: [references/late.md](references/late.md).
 6. **The neighbours:** other screens that use the part you changed.
 
+**Point at everything that can be clicked.** One that looks the same under the pointer is a finding, unless it is the place you are at. A script lists them: [references/pointer.md](references/pointer.md).
+
 Movement is judged by playing it, both ways and interrupted, not from a still.
 
 ## 3. Measure
