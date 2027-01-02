@@ -4,7 +4,7 @@ export const explore: ExploreFile = {
   made: '2026-12-22',
   approved: '2026-12-28',
   field: 'motion',
-  group: 'Production motion',
+  group: 'UI motion',
   title: 'Revision meter',
   line: 'An instrument for “one more version”. Past ten, it says you have overcooked it. Press SHIP and it goes back to zero.',
   prompt: `Design an instrument that measures something nobody can measure: [how many times I asked for one more version].

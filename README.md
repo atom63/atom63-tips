@@ -1,6 +1,6 @@
 # ATOM63 Tips
 
-How I see the things I work on, at [tips.atom63.io](https://tips.atom63.io): handbooks, tips and work on motion, product and
+How I see the things I work on, at [tips.atom63.io](https://tips.atom63.io): patterns, tips and inspiration on motion, product and
 agents, and my open-source tools. A tip is a claim, a demo to play with, and a prompt for your agent.
 
 ## Run it
@@ -45,7 +45,7 @@ pnpm film <address> <film> <video>   # a square film under 1 MB and its still, i
 ```
 
 A piece that is more than a film can have a page of its own, `public/play/<name>.html`, and name it in `page`: its
-row then leads to it, as a handbook. Its files are in `public/play/<name>/`, and it names them from the root of the
+row then leads to it, as a pattern. Its files are in `public/play/<name>/`, and it names them from the root of the
 site. Under `pnpm dev` its address ends in `.html`.
 
 It's a draft until it has an `approved` date, like a tip. Its first still is the picture for links.
@@ -67,7 +67,7 @@ A field is one entry in `src/content/fields.ts`, and a tool one in `src/content/
 ## Where things are
 
 - `src/tips`: the tips. They know nothing about how they're shown.
-- `src/explore`: work and handbooks.
+- `src/explore`: inspiration and patterns.
 - `src/content`: the fields, the tools, and how the pieces are put in order.
 - `src/pages`: the home page, a field's page, an opened piece, and the card in the pictures.
 
@@ -75,5 +75,5 @@ It's made with React, TanStack Router and the [Atom63 design system](https://git
 
 ## License
 
-The code is under the [MIT license](LICENSE). The text of the tips, the work, the handbooks and the ATOM63 name and logo are
+The code is under the [MIT license](LICENSE). The text of the tips, the work, the patterns and the ATOM63 name and logo are
 not: all rights reserved.

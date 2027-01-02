@@ -6,8 +6,8 @@ export const explore: ExploreFile = {
   field: 'motion',
   group: '3D motion',
   title: '17 ways to cut a product film',
-  line: 'Seventeen ways to get from one shot to the next, all on the same grey scene. The handbook plays them side by side, with how to do each one and how it fails.',
-  page: { name: 'transitions', label: 'Open the handbook' },
+  line: 'Seventeen ways to get from one shot to the next, all on the same grey scene. The full page plays them side by side, with how to do each one and how it fails.',
+  page: { name: 'transitions', label: 'Open the pattern' },
   prompt: `Plan the cuts of [my product film], and show them to me in grey before anything is finished.
 
 Read this guide first. It has 17 transitions, a table to pick from, timings and checks: https://tips.atom63.io/play/transitions/transitions.md

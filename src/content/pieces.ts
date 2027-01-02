@@ -9,9 +9,9 @@ export type Piece = Tip | Explore
 
 export const isExplore = (piece: Piece): piece is Explore => piece.kind === EXPLORE
 
-/** What a reader gets: a claim with a demo, a piece of work, or a page to look things up in. */
+/** What a reader comes for: a set of rules to look things up in, one thing to do, or work to look at. */
 export const formOf = (piece: Piece) =>
-  isExplore(piece) ? (piece.page ? 'Handbook' : 'Work') : 'Tip'
+  isExplore(piece) ? (piece.page ? 'Pattern' : 'Inspiration') : 'Tip'
 
 /** What a shared link to it shows: the still of its first film. */
 export const pictureOf = ({ id, films }: Explore) => filmPath(id, films[0], 'jpg')
@@ -26,7 +26,7 @@ export function mix(tips: Tip[], [newest, ...explore]: Explore[]): Piece[] {
   return [...(newest ? [newest] : []), ...rest.map(({ piece }) => piece)]
 }
 
-/** The pieces of a field in the order of its page: part by part, and the handbooks of a part first. */
+/** The pieces of a field in the order of its page: part by part, and the patterns of a part first. */
 export function piecesIn({ id, groups }: Field, pieces: Piece[]): Piece[] {
   const own = pieces.filter(piece => piece.field === id)
   const ordered = mix(
@@ -34,7 +34,7 @@ export function piecesIn({ id, groups }: Field, pieces: Piece[]): Piece[] {
     own.filter(isExplore)
   )
   const rank = (piece: Piece) =>
-    (groups?.indexOf(piece.group ?? '') ?? 0) * 2 + (formOf(piece) === 'Handbook' ? 0 : 1)
+    (groups?.indexOf(piece.group ?? '') ?? 0) * 2 + (formOf(piece) === 'Pattern' ? 0 : 1)
   return ordered.sort((a, b) => rank(a) - rank(b))
 }
 

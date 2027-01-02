@@ -11,7 +11,7 @@ export const tip: TipFile = {
   added: '2026-12-28 05:08',
   approved: '2026-12-28',
   field: 'motion',
-  group: 'Production motion',
+  group: 'UI motion',
   size: [300, 236],
   film: {
     before: 'Slowed down: going in is smooth, going back just cuts.',

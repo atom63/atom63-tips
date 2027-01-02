@@ -4,7 +4,7 @@ export const explore: ExploreFile = {
   made: '2026-12-15',
   approved: '2026-12-28',
   field: 'motion',
-  group: 'Production motion',
+  group: 'UI motion',
   title: 'Cuts that melt',
   line: 'One board of pieces whose cuts drift, melt and close again. The same shapes, drawn in four materials.',
   prompt: `Build one motion, then draw it in four materials.

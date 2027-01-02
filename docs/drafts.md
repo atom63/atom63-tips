@@ -16,7 +16,7 @@ One Markdown text with these parts. Leave a part empty, and say so, rather than 
 | --- | --- | --- |
 | `address` | Lowercase words joined by hyphens, no digits: `both-ways`. It becomes the link and never changes once the tip is out | yes |
 | `added` | When it was written: `2026-12-28 05:09` | no, it sets the order |
-| `field` | `motion` (how things move), `product` (how the interface should behave) or `agents` (how to ask an agent). In `motion`, also `group`: `3D motion` or `Production motion` | yes |
+| `field` | `motion` (how things move), `product` (how the interface should behave) or `agents` (how to ask an agent). In `motion`, also `group`: `3D motion` or `UI motion` | yes |
 | `title` | The claim, in one short sentence | yes |
 | `line` | The problem in one or two sentences: what an agent does when nobody says otherwise | yes |
 | `why` | Two to five short sentences: what happened, and what I ask for now | yes |

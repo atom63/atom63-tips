@@ -142,7 +142,7 @@ function Row({ piece }: { piece: Piece }) {
       <span className="row-form">{formOf(piece)}</span>
     </>
   )
-  // A handbook is a page outside the app, so a plain link and not the router's.
+  // A pattern is a page outside the app, so a plain link and not the router's.
   if (isExplore(piece) && piece.page)
     return (
       // eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others

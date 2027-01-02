@@ -4,7 +4,7 @@ export const explore: ExploreFile = {
   made: '2026-12-22',
   approved: '2026-12-28',
   field: 'motion',
-  group: 'Production motion',
+  group: 'UI motion',
   title: 'Unread pressure',
   line: 'Messages arrive faster and faster and the needle runs into the orange. One lever marks them all as read.',
   prompt: `Design a pressure gauge for [messages I haven’t read].

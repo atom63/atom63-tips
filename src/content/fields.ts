@@ -18,7 +18,7 @@ export const FIELDS = [
     id: 'motion',
     name: 'Motion',
     view: 'Nothing on a screen should change in a cut.',
-    groups: ['3D motion', 'Production motion'],
+    groups: ['3D motion', 'UI motion'],
   },
   { id: 'product', name: 'Product', view: 'Everything you can press should answer.' },
   { id: 'agents', name: 'Agents', view: 'Ask for different ideas, not different versions.' },
