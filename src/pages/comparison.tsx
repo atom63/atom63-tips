@@ -18,15 +18,18 @@ import {
   PROMPTS,
   REPORTS,
   RESULTS,
+  type Side,
   SIDE_NAMES,
   SIDES,
   TAPS,
+  type Words,
 } from '@/content/comparison'
 import { COMPARISON } from '@/content/comparison-head'
 import { INSTALL } from '@/content/tools'
 import { Bar } from './bar'
 import { Command } from './command'
 import { Foot } from './foot'
+import { Ruler } from './ruler'
 import { Tabs } from './tabs'
 
 /** What the skills change: five small parts to play, the numbers with their limits, and one real bug. */
@@ -50,7 +53,7 @@ export function Comparison() {
           </p>
           <ol className="parts">
             {PARTS.map(part => (
-              <li key={part.id}>
+              <li className="example" data-ground={part.hue} key={part.id}>
                 <PartPair part={part} />
               </li>
             ))}
@@ -70,40 +73,45 @@ export function Comparison() {
         </section>
 
         <section>
-          <h2>A tap that cancels one delete and opens another</h2>
-          <p>
-            On a phone, press Delete on a folder. Then cancel with a tap outside the dialog, over
-            another Delete.
-          </p>
-          <div className="pair">
-            {SIDES.map(side => (
-              <figure key={side}>
-                <div className="taps">
-                  {TAPS[side].stills.map((alt, at) => (
-                    <img
-                      alt={alt}
-                      height={600}
-                      key={alt}
-                      loading="lazy"
-                      src={`${FILES}tap-${side}-${at + 1}.webp`}
-                      width={390}
-                    />
-                  ))}
-                </div>
-                <figcaption>
-                  <b>{SIDE_NAMES[side]}</b> {TAPS[side].result}{' '}
-                  {/* eslint-disable-next-line atom63/no-raw-control -- a link inside a line of text, without a button's box */}
-                  <a
-                    className="text-link"
-                    href={`${FILES}folders-${side}`}
-                    rel="noopener"
-                    target="_blank"
-                  >
-                    Try the page<span className="sr-only"> made {side}, in a new tab</span>
-                  </a>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="example" data-ground="violet">
+            <div className="example-top">
+              <div>
+                <h2>A tap that cancels one delete and opens another</h2>
+                <p>
+                  On a phone, press Delete on a folder. Then cancel with a tap outside the dialog,
+                  over another Delete.
+                </p>
+              </div>
+            </div>
+            <div className="pair">
+              {SIDES.map(side => (
+                <figure key={side}>
+                  <div className="ground taps" data-side={side}>
+                    {TAPS[side].stills.map((alt, at) => (
+                      <img
+                        alt={alt}
+                        height={600}
+                        key={alt}
+                        loading="lazy"
+                        src={`${FILES}tap-${side}-${at + 1}.webp`}
+                        width={390}
+                      />
+                    ))}
+                  </div>
+                  <Caption side={side} words={TAPS[side].result}>
+                    {/* eslint-disable-next-line atom63/no-raw-control -- a link inside a line of text, without a button's box */}
+                    <a
+                      className="text-link"
+                      href={`${FILES}folders-${side}`}
+                      rel="noopener"
+                      target="_blank"
+                    >
+                      Try the page<span className="sr-only"> made {side}, in a new tab</span>
+                    </a>
+                  </Caption>
+                </figure>
+              ))}
+            </div>
           </div>
           <p className="muted">
             Opus 5.6 made both pages, the second with ui-interaction, one run each. Touch was
@@ -161,7 +169,7 @@ const PART_WIDTH = 400
 const FADE = 150
 
 /** The same part from both runs. Play takes the same steps in both at once, and a reader can press anything in them. */
-function PartPair({ part: { id, title, skills, height, still, ...words } }: { part: Part }) {
+function PartPair({ part: { id, title, skills, height, still, ruler, ...words } }: { part: Part }) {
   const pair = useRef<HTMLDivElement>(null)
   const loaded = useRef(new Set<string>())
   const [shown, setShown] = useState(false)
@@ -209,7 +217,7 @@ function PartPair({ part: { id, title, skills, height, still, ...words } }: { pa
 
   return (
     <>
-      <div className="part-top">
+      <div className="example-top">
         <div>
           <h2>{title}</h2>
           <p className="muted">{skills}</p>
@@ -223,7 +231,7 @@ function PartPair({ part: { id, title, skills, height, still, ...words } }: { pa
       <div className="pair" ref={pair}>
         {SIDES.map(side => (
           <figure key={side}>
-            <Scaled height={height}>
+            <Scaled height={height} side={side}>
               <iframe
                 data-shown={shown || undefined}
                 height={height}
@@ -234,10 +242,9 @@ function PartPair({ part: { id, title, skills, height, still, ...words } }: { pa
                 title={`${title}: ${SIDE_NAMES[side].toLowerCase()}`}
                 width={PART_WIDTH}
               />
+              {ruler ? <Ruler part={id} shown={shown} what={ruler} /> : null}
             </Scaled>
-            <figcaption>
-              <b>{SIDE_NAMES[side]}</b> {words[side]}
-            </figcaption>
+            <Caption side={side} words={words[side]} />
           </figure>
         ))}
       </div>
@@ -245,8 +252,34 @@ function PartPair({ part: { id, title, skills, height, still, ...words } }: { pa
   )
 }
 
+interface CaptionProps {
+  side: Side
+  words: Words
+  children?: ReactNode
+}
+
+function Caption({ side, words: [short, more], children }: CaptionProps) {
+  return (
+    <figcaption>
+      <span className="muted">{SIDE_NAMES[side]}</span>
+      <b>{short}</b>
+      {more || children ? (
+        <p>
+          {more} {children}
+        </p>
+      ) : null}
+    </figcaption>
+  )
+}
+
+interface ScaledProps {
+  side: Side
+  height: number
+  children: ReactNode
+}
+
 /** A stage for a part, which is drawn smaller where there isn't room for all of it. */
-function Scaled({ height, children }: { height: number; children: ReactNode }) {
+function Scaled({ side, height, children }: ScaledProps) {
   const room = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
   useEffect(() => {
@@ -257,7 +290,7 @@ function Scaled({ height, children }: { height: number; children: ReactNode }) {
     return () => resized.disconnect()
   }, [])
   return (
-    <div className="part-stage">
+    <div className="ground part-stage" data-side={side}>
       {/* eslint-disable-next-line atom63/no-inline-style -- its size comes from the stage it's on */}
       <div ref={room} style={{ blockSize: height * scale }}>
         {/* eslint-disable-next-line atom63/no-inline-style -- as above */}

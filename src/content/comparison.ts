@@ -16,7 +16,10 @@ export const SIDES = ['without', 'with'] as const
 export type Side = (typeof SIDES)[number]
 export const SIDE_NAMES = { without: 'Without', with: 'With' } as const
 
-export interface Part extends Record<Side, string> {
+/** What it did in a few words, and the rest of it. */
+export type Words = [short: string, more?: string]
+
+export interface Part extends Record<Side, Words> {
   /** Its section in parts-without.html and parts-with.html. */
   id: string
   title: string
@@ -25,6 +28,10 @@ export interface Part extends Record<Side, string> {
   height: number
   /** Nothing in it moves. */
   still?: boolean
+  /** The ground of the side with the skills. */
+  hue: string
+  /** What is measured on it while it runs: where its lines start, how wide its button is, or how far that drops. */
+  ruler?: 'start' | 'width' | 'drop'
 }
 
 export const PARTS: Part[] = [
@@ -34,40 +41,48 @@ export const PARTS: Part[] = [
     skills: 'ui-visual',
     height: 318,
     still: true,
-    without: 'The words sit 10px to the right of the heading.',
-    with: 'Words and heading start on one line. The plate hangs outside.',
+    hue: 'sky',
+    ruler: 'start',
+    without: ['10px apart', 'The words sit to the right of the heading.'],
+    with: ['On one line', 'Words and heading start together. The plate hangs outside.'],
   },
   {
     id: 'p1',
     title: 'Remove one, the rest close up at once',
     skills: 'ui-motion, ui-interaction',
     height: 381,
-    without: 'An empty gap for 0.27s, then a jump. No way back.',
-    with: 'It fades while the gap closes, with Undo.',
+    hue: 'lime',
+    without: ['A gap, then a jump', 'It stays empty for 0.27s. No way back.'],
+    with: ['The gap closes at once', 'It fades meanwhile, with Undo.'],
   },
   {
     id: 'p3',
     title: 'The label changes, the button doesn’t',
     skills: 'ui-interaction',
     height: 217,
-    without: '62px wide, then 90, then 62. Keyboard focus is lost after saving.',
-    with: '160px throughout. Focus stays on the button.',
+    hue: 'orange',
+    ruler: 'width',
+    without: ['62, 90, 62px', 'Keyboard focus is lost after saving.'],
+    with: ['160px throughout', 'Focus stays on the button.'],
   },
   {
     id: 'p4',
     title: 'An error appears, the button stays put',
     skills: 'ui-interaction',
     height: 373,
-    without: 'The button drops 44px, away from the finger.',
-    with: 'It moves 2px.',
+    hue: 'pink',
+    ruler: 'drop',
+    without: ['Drops 44px', 'Away from the finger.'],
+    with: ['Moves 2px'],
   },
   {
     id: 'p5',
     title: 'A menu grows out of its button',
     skills: 'ui-motion',
     height: 261,
-    without: 'It fades and slides.',
-    with: 'It grows from the button’s corner, and goes back into it.',
+    hue: 'teal',
+    without: ['Fades and slides'],
+    with: ['Grows from the corner', 'Out of its button, and back into it.'],
   },
 ]
 
@@ -84,25 +99,25 @@ export const RESULTS: Array<[name: string, ...runs: [string, string, string, str
 
 export const LIMITS = [
   'The five parts and the 3/3 are Haiku. Opus 5.6 showed no difference on them, one run each.',
-  'The samples are small: three runs a side for Haiku, one for everything else. The parts shown are the third run, not the best one. I only added a script that plays them.',
+  'The samples are small: three runs a side for Haiku, one for everything else. The parts shown are the third run, not the best one. I only added the red lines and a script that plays them.',
   'I ran “with” again after the first round showed a gap. The alignment rule was in the skill but never followed (0/3), and a coloured side stripe turned up twice. I then wrote both rules into the main file. Haiku’s “with” column is from after that, Opus’s from before.',
   'Both sides also had my own general instructions for agents, so “without” is not a blank agent.',
 ]
 
-export const TAPS: Record<Side, { stills: [string, string]; result: string }> = {
+export const TAPS: Record<Side, { stills: [string, string]; result: Words }> = {
   without: {
     stills: [
       'The dialog asks about Recipes. The finger taps outside it, over the Delete of another folder.',
       'Now the dialog asks about that other folder.',
     ],
-    result: 'Another folder’s delete dialog opened in 5 of 5 tries.',
+    result: ['Another delete opens', 'The dialog of another folder, in 5 of 5 tries.'],
   },
   with: {
     stills: [
       'The dialog asks about Recipes. The finger taps outside it, over the Delete of another folder.',
       'The dialog is closed, and nothing else opened.',
     ],
-    result: 'It closed normally in 2 of 2.',
+    result: ['It just closes', 'Normally, in 2 of 2.'],
   },
 }
 
