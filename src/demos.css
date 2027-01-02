@@ -69,12 +69,13 @@
 
 .measured {
   font-weight: 600;
-  color: var(--bad);
+  /* Closer to the text than a mark is, to read on the full colour of a card. */
+  color: color-mix(in oklab, var(--bad) 76%, var(--a63-text-primary));
   transition: color var(--quick);
 }
 
 .measured[data-good='true'] {
-  color: var(--good);
+  color: color-mix(in oklab, var(--good) 70%, var(--a63-text-primary));
 }
 
 .demo-slider {

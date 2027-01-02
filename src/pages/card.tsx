@@ -15,7 +15,10 @@ export function Front({ tip }: { tip: Tip }) {
   return (
     <div className="side front">
       <p className="card-top">
-        <b>{tip.number}</b>
+        <b>
+          <span>Tip </span>
+          {tip.number}
+        </b>
         {fieldOf(tip.field)?.name}
         {tip.approved ? null : ' (draft)'}
       </p>

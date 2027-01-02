@@ -23,7 +23,7 @@ export const FIELDS = [
   { id: 'product', name: 'Product', view: 'Everything you can press should answer.' },
   { id: 'agents', name: 'Agents', view: 'Ask for different ideas, not different versions.' },
   // Its list is tools.ts.
-  { id: 'tools', name: 'Tools', view: 'Open source.' },
+  { id: 'tools', name: 'Tools', view: 'My skills and projects, all open source.' },
 ] as const satisfies FieldOf[]
 
 export type Field = FieldOf

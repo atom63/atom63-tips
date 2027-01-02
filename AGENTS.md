@@ -10,7 +10,7 @@ merge-deploys: yes. Vercel deploys `main` to tips.atom63.io on merge.
   everything in that field, whatever its form. The home page never grows. A new field is a new
   door; a new form is a new label in the list, never a second navigation.
 - A piece is one of three, by what a reader comes for: a pattern is a set of rules to look things up in, a tip one thing to do,
-  inspiration the owner's work to look at. They are labels in the list. Views stand on the doors, tools have their own
+  inspiration the owner's work to look at. They are labels in a list that holds more than one of them. Views stand on the doors, tools have their own
   page, and long writing belongs on another site.
 - A field opens with the owner's view of it. Never write or change a view without the owner's word.
 - Tips and work matter equally. What earns a place is the owner's own point of view. New pieces come when there is
