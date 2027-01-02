@@ -2,7 +2,9 @@
 @import '@atom63/styles';
 @import '@atom63/styles/tailwind';
 @import '@atom63/styles/compat/shadcn';
+@import '@atom63/ui-react/recipes/accordion.css' layer(components);
 @import '@atom63/ui-react/recipes/button.css' layer(components);
+@import '@atom63/ui-react/recipes/collapsible.css' layer(components);
 @import '@atom63/ui-react/recipes/copy-button.css' layer(components);
 @import '@atom63/ui-react/recipes/input.css' layer(components);
 @import '@atom63/ui-react/recipes/scroll-area.css' layer(components);

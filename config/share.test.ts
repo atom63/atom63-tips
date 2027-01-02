@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { pageHtml } from './share.ts'
+import { pageHtml, patternHtml } from './share.ts'
 
 const html =
   '<head><title>x</title><meta name="description" content="" /></head><body><div id="root"></div></body>'
@@ -82,4 +82,28 @@ it('links a piece to its field', () => {
 it('describes the site on the home page', () => {
   expect(pageHtml(html, { pieces })).toContain('<title>Tips by ATOM63: ')
   expect(pageHtml(html, { pieces })).toContain('rel="canonical" href="https://tips.atom63.io/"')
+})
+
+it('gives a pattern its own head and every entry in words', () => {
+  const words = (en: string) => ({ en, zh: '' })
+  const way = {
+    id: 'hard',
+    name: words('Smash <cut>'),
+    when: words('A jolt'),
+    carries: words('One shape'),
+    how: words('Cut.'),
+    fails: words('It slows.'),
+  }
+  const page = patternHtml(html, {
+    title: 'Ways',
+    line: 'All of them.',
+    address: 'play/ways',
+    picture: 'play/ways/share.jpg',
+    ways: [way],
+  })
+  expect(page).toContain('<title>Ways | Tips by ATOM63</title>')
+  expect(page).toContain('<link rel="canonical" href="https://tips.atom63.io/play/ways" />')
+  expect(page).toContain('type="text/markdown" href="https://tips.atom63.io/play/ways/ways.md"')
+  expect(page).toContain('<h2 id="hard">Smash &lt;cut></h2>')
+  expect(page).not.toMatch(/date(Published|Modified)/)
 })

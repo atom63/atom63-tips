@@ -1,0 +1,584 @@
+[
+  {
+    "id": "click",
+    "group": "moves",
+    "name": { "en": "Click and push", "zh": "点击推进" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "Someone clicks or presses something", "zh": "有人点一下、按一下" },
+    "moves": { "en": "The camera", "zh": "镜头" },
+    "carries": { "en": "Cause and effect, then the push", "zh": "因果，和推近的速度" },
+    "how": {
+      "en": "One push runs through both shots: slow, then a surge into the click, then slow again. Cut on the last frame of the press, with the pointer in the same place in the next shot. It shrinks to 0.7 about its tip as it presses and springs back, and what was pressed lights up.",
+      "zh": "一条推近贯穿两镜，点下去时猛地加速，再慢下来。指针按到底的那一格切，位置不变。按下时以指尖为中心缩到 0.7 倍，抬起时弹回，被按的东西亮起来。"
+    },
+    "fails": {
+      "en": "The push stops between the shots, the press has no visible effect, or the pointer jumps at the cut.",
+      "zh": "推近在中间停一下，按下没有反馈，或指针在切点换了位置。"
+    },
+    "steps": [
+      {
+        "en": "One push runs through both shots: slow, then a surge into the click, then slow again.",
+        "zh": "一条推近贯穿两镜，点下去时猛地加速，再慢下来。",
+        "at": [0.75, 3]
+      },
+      {
+        "en": "Cut on the last frame of the press, with the pointer in the same place in the next shot.",
+        "zh": "指针按到底的那一格切，位置不变。",
+        "at": [1.35, 1.65]
+      },
+      {
+        "en": "It shrinks to 0.7 about its tip as it presses and springs back, and what was pressed lights up.",
+        "zh": "按下时以指尖为中心缩到 0.7 倍，抬起时弹回，被按的东西亮起来。",
+        "at": [1.3, 2]
+      }
+    ],
+    "proof": "pair"
+  },
+  {
+    "id": "action",
+    "group": "moves",
+    "name": { "en": "Cut on action", "zh": "动作里切" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "One movement goes on across the cut", "zh": "同一个动作跨过切点" },
+    "moves": { "en": "The object", "zh": "物体" },
+    "carries": { "en": "The movement", "zh": "动作" },
+    "how": {
+      "en": "Cut halfway through the turn, step back 3 frames and let the turn go on in a closer shot, half as wide or less.",
+      "zh": "转到一半就切，往回叠 3 帧，在更近的一镜里接着转，画面宽不到原来的一半。"
+    },
+    "fails": {
+      "en": "You wait until the movement is over before cutting.",
+      "zh": "等动作做完才切。"
+    },
+    "steps": [
+      {
+        "en": "Cut halfway through the turn, step back 3 frames and let the turn go on in a closer shot, half as wide or less.",
+        "zh": "转到一半就切，往回叠 3 帧，在更近的一镜里接着转，画面宽不到原来的一半。",
+        "at": [1.2, 2.1]
+      }
+    ],
+    "proof": "pair"
+  },
+  {
+    "id": "carry",
+    "group": "moves",
+    "name": { "en": "Carried object", "zh": "带物过场" },
+    "cut": null,
+    "length": 3.0,
+    "when": {
+      "en": "A small part goes from one thing to the next",
+      "zh": "有个小零件要从一件交到下一件"
+    },
+    "moves": { "en": "The object", "zh": "物体" },
+    "carries": {
+      "en": "The small part and where it is going, there is no cut",
+      "zh": "小零件和它要去的地方，没有切"
+    },
+    "how": {
+      "en": "Take a part out of one object and put it where the next one needs it: the hub of the dial becomes the centre of the knob. Do it in one take. The camera sets off a moment after the part, swings round behind it, and arrives a moment later. Let the landing switch something on.",
+      "zh": "从前一件上取一个零件，补到后一件缺的位置：表的轴心变成旋钮的中心。一镜到底，不切：镜头比零件晚一点出发，绕到它侧后方追着走，再晚一点到。落下时点亮屏幕。"
+    },
+    "fails": {
+      "en": "It has no reason to go, or the camera starts and stops exactly with it, as if the two were tied together.",
+      "zh": "它没有理由要过去，或镜头和它同时起停，像绑在一起。"
+    },
+    "steps": [
+      {
+        "en": "Take a part out of one object and put it where the next one needs it: the hub of the dial becomes the centre of the knob.",
+        "zh": "从前一件上取一个零件，补到后一件缺的位置：表的轴心变成旋钮的中心。",
+        "at": [0.75, 2.3]
+      },
+      {
+        "en": "Do it in one take. The camera sets off a moment after the part, swings round behind it, and arrives a moment later.",
+        "zh": "一镜到底，不切：镜头比零件晚一点出发，绕到它侧后方追着走，再晚一点到。",
+        "at": [0.9, 2.3]
+      },
+      { "en": "Let the landing switch something on.", "zh": "落下时点亮屏幕。", "at": [2.1, 2.6] }
+    ]
+  },
+  {
+    "id": "through",
+    "group": "moves",
+    "name": { "en": "Through the hole", "zh": "钻进孔里" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": {
+      "en": "You want to go into a hole, a screen or an opening",
+      "zh": "要钻进洞、屏幕或开口"
+    },
+    "moves": { "en": "The camera", "zh": "镜头" },
+    "carries": { "en": "Forward motion and the round shape", "zh": "前进的方向和圆的形状" },
+    "how": {
+      "en": "Centre the hole first, speed into it, hold black for 2 frames, then come straight out of a small circle and slow down. A screen needs no black: the next scene is already inside it.",
+      "zh": "先把孔挪到正中，加速冲进去，黑 2 帧，从小圆里笔直冲出来再减速。屏幕不用黑，里面就是下一场。"
+    },
+    "fails": {
+      "en": "The hole is off centre, or you do it twice in one film.",
+      "zh": "孔不在正中，或一部片子里用了两次。"
+    },
+    "steps": [
+      {
+        "en": "Centre the hole first, speed into it, hold black for 2 frames, then come straight out of a small circle and slow down.",
+        "zh": "先把孔挪到正中，加速冲进去，黑 2 帧，从小圆里笔直冲出来再减速。",
+        "at": [0.75, 2.25]
+      },
+      {
+        "en": "A screen needs no black: the next scene is already inside it.",
+        "zh": "屏幕不用黑，里面就是下一场。"
+      }
+    ]
+  },
+  {
+    "id": "take",
+    "group": "space",
+    "name": { "en": "One take", "zh": "一镜到底" },
+    "cut": null,
+    "length": 3.0,
+    "when": { "en": "Three or more things share one space", "zh": "三件以上，要感到在同一个空间" },
+    "moves": { "en": "The camera", "zh": "镜头" },
+    "carries": { "en": "The whole space, there is no cut", "zh": "整个空间，没有切" },
+    "how": {
+      "en": "One ease-in-out move between stops. Let a pillar in the foreground wipe past the lens to hide the travel. The first object moves first and seems to take the camera with it.",
+      "zh": "停点之间走一条 cubic in/out，让前景的柱子擦过镜头，盖住赶路。前一件东西的动作先起，带走镜头。"
+    },
+    "fails": {
+      "en": "The picture is empty while the camera travels. Changing one part means retiming everything after it.",
+      "zh": "赶路时画面是空的。改一处，后面全要重排。"
+    },
+    "steps": [
+      {
+        "en": "One ease-in-out move between stops. Let a pillar in the foreground wipe past the lens to hide the travel.",
+        "zh": "停点之间走一条 cubic in/out，让前景的柱子擦过镜头，盖住赶路。",
+        "at": [0.9, 2.2]
+      },
+      {
+        "en": "The first object moves first and seems to take the camera with it.",
+        "zh": "前一件东西的动作先起，带走镜头。",
+        "at": [0.4, 1.2]
+      }
+    ]
+  },
+  {
+    "id": "reveal",
+    "group": "space",
+    "name": { "en": "Step aside", "zh": "让位露出" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": {
+      "en": "Two things share one space, or one is too thick for edge-on",
+      "zh": "两件在同一个空间，或有一件太厚、用不了侧棱切"
+    },
+    "moves": { "en": "The first object, then the camera", "zh": "前一件先动，镜头跟上" },
+    "carries": { "en": "The same space, there is no cut", "zh": "同一个空间，没有切" },
+    "how": {
+      "en": "The second object waits edge-on right behind the first. The first rolls back a little, then rolls away. As it is uncovered, the second spins round to face us, goes a little too far and settles. The camera moves forward all the way through.",
+      "zh": "后一件侧着藏在前一件正后方。前一件先往回滚一点，再加速滚走；后一件被露出来时转过身，转过头再回正。镜头一直往前走。"
+    },
+    "fails": {
+      "en": "The first just slides off while the second stands waiting, or the second shows too early.",
+      "zh": "前一件平移走，后一件站着等，或后一件提前露边。"
+    },
+    "steps": [
+      {
+        "en": "The second object waits edge-on right behind the first.",
+        "zh": "后一件侧着藏在前一件正后方。",
+        "at": [0, 0.3]
+      },
+      {
+        "en": "The first rolls back a little, then rolls away. As it is uncovered, the second spins round to face us, goes a little too far and settles.",
+        "zh": "前一件先往回滚一点，再加速滚走；后一件被露出来时转过身，转过头再回正。",
+        "at": [0.3, 1.7]
+      },
+      {
+        "en": "The camera moves forward all the way through.",
+        "zh": "镜头一直往前走。",
+        "at": [0, 3]
+      }
+    ]
+  },
+  {
+    "id": "turn",
+    "group": "space",
+    "name": { "en": "Turntable", "zh": "转台" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": {
+      "en": "Several things take turns and the camera stays put",
+      "zh": "几件东西排队上来，镜头不动"
+    },
+    "moves": { "en": "The object", "zh": "物体" },
+    "carries": { "en": "The turn of the table, there is no cut", "zh": "台子的转动，没有切" },
+    "how": {
+      "en": "Lock the camera and turn the table half a circle in 0.8 s. The wall in the middle keeps the two apart. For more objects, replace the hidden one while the wall faces the camera.",
+      "zh": "镜头锁死，台子 0.8 秒转半圈，中间的墙把两件隔开。要上更多件，就在墙正对镜头时换掉背面那件。"
+    },
+    "fails": {
+      "en": "It goes on for four turns with no other shot size in between.",
+      "zh": "连转四次，中间没有别的景别。"
+    },
+    "steps": [
+      {
+        "en": "Lock the camera and turn the table half a circle in 0.8 s. The wall in the middle keeps the two apart.",
+        "zh": "镜头锁死，台子 0.8 秒转半圈，中间的墙把两件隔开。",
+        "at": [1.1, 1.95]
+      },
+      {
+        "en": "For more objects, replace the hidden one while the wall faces the camera.",
+        "zh": "要上更多件，就在墙正对镜头时换掉背面那件。"
+      }
+    ]
+  },
+  {
+    "id": "match",
+    "group": "alike",
+    "name": { "en": "Match cut", "zh": "同形换景" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": {
+      "en": "The same object, or the same shape, turns up in another scene",
+      "zh": "同一个物件或很像的形状，换了一个场景"
+    },
+    "moves": { "en": "The camera", "zh": "镜头" },
+    "carries": {
+      "en": "Position, size, outline, tone and the turn",
+      "zh": "位置、大小、轮廓、明暗和转动"
+    },
+    "how": {
+      "en": "A dark disc on light clay becomes a dark disc on light clay, and the orange tip lands on the orange dot and keeps turning. The camera is slow for a quarter of a second after the cut, then pulls back to show what it has become.",
+      "zh": "浅底上的深色圆，切成浅底上的深色圆，橙色指针尖落在橙点上，接着转。切完镜头先慢 0.25 秒，再拉开，露出换成了什么。"
+    },
+    "fails": {
+      "en": "Only the outer ring lines up, or you never pull back, so nobody sees what changed.",
+      "zh": "只有外圈对上，或一直不拉开，看不出换了什么。"
+    },
+    "steps": [
+      {
+        "en": "A dark disc on light clay becomes a dark disc on light clay, and the orange tip lands on the orange dot and keeps turning.",
+        "zh": "浅底上的深色圆，切成浅底上的深色圆，橙色指针尖落在橙点上，接着转。",
+        "at": [1.1, 1.75]
+      },
+      {
+        "en": "The camera is slow for a quarter of a second after the cut, then pulls back to show what it has become.",
+        "zh": "切完镜头先慢 0.25 秒，再拉开，露出换成了什么。",
+        "at": [1.5, 2.9]
+      }
+    ],
+    "proof": "pair"
+  },
+  {
+    "id": "swap",
+    "group": "alike",
+    "name": { "en": "Swap mid-spin", "zh": "连转换件" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "Several models share the same body", "zh": "同一系列，外形一样" },
+    "moves": { "en": "The object", "zh": "物体" },
+    "carries": { "en": "Angle, speed, position and outline", "zh": "角度、转速、位置、外形" },
+    "how": {
+      "en": "Keep the object turning. While it turns fastest, replace it in place three times, one every 0.33 s.",
+      "zh": "让它一直在转，转得最快的时候原地换三次，每 0.33 秒一次。"
+    },
+    "fails": {
+      "en": "The outlines differ, or you swap more than three times a second and the screen flashes.",
+      "zh": "外形不一样，或一秒换超过三次，整屏闪。"
+    },
+    "steps": [
+      {
+        "en": "Keep the object turning. While it turns fastest, replace it in place three times, one every 0.33 s.",
+        "zh": "让它一直在转，转得最快的时候原地换三次，每 0.33 秒一次。",
+        "at": [1, 2]
+      }
+    ],
+    "proof": "pair"
+  },
+  {
+    "id": "edge",
+    "group": "alike",
+    "name": { "en": "Edge-on", "zh": "侧棱切" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "Two thin objects have different outlines", "zh": "两件都薄，外形不同" },
+    "moves": { "en": "The object", "zh": "物体" },
+    "carries": { "en": "A thin vertical line and the speed of the turn", "zh": "一条竖线和转速" },
+    "how": {
+      "en": "Turn the first object to 90° in 0.42 s, speeding up. Cut at 90°, where only an edge is left. The next one opens from that edge at the same speed and slows down.",
+      "zh": "前一件用 0.42 秒加速转到 90°，在只剩一条边的那一刻切。下一件从同一条边、同样的转速转开，再减速。"
+    },
+    "fails": {
+      "en": "They turn opposite ways, or one is so thick that its side is not a line. About a third of its width is my guess at the limit.",
+      "zh": "两边转的方向相反，或有一件太厚，侧面不像一条线（我估的上限是宽度的三分之一）。"
+    },
+    "steps": [
+      {
+        "en": "Turn the first object to 90° in 0.42 s, speeding up. Cut at 90°, where only an edge is left.",
+        "zh": "前一件用 0.42 秒加速转到 90°，在只剩一条边的那一刻切。",
+        "at": [1.08, 1.54]
+      },
+      {
+        "en": "The next one opens from that edge at the same speed and slows down.",
+        "zh": "下一件从同一条边、同样的转速转开，再减速。",
+        "at": [1.5, 1.95]
+      }
+    ]
+  },
+  {
+    "id": "hard",
+    "group": "mood",
+    "name": { "en": "Smash cut", "zh": "硬断" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "You want a jolt or a contrast", "zh": "要吓一下、要反差" },
+    "moves": {
+      "en": "Everything up to the cut, then only the camera",
+      "zh": "切之前全在动，切之后只剩镜头"
+    },
+    "carries": { "en": "One shape, and the speed of the camera", "zh": "一个形状，和镜头的速度" },
+    "how": {
+      "en": "Rush in faster and faster, and cut at the fastest point. The dial becomes a knob in the same place at the same size. Everything around it and the noise are gone, while the camera keeps going and slowly comes to rest.",
+      "zh": "越冲越快，在最快的一格切。表盘变成同位置、同大小的旋钮，周围的一切和声音都断掉，镜头接着往前，慢慢停下。"
+    },
+    "fails": {
+      "en": "It slows down before the cut, the shapes do not line up, or the camera stops dead after it.",
+      "zh": "切之前先慢下来，两个形状没对上，或切完镜头突然停死。"
+    },
+    "steps": [
+      {
+        "en": "Rush in faster and faster, and cut at the fastest point.",
+        "zh": "越冲越快，在最快的一格切。",
+        "at": [0.4, 1.5]
+      },
+      {
+        "en": "The dial becomes a knob in the same place at the same size.",
+        "zh": "表盘变成同位置、同大小的旋钮，",
+        "at": [1.35, 1.65]
+      },
+      {
+        "en": "Everything around it and the noise are gone, while the camera keeps going and slowly comes to rest.",
+        "zh": "周围的一切和声音都断掉，镜头接着往前，慢慢停下。",
+        "at": [1.5, 2.5]
+      }
+    ],
+    "proof": "pair"
+  },
+  {
+    "id": "light",
+    "group": "mood",
+    "name": { "en": "Lights out, lights up", "zh": "灯灭灯亮" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "It is quiet, or a new chapter starts", "zh": "气氛安静，或要分段落" },
+    "moves": { "en": "Only the light", "zh": "只有光" },
+    "carries": { "en": "One fade, and one push under it", "zh": "同一次明暗变化和同一条推近" },
+    "how": {
+      "en": "Fade down to full black, change places in the black, and fade up again, while one push runs through both shots. The light and the push both gather speed into the black and lose it on the way out. Ease the brightness people see, not the power of the lamps.",
+      "zh": "淡到全黑，在黑里换，再亮起来，一条推近贯穿两镜。明暗和推近都是越来越快地进黑，出来再慢慢停。曲线按看到的亮度走，不按灯的功率。"
+    },
+    "fails": {
+      "en": "You cut before it is fully black, the light changes several times, or the black lasts so long that it looks like a fault.",
+      "zh": "没到全黑就换，灯换了好几次，或黑太久像断片。"
+    },
+    "steps": [
+      {
+        "en": "Fade down to full black, change places in the black, and fade up again, while one push runs through both shots.",
+        "zh": "淡到全黑，在黑里换，再亮起来，一条推近贯穿两镜。",
+        "at": [0.25, 2.75]
+      },
+      {
+        "en": "The light and the push both gather speed into the black and lose it on the way out.",
+        "zh": "明暗和推近都是越来越快地进黑，出来再慢慢停。",
+        "at": [0.5, 2.6]
+      },
+      {
+        "en": "Ease the brightness people see, not the power of the lamps.",
+        "zh": "曲线按看到的亮度走，不按灯的功率。"
+      }
+    ],
+    "proof": "light",
+    "line": [
+      1.0, 1.0, 1.0, 1.0, 1.0, 0.999, 0.996, 0.991, 0.984, 0.975, 0.963, 0.948, 0.932, 0.91, 0.885,
+      0.859, 0.83, 0.796, 0.759, 0.719, 0.677, 0.632, 0.583, 0.531, 0.475, 0.419, 0.36, 0.301,
+      0.239, 0.179, 0.117, 0.058, 0.015, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.012, 0.044, 0.099,
+      0.156, 0.213, 0.273, 0.33, 0.388, 0.442, 0.493, 0.543, 0.588, 0.634, 0.675, 0.71, 0.745,
+      0.776, 0.806, 0.832, 0.854, 0.874, 0.892, 0.906, 0.916, 0.926, 0.931, 0.936, 0.938, 0.939,
+      0.939, 0.939, 0.939
+    ]
+  },
+  {
+    "id": "sound",
+    "group": "mood",
+    "name": { "en": "Sound first", "zh": "声音先到" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "One mood should slide into the next", "zh": "情绪慢慢过去" },
+    "moves": { "en": "The camera", "zh": "镜头" },
+    "carries": { "en": "Sound (editors call it a J-cut)", "zh": "声音（剪辑里叫 J-cut）" },
+    "how": {
+      "en": "Bring the next shot's sound in about half a second early and let the camera start to drift that way as it is heard. Cut inside the drift, and let it settle slowly. You can add this to any of the others.",
+      "zh": "下一镜的声音提前约半秒进来，镜头跟着声音慢慢往那边走，切点落在这次移动里，切完慢慢停下。能和其他任何一种叠用。"
+    },
+    "fails": {
+      "en": "The sound is too plain to tell where it comes from.",
+      "zh": "声音没特点，听不出是哪来的。"
+    },
+    "steps": [
+      {
+        "en": "Bring the next shot's sound in about half a second early and let the camera start to drift that way as it is heard.",
+        "zh": "下一镜的声音提前约半秒进来，镜头跟着声音慢慢往那边走，",
+        "at": [0.9, 1.5]
+      },
+      {
+        "en": "Cut inside the drift, and let it settle slowly.",
+        "zh": "切点落在这次移动里，切完慢慢停下。",
+        "at": [1.3, 2.6]
+      },
+      { "en": "You can add this to any of the others.", "zh": "能和其他任何一种叠用。" }
+    ],
+    "proof": "sound",
+    "line": [
+      0.231, 0.0, 0.0, 0.0, 0.0, 0.001, 0.224, 0.0, 0.0, 0.0, 0.0, 0.0, 0.219, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.25, 0.0, 0.0, 0.0, 0.064, 0.793, 0.989, 0.949, 0.952, 0.966, 0.968, 0.963, 0.974,
+      0.955, 0.962, 0.946, 0.96, 0.966, 1.0, 0.958, 0.946, 0.963, 0.953, 0.95, 0.996, 0.967, 0.965,
+      0.951, 0.952, 0.964, 0.946, 0.957, 0.967, 0.967, 0.96, 0.947, 0.961, 0.957, 0.948, 0.963,
+      0.967, 0.966, 0.953, 0.948, 0.965, 0.948, 0.954, 0.966, 0.968, 0.963, 0.947, 0.957, 0.601, 0.0
+    ]
+  },
+  {
+    "id": "back",
+    "group": "mood",
+    "name": { "en": "Rewind", "zh": "倒带" },
+    "cut": 3.4,
+    "length": 4.583,
+    "when": { "en": "You return to something from earlier", "zh": "要回到前面" },
+    "moves": { "en": "An object, then the film itself", "zh": "先是物体，再是片子倒放" },
+    "carries": { "en": "Pictures people have just seen", "zh": "观众刚看过的画面" },
+    "how": {
+      "en": "Move in on something turning backwards, here the knob, then run the way you came in reverse, fast. The camera never stops: each move starts before the last one ends. This clip runs 4.6 s.",
+      "zh": "先推近一个往回的动作，这里是旋钮倒转，再把来时的镜头快速倒回去。镜头不停：每一段都在上一段结束前开始。这段长 4.6 秒。"
+    },
+    "fails": {
+      "en": "The earlier pictures were not easy to recognise, or the camera stops between moves.",
+      "zh": "前面的画面不够好认，或镜头中间停住。"
+    },
+    "steps": [
+      {
+        "en": "Move in on something turning backwards, here the knob, then run the way you came in reverse, fast.",
+        "zh": "先推近一个往回的动作，这里是旋钮倒转，再把来时的镜头快速倒回去。",
+        "at": [1.35, 3.9]
+      },
+      {
+        "en": "The camera never stops: each move starts before the last one ends.",
+        "zh": "镜头不停：每一段都在上一段结束前开始。",
+        "at": [0, 4.5]
+      },
+      { "en": "This clip runs 4.6 s.", "zh": "这段长 4.6 秒。" }
+    ]
+  },
+  {
+    "id": "split",
+    "group": "none",
+    "name": { "en": "Half holds", "zh": "一半不动" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "Things happen at the same time", "zh": "要讲同时发生" },
+    "moves": { "en": "One half of the picture", "zh": "画面的一半" },
+    "carries": { "en": "The half that stays", "zh": "留着不动的那一半" },
+    "how": {
+      "en": "The left half stays on the timer. The right half changes every 0.75 s, and the last one grows to fill the picture in 0.35 s.",
+      "zh": "左边一直是表，右边每 0.75 秒换一件，最后一件用 0.35 秒撑满画面。"
+    },
+    "fails": {
+      "en": "Both halves change at once, or each half is too small on a phone.",
+      "zh": "两边一起换，或手机上每格太小。"
+    },
+    "steps": [
+      { "en": "The left half stays on the timer.", "zh": "左边一直是表，", "at": [0, 2.25] },
+      {
+        "en": "The right half changes every 0.75 s, and the last one grows to fill the picture in 0.35 s.",
+        "zh": "右边每 0.75 秒换一件，最后一件用 0.35 秒撑满画面。",
+        "at": [0.6, 2.7]
+      }
+    ]
+  },
+  {
+    "id": "loop",
+    "group": "none",
+    "name": { "en": "Seamless loop", "zh": "循环接头" },
+    "cut": null,
+    "length": 3.0,
+    "when": { "en": "The clip repeats", "zh": "要无缝循环" },
+    "moves": { "en": "The object or the camera, at a steady speed", "zh": "物体或镜头，匀速" },
+    "carries": {
+      "en": "The last frame and the first: picture, speed and sound",
+      "zh": "最后一帧和第一帧：画面、速度和声音"
+    },
+    "how": {
+      "en": "At a steady speed, travel one whole pattern per loop, here timer and remote, two places in 3 s. If it starts and stops, hide the join in a stop.",
+      "zh": "匀速的，一圈正好走完一组，这里是一只表加一个遥控器，3 秒走两格。有起有停的，接头藏在停住的时候。"
+    },
+    "fails": {
+      "en": "The picture matches and the speed does not, so it stumbles once every loop.",
+      "zh": "画面对上了，速度没对上，每圈顿一下。"
+    },
+    "steps": [
+      {
+        "en": "At a steady speed, travel one whole pattern per loop, here timer and remote, two places in 3 s.",
+        "zh": "匀速的，一圈正好走完一组，这里是一只表加一个遥控器，3 秒走两格。",
+        "at": [0, 3]
+      },
+      {
+        "en": "If it starts and stops, hide the join in a stop.",
+        "zh": "有起有停的，接头藏在停住的时候。"
+      }
+    ],
+    "proof": "speed",
+    "line": [
+      0.981, 0.988, 0.98, 0.983, 0.978, 0.98, 0.979, 0.984, 0.984, 0.986, 0.988, 0.984, 0.998, 0.99,
+      0.99, 0.989, 0.991, 0.993, 0.988, 0.991, 0.991, 0.992, 0.988, 0.996, 0.993, 0.992, 0.994,
+      0.991, 1.0, 0.991, 0.986, 0.984, 0.986, 0.986, 0.982, 0.986, 0.981, 0.997, 0.987, 0.995,
+      0.988, 0.995, 0.99, 0.99, 0.99, 0.988, 0.992, 0.984, 0.994, 0.988, 0.993, 0.991, 0.994, 0.989,
+      0.994, 0.994, 0.994, 1.0, 0.99, 0.996, 0.986, 0.984, 0.986, 0.982, 0.994, 0.986, 0.99, 0.991,
+      0.996, 0.992, 0.989
+    ]
+  },
+  {
+    "id": "speed",
+    "group": "none",
+    "name": { "en": "Matched speed", "zh": "同向接速" },
+    "cut": 1.5,
+    "length": 3.0,
+    "when": { "en": "Nothing else fits better", "zh": "别的都不合适时" },
+    "moves": { "en": "The camera", "zh": "镜头" },
+    "carries": { "en": "Direction and speed", "zh": "方向和速度" },
+    "how": {
+      "en": "Split one ease-in-out move at its fastest point. The first shot speeds up for its last 0.45 s, the second slows down for its first 0.45 s, 0.27 of a picture width each side.",
+      "zh": "把一条 cubic in/out 从最快处剪开。前一镜最后 0.45 秒加速，后一镜前 0.45 秒减速，每边走 0.27 个画面宽。"
+    },
+    "fails": {
+      "en": "The two moves go opposite ways, or the second shot stands still before it moves.",
+      "zh": "两边方向相反，或后一镜先停再动。"
+    },
+    "steps": [
+      {
+        "en": "Split one ease-in-out move at its fastest point.",
+        "zh": "把一条 cubic in/out 从最快处剪开。",
+        "at": [1.3, 1.7]
+      },
+      {
+        "en": "The first shot speeds up for its last 0.45 s, the second slows down for its first 0.45 s, 0.27 of a picture width each side.",
+        "zh": "前一镜最后 0.45 秒加速，后一镜前 0.45 秒减速，每边走 0.27 个画面宽。",
+        "at": [1.05, 1.95]
+      }
+    ],
+    "proof": "speed",
+    "line": [
+      0.005, 0.004, 0.005, 0.004, 0.005, 0.004, 0.004, 0.005, 0.005, 0.004, 0.004, 0.005, 0.004,
+      0.004, 0.005, 0.005, 0.005, 0.005, 0.004, 0.005, 0.005, 0.004, 0.004, 0.005, 0.005, 0.006,
+      0.023, 0.063, 0.126, 0.209, 0.316, 0.445, 0.595, 0.769, 0.964, 0.982, 1.0, 0.838, 0.705,
+      0.533, 0.388, 0.279, 0.182, 0.11, 0.055, 0.021, 0.006, 0.005, 0.004, 0.004, 0.005, 0.005,
+      0.005, 0.005, 0.004, 0.005, 0.006, 0.005, 0.004, 0.005, 0.004, 0.005, 0.004, 0.004, 0.004,
+      0.006, 0.004, 0.005, 0.004, 0.004, 0.004
+    ]
+  }
+]
