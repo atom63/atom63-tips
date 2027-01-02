@@ -50,6 +50,8 @@ Go element by element, and fill in this table before writing code. An empty cell
   travels back takes `normal`, not `fast`; only what fades on the spot is `fast`.
 - **From its trigger.** A menu or popover grows from the button that opened it (`transform-origin`; Base UI gives `var(--transform-origin)`). A dialog
   grows from its centre.
+- **Nothing is cut off on the way.** When a card grows into a panel, the words and the picture that travel with it stay inside its edge in every frame.
+  Look at a few frames of the first 200ms: a name that loses its first letter there is a fault.
 - **A panel, then its content.** The panel slides in, and its content follows from about halfway, one group after another (8px up, 60ms apart, capped). It all leaves
   together with the panel. Text that someone has to read or type in at once doesn't wait.
 
