@@ -43,7 +43,7 @@ export function Mini({ tip, playing }: { tip: Tip; playing: boolean }) {
           inlineSize: width,
         }}
       >
-        <AutoContext value={{ playing: playing && seen && !calm }}>
+        <AutoContext value={{ playing: playing && seen && !calm, still: !playing }}>
           <Demo />
         </AutoContext>
       </div>

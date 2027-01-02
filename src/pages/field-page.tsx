@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { CopyButton } from '@atom63/ui-react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowUpRight, Eye, ListChecks, MousePointerClick, Spline } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
 import { type Field, FIELDS } from '@/content/fields'
@@ -11,6 +11,7 @@ import { MOVE } from '@/lib/moves'
 import { Bar } from './bar'
 import { Film } from './film'
 import { Foot } from './foot'
+import { Mini } from './mini'
 import { Opened } from './opened'
 
 interface FieldPageProps {
@@ -24,6 +25,8 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
   const navigate = useNavigate()
   const list = useRef<HTMLDivElement>(null)
   const own = piecesIn(field, pieces)
+  // What kind of piece a row is only says something where the list holds more than one.
+  const mixed = new Set(own.map(formOf)).size > 1
   const close = () =>
     void navigate({ to: '/{-$tip}', params: { tip: field.id }, resetScroll: false })
 
@@ -56,14 +59,12 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
           ))}
         </nav>
         <main>
+          {/* The tab above already says which field this is, so the title is the view. */}
           {/* eslint-disable-next-line atom63/no-inline-style -- it comes out of the door on the home page */}
-          <h1 id="main" style={{ viewTransitionName: `title-${field.id}` }} tabIndex={-1}>
-            {field.name}
-          </h1>
-          {/* eslint-disable-next-line atom63/no-inline-style -- as above */}
-          <p className="view" style={{ viewTransitionName: `view-${field.id}` }}>
+          <h1 id="main" style={{ viewTransitionName: `view-${field.id}` }} tabIndex={-1}>
+            <span className="sr-only">{field.name}: </span>
             {field.view}
-          </p>
+          </h1>
           <div className="lists" ref={list}>
             {field.id === 'tools'
               ? TOOL_GROUPS.map(group => (
@@ -88,7 +89,7 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
                         .filter(piece => piece.group === group)
                         .map(piece => (
                           <li key={piece.id}>
-                            <Row piece={piece} />
+                            <Row form={mixed ? formOf(piece) : undefined} piece={piece} />
                           </li>
                         ))}
                     </ol>
@@ -104,8 +105,6 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
     </>
   )
 }
-
-const ICONS = { look: Eye, press: MousePointerClick, move: Spline, check: ListChecks }
 
 /** A command to take away. */
 function Command({ of, children }: { of: string; children: string }) {
@@ -123,20 +122,20 @@ function Command({ of, children }: { of: string; children: string }) {
   )
 }
 
-function ToolRow({ tool: { name, line, url, picture, icon } }: { tool: Tool }) {
-  const Icon = icon && ICONS[icon]
+function ToolRow({ tool: { name, line, url, picture, shows } }: { tool: Tool }) {
   return (
     // eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others
     <a className="row" href={url} rel="noopener" target="_blank">
-      <span className="thumb thumb-tool">
-        {picture ? (
-          <img alt="" loading="lazy" src={import.meta.env.BASE_URL + toolPath(picture)} />
-        ) : Icon ? (
-          <Icon aria-hidden size={22} strokeWidth={1.5} />
-        ) : (
-          name[0]
-        )}
-      </span>
+      {picture ? (
+        <span className="thumb thumb-tool">
+          <img
+            alt=""
+            data-shows={shows}
+            loading="lazy"
+            src={import.meta.env.BASE_URL + toolPath(picture)}
+          />
+        </span>
+      ) : null}
       <span className="row-words">
         {name}
         <span className="muted">{line}</span>
@@ -149,7 +148,7 @@ function ToolRow({ tool: { name, line, url, picture, icon } }: { tool: Tool }) {
   )
 }
 
-function Row({ piece }: { piece: Piece }) {
+function Row({ piece, form }: { piece: Piece; form: string | undefined }) {
   const words: ReactNode = (
     <>
       <motion.div
@@ -163,11 +162,11 @@ function Row({ piece }: { piece: Piece }) {
         {isExplore(piece) ? (
           <Film film={piece.films[0]} id={piece.id} playing={false} silent />
         ) : (
-          piece.number
+          <Mini playing={false} tip={piece} />
         )}
       </motion.div>
       <span className="row-words">{piece.title}</span>
-      <span className="row-form">{formOf(piece)}</span>
+      {form ? <span className="row-form">{form}</span> : null}
     </>
   )
   if (isExplore(piece) && piece.page)

@@ -3,30 +3,26 @@ export const TOOLS: Tool[] = [
   {
     group: 'Skills',
     name: 'ui-visual',
-    line: 'What comes first on a screen, grouping, spacing, type, colour, every width.',
+    line: 'How a screen looks: what comes first, spacing, type and colour, on a phone and a desktop.',
     url: 'https://github.com/atom63/atom63-tips/tree/main/skills/ui-visual',
-    icon: 'look',
   },
   {
     group: 'Skills',
     name: 'ui-interaction',
-    line: 'Flow, buttons, forms, states, undo, and the words on them.',
+    line: 'How it behaves: the flow, buttons, forms, states, undo, and the words on them.',
     url: 'https://github.com/atom63/atom63-tips/tree/main/skills/ui-interaction',
-    icon: 'press',
   },
   {
     group: 'Skills',
     name: 'ui-motion',
-    line: 'Whether something should move, both directions, and values that work.',
+    line: 'When something should move, there and back, with durations and curves to use.',
     url: 'https://github.com/atom63/atom63-tips/tree/main/skills/ui-motion',
-    icon: 'move',
   },
   {
     group: 'Skills',
     name: 'ui-check',
-    line: 'Use it, measure it, read the code, before anyone else looks.',
+    line: 'Your agent uses the screen, measures it and reads its code before it shows you.',
     url: 'https://github.com/atom63/atom63-tips/tree/main/skills/ui-check',
-    icon: 'check',
   },
   {
     group: 'Projects',
@@ -40,7 +36,7 @@ export const TOOLS: Tool[] = [
     group: 'Projects',
     name: 'Atom63 design system',
     command: 'npm create @atom63 my-site',
-    line: 'One token architecture for React.',
+    line: 'React components that take every colour, space and radius from one set of tokens.',
     url: 'https://github.com/atom63/atom63-design-system',
     picture: 'design-system',
   },
@@ -58,6 +54,8 @@ export const TOOLS: Tool[] = [
     command: 'npm create @atom63/deck',
     line: 'Presentations written as MDX, so a coding agent can draft them.',
     url: 'https://github.com/atom63/slides',
+    picture: 'slides',
+    shows: 'start',
   },
 ]
 
@@ -74,10 +72,10 @@ export interface Tool {
   url: string
   /** Starts with it from npm. */
   command?: string
-  /** public/tools/<picture>.jpg, 800 px wide. */
+  /** public/tools/<picture>.jpg, 420 px high. */
   picture?: string
-  /** Drawn in place of a picture. */
-  icon?: 'look' | 'press' | 'move' | 'check'
+  /** Which end of the picture a narrow crop keeps, when its middle cuts through something. */
+  shows?: 'start'
 }
 
 export const toolPath = (picture: string) => `tools/${picture}.jpg`
