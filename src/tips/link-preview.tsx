@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@atom63/ui-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { FILM, useAuto } from '@/lib/auto'
+import { FILM, useAuto, useStill } from '@/lib/auto'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { Choice, DemoFrame } from '@/components/demo-frame'
 import { Pointer } from '@/components/pointer'
@@ -42,11 +42,14 @@ const LINGER = 100
 const STAY = 2400
 
 export function Demo() {
-  const [version, setVersion] = useState<(typeof VERSIONS)[number]>('Plain link')
+  const still = useStill()
+  const [version, setVersion] = useState<(typeof VERSIONS)[number]>(
+    still ? 'Preview' : 'Plain link'
+  )
   /** The reader's pointer or focus is on the link or on its card. */
   const [near, setNear] = useState(false)
-  const [drawn, setDrawn] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [drawn, setDrawn] = useState(still)
+  const [open, setOpen] = useState(still)
   const link = useRef<HTMLElement>(null)
   const { auto } = useAuto(
     [

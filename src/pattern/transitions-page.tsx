@@ -4,19 +4,8 @@ import { useLocation, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import {
-  FILES,
-  GROUPS,
-  type Lang,
-  numberOf,
-  sectionOf,
-  type Way,
-  WAYS,
-  wayOf,
-  type Words,
-} from '@/content/transitions'
+import { FILES, GROUPS, numberOf, sectionOf, type Way, WAYS, wayOf } from '@/content/transitions'
 import { LEAVE, MOVE } from '@/lib/moves'
-import { fade } from '@/lib/theme'
 import { Bar } from '@/pages/bar'
 import { Foot } from '@/pages/foot'
 import { MotionTabs } from '@/pages/motion-tabs'
@@ -32,8 +21,6 @@ const FPS = 24
 
 /** A catalog: every way on one page, and a sheet for each with the same facts in the same places. */
 export function TransitionsPage() {
-  const [lang, setLang] = useState<Lang>('en')
-  const say = (en: string, zh: string) => (lang === 'en' ? en : zh)
   const navigate = useNavigate()
   const hash = useLocation({ select: location => location.hash })
   const first = wayOf(hash)?.id
@@ -47,9 +34,6 @@ export function TransitionsPage() {
   const open = shown.length > 0
   const [center, next] = useCenter(!open)
 
-  useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
   // Asked for again with each sheet, until it is here.
   useEffect(() => {
     if (markdown) return
@@ -99,22 +83,10 @@ export function TransitionsPage() {
   return (
     <div className="page pattern">
       <Bar />
-      <MotionTabs>
-        <Button
-          aria-label={lang === 'en' ? '中文' : 'English'}
-          className="lang"
-          lang={lang === 'en' ? 'zh' : 'en'}
-          onClick={() => fade(() => setLang(lang === 'en' ? 'zh' : 'en'))}
-          tone="muted"
-          variant="ghost"
-        >
-          {lang === 'en' ? '中文' : 'EN'}
-        </Button>
-      </MotionTabs>
+      <MotionTabs />
       <main>
         {open ? (
           <Sheet
-            lang={lang}
             markdown={markdown}
             missing={missing}
             onClose={() => show([])}
@@ -125,17 +97,16 @@ export function TransitionsPage() {
           <>
             <header className="cover">
               <h1 id="main" tabIndex={-1}>
-                {say('17 ways to cut a product film', '产品片的 17 种转场')}
+                17 ways to cut a product film
               </h1>
             </header>
             {GROUPS.map(group => (
               <section className="shelf" key={group.id}>
-                <h2>{group.name[lang]}</h2>
+                <h2>{group.name}</h2>
                 <ul className="plates">
                   {WAYS.filter(way => way.group === group.id).map(way => (
                     <li key={way.id}>
                       <Plate
-                        lang={lang}
                         onOpen={() => go([way.id])}
                         onOver={center === way.id ? next : undefined}
                         way={way}
@@ -145,7 +116,7 @@ export function TransitionsPage() {
                 </ul>
               </section>
             ))}
-            <Under lang={lang} markdown={markdown} missing={missing} onShow={go} />
+            <Under markdown={markdown} missing={missing} onShow={go} />
           </>
         )}
       </main>
@@ -156,14 +127,13 @@ export function TransitionsPage() {
 
 interface PlateProps {
   way: Way
-  lang: Lang
   onOpen: () => void
   /** Given to the one that plays by itself, and called when its film is over: true when another goes on. */
   onOver?: () => boolean
 }
 
 /** The cut as a picture, in two pieces where the film is cut. Under a pointer it plays. */
-function Plate({ way, lang, onOpen, onOver }: PlateProps) {
+function Plate({ way, onOpen, onOver }: PlateProps) {
   const [src, setSrc] = useState<string>()
   /** From when it is asked to play until it moves. */
   const [waiting, setWaiting] = useState(false)
@@ -236,24 +206,22 @@ function Plate({ way, lang, onOpen, onOver }: PlateProps) {
         <Waiting on={waiting} />
       </span>
       <span className="plate-name">
-        <span className="number">{numberOf(way)}</span> {way.name[lang]}
+        <span className="number">{numberOf(way)}</span> {way.name}
       </span>
-      <span className="plate-when">{way.when[lang]}</span>
+      <span className="plate-when">{way.when}</span>
     </button>
   )
 }
 
 interface SheetProps {
   shown: (string | undefined)[]
-  lang: Lang
   markdown: string
   missing: boolean
   onClose: () => void
   onShow: (ids: (string | undefined)[]) => void
 }
 
-function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) {
-  const say = (en: string, zh: string) => (lang === 'en' ? en : zh)
+function Sheet({ shown, markdown, missing, onClose, onShow }: SheetProps) {
   const stage = useRef<StageHandle>(null)
   const [place, setPlace] = useState(0)
   const [joined, setJoined] = useState(false)
@@ -283,20 +251,17 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
     return () => removeEventListener('keydown', press)
   }, [comparing])
 
-  const facts: [Words, Words][] = [
-    [{ en: 'Use it when', zh: '什么时候用' }, way.when],
-    [{ en: 'Carries over', zh: '连着' }, way.carries],
-    [{ en: 'Moves', zh: '谁在动' }, way.moves],
+  const facts: [string, string][] = [
+    ['Use it when', way.when],
+    ['Carries over', way.carries],
+    ['Moves', way.moves],
     [
-      { en: 'Cut', zh: '切点' },
+      'Cut',
       way.cut === null
-        ? { en: 'None', zh: '没有' }
-        : {
-            en: `Frame ${Math.round(way.cut * FPS)} of ${Math.round(way.length * FPS)}`,
-            zh: `第 ${Math.round(way.cut * FPS)} 格，共 ${Math.round(way.length * FPS)} 格`,
-          },
+        ? 'None'
+        : `Frame ${Math.round(way.cut * FPS)} of ${Math.round(way.length * FPS)}`,
     ],
-    [{ en: 'Fails when', zh: '会坏在' }, way.fails],
+    ['Fails when', way.fails],
   ]
   const entry = sectionOf(markdown, way)
 
@@ -305,12 +270,12 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
       <div className="sheet-bar">
         <Button onClick={onClose} tone="muted" variant="ghost">
           <ArrowLeft aria-hidden />
-          {say('All 17', '全部 17 种')}
+          All 17
         </Button>
         {comparing ? null : (
           <div>
             <Button
-              aria-label={say('Previous', '上一种')}
+              aria-label="Previous"
               onClick={() => turn(-1)}
               size="icon"
               tone="muted"
@@ -322,7 +287,7 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
               {numberOf(way)} / {WAYS.length}
             </span>
             <Button
-              aria-label={say('Next', '下一种')}
+              aria-label="Next"
               onClick={() => turn(1)}
               size="icon"
               tone="muted"
@@ -336,7 +301,7 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
       <div className="sheet-film">
         <Stage
           joined={joined}
-          lang={lang}
+
           loud={loud}
           onCompare={() => {
             setJoined(false)
@@ -364,28 +329,28 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, transition: LEAVE }}
             initial={{ opacity: 0, y: 4 }}
-            key={shown.join() + lang}
+            key={shown.join()}
             transition={MOVE}
           >
             {comparing ? (
               <>
                 <h1 className="sr-only" id="main" tabIndex={-1}>
-                  {say('Compare two', '对比两种')}
+                  Compare two
                 </h1>
-                {ways[1] ? <Side lang={lang} shown={ways} /> : null}
+                {ways[1] ? <Side shown={ways} /> : null}
               </>
             ) : (
               <>
                 <h1 id="main" tabIndex={-1}>
-                  {way.name[lang]}
+                  {way.name}
                 </h1>
                 <dl className="spec">
                   {facts.map(([label, value]) => (
-                    <div key={label.en}>
-                      <dt>{label[lang]}</dt>
+                    <div key={label}>
+                      <dt>{label}</dt>
                       <dd>
-                        {value[lang]}
-                        {label.en === 'Carries over' && way.proof === 'pair' ? (
+                        {value}
+                        {label === 'Carries over' && way.proof === 'pair' ? (
                           <Button
                             aria-pressed={joined}
                             className="toggle"
@@ -393,9 +358,9 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
                             size="sm"
                             variant="outline"
                           >
-                            {say('Line up the cut', '对齐切点看')}
+                            Line up the cut
                           </Button>
-                        ) : label.en === 'Carries over' && way.proof === 'sound' ? (
+                        ) : label === 'Carries over' && way.proof === 'sound' ? (
                           <Button
                             aria-pressed={loud}
                             className="toggle"
@@ -406,7 +371,7 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
                             size="sm"
                             variant="outline"
                           >
-                            {say('Hear it', '听一下')}
+                            Hear it
                           </Button>
                         ) : null}
                       </dd>
@@ -415,21 +380,18 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
                 </dl>
                 <CopyButton
                   className="copy-one"
-                  copiedLabel={say('Copied', '已复制')}
+                  copiedLabel="Copied"
                   disabled={!entry}
-                  label={say(`Copy ${way.name.en} for your agent`, `复制“${way.name.zh}”给 agent`)}
-                  successMessage={say('Copied', '已复制')}
+                  label={`Copy ${way.name} for your agent`}
+                  successMessage="Copied"
                   value={entry}
                   variant="outline"
                 >
-                  {say('Copy for your agent', '复制给 agent')}
+                  Copy for your agent
                 </CopyButton>
                 {missing && !entry ? (
                   <p className="copy-missing" role="status">
-                    {say(
-                      'The text to copy did not load. Turn the sheet to try again.',
-                      '要复制的文字没加载出来。翻一页会再试一次。'
-                    )}
+                    The text to copy did not load. Turn the sheet to try again.
                   </p>
                 ) : null}
               </>
@@ -439,7 +401,7 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
       </div>
       {comparing ? (
         <section className="picker">
-          <h2>{say('Pick what to compare', '选要对比的')}</h2>
+          <h2>Pick what to compare</h2>
           <ul>
             {WAYS.map(one => (
               <li key={one.id}>
@@ -457,7 +419,7 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
                   type="button"
                 >
                   <Splice way={one} />
-                  <span className="way-words">{one.name[lang]}</span>
+                  <span className="way-words">{one.name}</span>
                 </button>
               </li>
             ))}
@@ -465,10 +427,10 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
         </section>
       ) : (
         <section className="sheet-how">
-          <h2>{say('How to do it', '怎么做')}</h2>
+          <h2>How to do it</h2>
           <ol className="steps">
-            {way.steps.map(({ at: when, ...step }) => (
-              <li key={step.en}>
+            {way.steps.map(({ at: when, text }) => (
+              <li key={text}>
                 {when ? (
                   // eslint-disable-next-line atom63/no-raw-control -- a whole step, lit while its moment plays
                   <button
@@ -478,10 +440,10 @@ function Sheet({ shown, lang, markdown, missing, onClose, onShow }: SheetProps) 
                     onClick={() => stage.current?.playFrom(when[0])}
                     type="button"
                   >
-                    {step[lang]}
+                    {text}
                   </button>
                 ) : (
-                  <p className="step">{step[lang]}</p>
+                  <p className="step">{text}</p>
                 )}
               </li>
             ))}

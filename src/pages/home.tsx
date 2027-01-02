@@ -38,21 +38,21 @@ function Door({ field: { id, name, view }, pieces }: { field: Field; pieces: Pie
   const tools = id === 'tools'
   return (
     <Link className="door" params={{ tip: id }} to="/{-$tip}">
-      <div className="door-top">
-        {/* eslint-disable-next-line atom63/no-inline-style -- it turns into the title of the field's page */}
-        <h2 style={{ viewTransitionName: `title-${id}` }}>{name}</h2>
-        <span className="muted">
-          {tools ? TOOLS.length : pieces.length}
-          <span className="sr-only"> {tools ? 'tools' : 'pieces'}.</span>
-        </span>
-      </div>
-      {/* eslint-disable-next-line atom63/no-inline-style -- and this into the line under it */}
+      <h2>{name}</h2>
+      {/* eslint-disable-next-line atom63/no-inline-style -- it turns into the title of the field's page */}
       <p style={{ viewTransitionName: `view-${id}` }}>{view}</p>
       <div aria-hidden className="door-shown">
         {tools
-          ? TOOLS.flatMap(({ name, picture }) =>
+          ? TOOLS.flatMap(({ name, picture, shows }) =>
               picture
-                ? [<img alt="" key={name} src={import.meta.env.BASE_URL + toolPath(picture)} />]
+                ? [
+                    <img
+                      alt=""
+                      data-shows={shows}
+                      key={name}
+                      src={import.meta.env.BASE_URL + toolPath(picture)}
+                    />,
+                  ]
                 : []
             ).slice(0, SHOWN)
           : pieces.slice(0, SHOWN).map(piece =>

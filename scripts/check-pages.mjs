@@ -190,9 +190,10 @@ async function checkHover(route) {
 
 /* ---------- What each demo has to show, for the tips that have a check ---------- */
 
+// The rows behind an open tip draw the same demos, small, so each check looks inside the open one.
 const DEMOS = {
   async toast(page) {
-    const readout = page.locator('.readout')
+    const readout = page.locator('.opened .readout')
     const says = async text => {
       await readout.getByText(text).waitFor()
     }
@@ -202,14 +203,16 @@ const DEMOS = {
     await page.getByRole('radio', { name: 'Long' }).click()
     await says('2 lines')
     // Once the first toast has left, the demo still has to measure the second.
-    await page.waitForFunction(() => document.querySelectorAll('.toast-demo').length === 1)
+    await page.waitForFunction(() => document.querySelectorAll('.opened .toast-demo').length === 1)
     await page.getByRole('radio', { name: 'Before' }).click()
     await says('3 lines')
   },
   async 'both-ways'(page) {
     const opacity = () =>
       page.evaluate(() =>
-        [...document.querySelectorAll('.pane-view')].map(el => Number(getComputedStyle(el).opacity))
+        [...document.querySelectorAll('.opened .pane-view')].map(el =>
+          Number(getComputedStyle(el).opacity)
+        )
       )
     await page.getByRole('radio', { name: 'Slow' }).click()
     await page.getByRole('button', { name: /Mina/ }).click()
@@ -243,37 +246,40 @@ const DEMOS = {
       await page.getByRole('radio', { name: target }).click()
       await page.waitForTimeout(500)
       await page.mouse.click(box.x - 5, box.y + 10)
-      await page.locator('.readout').getByText(says).waitFor()
+      await page.locator('.opened .readout').getByText(says).waitFor()
     }
   },
   async 'readable-tint'(page) {
-    const slider = page.locator('.demo-slider input')
-    await page.locator('.readout').getByText('under 4.5').waitFor()
+    const slider = page.locator('.opened .demo-slider input')
+    await page.locator('.opened .readout').getByText('under 4.5').waitFor()
     await slider.focus()
     await page.keyboard.press('End')
-    await page.locator('.readout').getByText('Both pass').waitFor()
+    await page.locator('.opened .readout').getByText('Both pass').waitFor()
   },
   async 'one-surface'(page) {
     await page.getByRole('radio', { name: 'One surface' }).click()
     const button = page.getByRole('button', { name: 'Display' })
     await button.click()
     await page.waitForTimeout(500)
-    expect((await page.locator('.surface-body').count()) === 0, 'one-surface: doesn’t close')
+    expect(
+      (await page.locator('.opened .surface-body').count()) === 0,
+      'one-surface: doesn’t close'
+    )
     await button.click()
     await page.waitForTimeout(600)
-    const height = await page.locator('.surface').evaluate(el => el.offsetHeight)
+    const height = await page.locator('.opened .surface').evaluate(el => el.offsetHeight)
     expect(height === 178, `one-surface: opens to ${height}px`)
     await checkPlate(button, 'one-surface, open')
     await page.keyboard.press('Escape')
     await page.waitForTimeout(500)
     expect(
-      (await page.locator('.surface-body').count()) === 0,
+      (await page.locator('.opened .surface-body').count()) === 0,
       'one-surface: Escape doesn’t close it'
     )
   },
   async 'nested-corners'(page) {
     const measure = () =>
-      page.locator('.nest').evaluate(el => {
+      page.locator('.opened .nest').evaluate(el => {
         const { borderRadius, padding } = getComputedStyle(el)
         return [borderRadius, padding, getComputedStyle(el.children[0]).borderRadius].map(
           parseFloat
@@ -288,7 +294,7 @@ const DEMOS = {
     expect(inner === outer - gap, `nested-corners: ${outer} - ${gap} came to ${inner}`)
   },
   async 'every-hover'(page) {
-    const row = page.locator('.press-row')
+    const row = page.locator('.opened .press-row')
     const fill = () => row.evaluate(el => getComputedStyle(el).backgroundColor)
     const rest = await fill()
     await row.hover()
@@ -304,11 +310,12 @@ const DEMOS = {
     await page.getByText('It copied. Could you tell?').waitFor()
     await page.getByRole('radio', { name: 'Answered' }).click()
     await copy.click()
-    await page.locator('.copy-toast').waitFor()
-    await page.locator('.copy-toast').waitFor({ state: 'detached' })
+    await page.locator('.opened .copy-toast').waitFor()
+    await page.locator('.opened .copy-toast').waitFor({ state: 'detached' })
   },
   async 'second-mode'(page) {
-    const contrast = async () => Number.parseFloat(await page.locator('.measured').innerText())
+    const contrast = async () =>
+      Number.parseFloat(await page.locator('.opened .measured').innerText())
     await page.getByRole('radio', { name: 'Dark' }).click()
     expect(await until(async () => (await contrast()) < 1.5), 'second-mode: the lines show on dark')
     await page.getByRole('radio', { name: 'Coffee' }).click()
@@ -321,11 +328,11 @@ const DEMOS = {
     await page.getByRole('radio', { name: 'Shape' }).click()
     // It fades out, which takes longer on a busy machine.
     await page.waitForFunction(
-      () => getComputedStyle(document.querySelector('.ticket-grain')).opacity === '0'
+      () => getComputedStyle(document.querySelector('.opened .ticket-grain')).opacity === '0'
     )
   },
   async 'link-preview'(page) {
-    const card = page.locator('.link-card')
+    const card = page.locator('.opened .link-card')
     await page.getByRole('link', { name: 'becoming a design engineer' }).hover()
     await page.waitForTimeout(500)
     expect((await card.count()) === 0, 'link-preview: a plain link opens it')
@@ -335,7 +342,7 @@ const DEMOS = {
     await card.waitFor({ state: 'detached' })
   },
   async 'floating-scrollbar'(page) {
-    const price = page.locator('.spend-area b').first()
+    const price = page.locator('.opened .spend-area b').first()
     const right = () => price.evaluate(el => el.getBoundingClientRect().right)
     const before = await right()
     await page.getByRole('radio', { name: '9 rows' }).click()
@@ -352,14 +359,15 @@ const DEMOS = {
   async 'pick-by-number'(page) {
     await page.getByRole('radio', { name: 'Show a board' }).click()
     await page.getByRole('button', { name: '5, Crayon' }).click()
-    await page.locator('.readout').getByText('My whole reply: 5').waitFor()
+    await page.locator('.opened .readout').getByText('My whole reply: 5').waitFor()
   },
   async outlines(page) {
     await page.getByRole('radio', { name: 'outline' }).click()
     await page.waitForTimeout(400)
-    await page.locator('.readout').getByText('0px', { exact: true }).waitFor()
+    await page.locator('.opened .readout').getByText('0px', { exact: true }).waitFor()
     await page.getByRole('radio', { name: 'border' }).click()
-    const grew = async () => Number.parseInt(await page.locator('.measured').innerText(), 10)
+    const grew = async () =>
+      Number.parseInt(await page.locator('.opened .measured').innerText(), 10)
     expect(await until(async () => (await grew()) > 0), 'outlines: a border doesn’t move anything')
   },
 }
@@ -401,6 +409,12 @@ await Promise.all(
       if (pages.includes(route)) {
         const rows = page.locator('.row[data-tip]')
         listed.push(...(await rows.evaluateAll(all => all.map(row => row.dataset.tip))))
+        // What kind of piece a row is only says something in a list that holds more than one.
+        const forms = await rows.locator('.row-form').allTextContents()
+        expect(
+          forms.length === 0 || new Set(forms).size > 1,
+          `${name} ${route}: every row says ${forms[0]}`
+        )
       }
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
@@ -538,7 +552,8 @@ async function checkWay() {
   await page.goto(origin, { waitUntil: 'networkidle' })
   const opened = page.locator('.opened')
   const address = () => new URL(page.url()).pathname
-  const isOn = name => page.getByRole('heading', { level: 1, name, exact: true }).waitFor()
+  const isOn = name =>
+    page.getByRole('heading', { level: 1, name: new RegExp(`^${name}: `) }).waitFor()
 
   // In by a door, out by Back, and from one field to the next, each time from the top.
   await page.locator('.door').last().scrollIntoViewIfNeeded()

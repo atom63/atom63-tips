@@ -4,6 +4,13 @@
   padding-block-end: 0.75rem;
 }
 
+.compare > .view {
+  margin-block-start: 0.75rem;
+  font: 400 var(--type-title) / 1.12 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
 .compare > section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -255,9 +262,9 @@
 
 .folded-text pre {
   padding: 0.875rem;
-  font-family: 'Geist Mono', monospace;
-  font-size: 0.8125rem;
-  line-height: 1.6;
+  font-family: inherit;
+  font-size: var(--type-small);
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
