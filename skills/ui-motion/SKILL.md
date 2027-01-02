@@ -69,8 +69,8 @@ If the project has motion tokens, match these roles to them and use its values. 
 
 | Spring | `visualDuration`, `bounce` | For |
 | --- | --- | --- |
-| `snappy` | 0.25, 0 | A toggle thumb, a segment indicator |
-| `springy` | 0.25, 0.25 | A nav indicator, something that follows the pointer |
+| `snappy` | 0.25, 0 | A toggle thumb, a segment indicator, the hover plate of a list |
+| `springy` | 0.25, 0.25 | A nav indicator |
 | `smooth` | 0.45, 0 | A panel, a layout change, a released drag |
 | `bouncy` | 0.45, 0.2 | A playful arrival. Rare |
 
@@ -82,6 +82,7 @@ If the project has motion tokens, match these roles to them and use its values. 
 - Rows, menu items and quiet (ghost) buttons get a hover plate: a soft fill behind the content, 4px inside the edges, that fades in on `fast` while it grows from 0.96 on `normal`. What
   lies on it stays still, and keyboard focus shows it too. The plate
   replaces the component's own hover fill or underline; under reduced motion it only fades.
+- **A list of the same kind of thing (a sidebar, a menu, a row of tabs) shares one hover plate, and it follows the pointer.** It appears in place on the first item the pointer meets, travels to the next one on `snappy` while its size changes to fit, and fades where it is when the pointer leaves the list. Coming back, it appears on the new item and never flies in from the old one. A change of direction continues from where the plate is. The selected item keeps its own fill, which stays put. A button on its own keeps its own plate. Under reduced motion the plate changes place at once.
 
 ## 5. Build it so it can't break
 
