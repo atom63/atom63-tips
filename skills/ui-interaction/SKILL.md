@@ -26,18 +26,27 @@ Write them down before building. A missing one is where it breaks.
 
 | State | It shows |
 | --- | --- |
-| Hover | A plate behind a row, menu item or quiet button; a change of colour on a solid one; a card that opens lifts 4px (`ui-motion`). Only under `@media (hover: hover)` |
+| Hover | **Everything that can be clicked answers the pointer:** a plate behind a row, menu item, tab, chip, icon or quiet button; a change of colour on a solid button; a stronger border on a field or select; a card that opens lifts 4px (`ui-motion`); a link in a line of text changes its ink and underline. The place you are already at may stay still, and what can't be clicked never answers. Only under `@media (hover: hover)` |
 | Focus | Only for the keyboard: an `outline` on `:focus-visible`, 2px wide and 2px clear of the edge. Never removed without a replacement |
 | Pressed | A small response, no change of size around it |
 | Selected | Stays, and doesn't look like hover |
 | Disabled | Readable, with the reason nearby. When something is missing or wrong, leave it on and explain after the press |
-| Loading | A button keeps its width and focus and shows only a spinner (its words, "Saving", are for screen readers), and ignores a second press (`aria-disabled`; native `disabled` drops the focus). Content loading the first time is a skeleton in the shape of what comes, everywhere the same way. Loading again keeps the old content |
+| Loading | A button keeps its width and focus and shows only a spinner (its words, "Saving", are for screen readers), and ignores a second press (`aria-disabled`; native `disabled` drops the focus). Content loading the first time is a skeleton in the shape of what comes, everywhere the same way; loading again keeps the old content. Nothing around it moves (below) |
 | Long work | What is happening and how far, from real counts; no count, no percentage. It goes on when they leave, and can be stopped |
 | Empty | What goes here and the one action that fills it. Nothing yet, all done, nothing found (offer to clear the filter), not allowed and failed to load are five different messages |
 | Not allowed | The content stays readable; say who can change it. Leave out the actions they may not do |
 | Offline | What they have stays, marked with its time; changes wait and are sent later, or say that they can't |
 | Error | What is wrong and what to do, next to the thing |
 | Part done | Both counts, and retry only for the rest: "9 photos uploaded, 3 failed", "Retry 3" |
+
+**While data loads, the frame stands still.** The bar, the menu, the title, tabs, filters and column headings are there in the first frame, at their final size and place. Only the data is missing, and each piece of it has a placeholder that holds its room:
+
+- The small ones are forgotten most: a name and photo in the bar, a count in the menu or on a tab, a figure, a button that depends on who is signed in.
+- The placeholder is the real component without its data, with the same line height, padding and column widths (`table-layout: fixed`). A separate drawing of it drifts.
+- As many rows as usually come. The area keeps its height while it filters, and when it is empty or failed.
+- What may not come at all (a notice, a banner) lies over the page or goes where it pushes nothing down.
+- Going to another page keeps the frame mounted. `scrollbar-gutter: stable` on what scrolls, or the page jumps sideways when it gets short.
+- A spinner in the middle of an empty page is not a loading state.
 
 Nothing moves when a state changes: same border width, same font weight, and every field keeps one line
 (`min-height: 1lh`) for its help or its message, 4px under the field and 16px above the next label. A message shown on leaving a field fits that one line at 375px, or the
