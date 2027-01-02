@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 
 import { FIELDS } from '@/content/fields'
 
 /** The fields, on a page that belongs to Motion and is not its list. */
-export function MotionTabs({ children }: { children?: ReactNode }) {
+export function MotionTabs() {
   return (
     <nav aria-label="Fields" className="tabs">
       {FIELDS.map(({ id, name }) => (
@@ -19,7 +18,6 @@ export function MotionTabs({ children }: { children?: ReactNode }) {
           {name}
         </Link>
       ))}
-      {children}
     </nav>
   )
 }

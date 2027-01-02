@@ -10,49 +10,35 @@ import {
 import { LoaderCircle, Pause, Play } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import {
-  blurOf,
-  FILES,
-  type Lang,
-  PRINCIPLES,
-  SHOWN,
-  wayOf,
-  type Words,
-} from '@/content/transitions'
+import { blurOf, FILES, PRINCIPLES, SHOWN, wayOf } from '@/content/transitions'
 import { LEAVE } from '@/lib/moves'
 import { Swap } from './stage'
 
 /** What stands behind all of them: three closed lines and where they come from. */
 export function Under({
-  lang,
   markdown,
   missing,
   onShow,
 }: {
-  lang: Lang
   markdown: string
   missing: boolean
   onShow: (ids: string[]) => void
 }) {
-  const t = (words: Words) => words[lang]
-  const say = (en: string, zh: string) => (lang === 'en' ? en : zh)
   return (
     <>
       <section className="before">
         <Accordion collapsible type="single">
           <AccordionItem value="rules">
-            <AccordionTrigger>
-              {say('Six rules before you cut', '下刀前的六条原则')}
-            </AccordionTrigger>
+            <AccordionTrigger>Six rules before you cut</AccordionTrigger>
             <AccordionContent>
               <ol className="rules">
                 {PRINCIPLES.map(([claim, why], at) => {
                   const ids = SHOWN[at]
-                  const names = ids?.flatMap(id => wayOf(id) ?? []).map(way => t(way.name))
+                  const names = ids?.flatMap(id => wayOf(id) ?? []).map(way => way.name)
                   return (
-                    <li key={claim.en}>
-                      <h4>{t(claim)}</h4>
-                      <p>{t(why)}</p>
+                    <li key={claim}>
+                      <h4>{claim}</h4>
+                      <p>{why}</p>
                       {ids && names ? (
                         <Button
                           className="see"
@@ -62,7 +48,7 @@ export function Under({
                           variant="ghost"
                         >
                           <Play aria-hidden />
-                          {names.join(say(' next to ', ' 对比 '))}
+                          {names.join(' next to ')}
                         </Button>
                       ) : null}
                     </li>
@@ -72,40 +58,33 @@ export function Under({
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="why">
-            <AccordionTrigger>
-              {say('Why cut at the fastest point', '为什么切在最快处')}
-            </AccordionTrigger>
+            <AccordionTrigger>Why cut at the fastest point</AccordionTrigger>
             <AccordionContent>
-              <Why lang={lang} />
+              <Why />
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="agent">
-            <AccordionTrigger>{say('Give it to your agent', '给你的 agent')}</AccordionTrigger>
+            <AccordionTrigger>Give it to your agent</AccordionTrigger>
             <AccordionContent>
-              <p>
-                {say(
-                  'All 17 in one Markdown file, with timings, code and checks.',
-                  '17 种都在一份英文 Markdown 里，带时长、代码和检查。'
-                )}
-              </p>
+              <p>All 17 in one Markdown file, with timings, code and checks.</p>
               <div className="take">
                 <div>
                   <CopyButton
                     className="copy-main"
-                    copiedLabel={say('Copied', '已复制')}
+                    copiedLabel="Copied"
                     disabled={!markdown}
-                    label={say('Copy the Markdown', '复制 Markdown')}
+                    label="Copy the Markdown"
                     size="md"
-                    successMessage={say('Markdown copied', '已复制 Markdown')}
+                    successMessage="Markdown copied"
                     value={markdown}
                     variant="secondary"
                   >
-                    {say('Copy the Markdown', '复制 Markdown')}
+                    Copy the Markdown
                   </CopyButton>
                   <Button
                     render={
                       <a href={`${FILES}transitions.md`} rel="noopener" target="_blank">
-                        {say('Read it', '打开看')}
+                        Read it
                       </a>
                     }
                     size="md"
@@ -115,10 +94,7 @@ export function Under({
               </div>
               {missing ? (
                 <p role="status">
-                  {say(
-                    'The file did not load. Open it with “Read it”, or reload the page.',
-                    '文件没加载出来。点“打开看”，或者刷新页面。'
-                  )}
+                  The file did not load. Open it with “Read it”, or reload the page.
                 </p>
               ) : null}
             </AccordionContent>
@@ -126,17 +102,15 @@ export function Under({
         </Accordion>
       </section>
       <p className="muted credit">
-        {say(
-          'None of these are new: common editing moves, put on one scene to compare. Timings are at 24 fps, as a start.',
-          '都是常见的剪辑手法，放进同一个场景来比较。时长按 24 fps，当作起点。'
-        )}
+        {
+          'None of these are new: common editing moves, put on one scene to compare. Timings are at 24 fps, as a start.'
+        }
       </p>
     </>
   )
 }
 
-function Why({ lang }: { lang: Lang }) {
-  const say = (en: string, zh: string) => (lang === 'en' ? en : zh)
+function Why() {
   const film = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   /** It was asked to play and does not move yet. */
@@ -167,18 +141,14 @@ function Why({ lang }: { lang: Lang }) {
   }, [])
   return (
     <div className="why">
-      <p className="why-key">{say('Orange is the speed of the camera.', '橙色是镜头的速度。')}</p>
+      <p className="why-key">Orange is the speed of the camera.</p>
       <div
         className="why-film"
         // eslint-disable-next-line atom63/no-inline-style -- holds its place until its picture is here
         style={{ backgroundImage: `url(${blurOf('way-why')})` }}
       >
         <video
-          aria-label={
-            lang === 'en'
-              ? 'Two joins, one above the other, with the camera speed drawn under each'
-              : '上下两种接法，下面画着镜头速度'
-          }
+          aria-label="Two joins, one above the other, with the camera speed drawn under each"
           controls={false}
           loop
           muted
@@ -212,15 +182,13 @@ function Why({ lang }: { lang: Lang }) {
               exit={{ opacity: 0, transition: LEAVE }}
               initial={{ opacity: 0 }}
             >
-              <i role="status">
-                {say('The film did not load. Try again', '片子没加载出来，点一下重试')}
-              </i>
+              <i role="status">The film did not load. Try again</i>
             </motion.span>
           ) : null}
         </AnimatePresence>
         <Button
           aria-busy={waiting}
-          aria-label={playing ? say('Pause', '暂停') : say('Play', '播放')}
+          aria-label={playing ? 'Pause' : 'Play'}
           onClick={toggle}
           size="icon"
           variant="secondary"
@@ -237,21 +205,11 @@ function Why({ lang }: { lang: Lang }) {
         </Button>
       </div>
       <div className="halves">
-        <p>
-          {say(
-            'Two full moves: the camera stands still at the cut.',
-            '两条完整的移动：切的时候镜头停着。'
-          )}
-        </p>
-        <p>
-          {say(
-            'One move, split at its fastest: direction and speed carry over.',
-            '一条移动，从最快处剪开：方向和速度都接上。'
-          )}
-        </p>
+        <p>Two full moves: the camera stands still at the cut.</p>
+        <p>One move, split at its fastest: direction and speed carry over.</p>
       </div>
       <p className="muted study">
-        {say('In ', '')}
+        {'In '}
         {/* eslint-disable-next-line atom63/no-raw-control -- a link inside a line of text, without a button's box */}
         <a
           className="text-link"
@@ -259,12 +217,11 @@ function Why({ lang }: { lang: Lang }) {
           rel="noopener"
           target="_blank"
         >
-          {say('a small study', '一个 7 人的小研究')}
+          a small study
         </a>
-        {say(
-          ' of 7 viewers, about a third of cuts inside an action went unnoticed, and about one in ten cuts to a new scene.',
-          '里，动作里的切点约三分之一没被发现，换场的约十分之一。'
-        )}
+        {
+          ' of 7 viewers, about a third of cuts inside an action went unnoticed, and about one in ten cuts to a new scene.'
+        }
       </p>
     </div>
   )

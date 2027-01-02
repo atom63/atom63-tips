@@ -172,7 +172,7 @@ export function patternHtml(
   }
   const words = ways.map(
     ({ id, name, when, carries, how, fails }) =>
-      `<h2 id="${id}">${escaped(name.en)}</h2><p>Use it when: ${escaped(when.en)}. Carries over: ${escaped(carries.en)}.</p><p>${escaped(how.en)}</p><p>Fails when: ${escaped(fails.en)}</p>`
+      `<h2 id="${id}">${escaped(name)}</h2><p>Use it when: ${escaped(when)}. Carries over: ${escaped(carries)}.</p><p>${escaped(how)}</p><p>Fails when: ${escaped(fails)}</p>`
   )
   const head = [
     `<meta property="og:site_name" content="${SITE_NAME}" />`,

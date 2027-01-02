@@ -85,14 +85,13 @@ it('describes the site on the home page', () => {
 })
 
 it('gives a pattern its own head and every entry in words', () => {
-  const words = (en: string) => ({ en, zh: '' })
   const way = {
     id: 'hard',
-    name: words('Smash <cut>'),
-    when: words('A jolt'),
-    carries: words('One shape'),
-    how: words('Cut.'),
-    fails: words('It slows.'),
+    name: 'Smash <cut>',
+    when: 'A jolt',
+    carries: 'One shape',
+    how: 'Cut.',
+    fails: 'It slows.',
   }
   const page = patternHtml(html, {
     title: 'Ways',
