@@ -34,4 +34,7 @@ merge-deploys: yes. Vercel deploys `main` to tips.atom63.io on merge.
   a `page` of its own it is a pattern, and its row opens that page. Its prompt hands on how the piece was really made, so that an agent can make something else that way. It needs the same `approved` as a tip.
 - On a door of the home page a demo plays by itself: give `useAuto` its steps. Its `size` is the room it needs there: keep it
   tight, so the demo is drawn large.
+- `skills/` is the one source of the public skills: other places use a copy of it, so change a rule here and nowhere else. Only the
+  owner decides that a new or changed rule is public. Keep `name`, the folder and the links between the skills in step, and every credit in
+  `skills/THIRD_PARTY_NOTICES.md`. Pushing a branch already publishes it.
 - Run `pnpm check` and `pnpm check:pages` before calling work done, and look at the screenshots.
