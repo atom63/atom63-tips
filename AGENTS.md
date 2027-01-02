@@ -7,8 +7,11 @@ merge-deploys: yes. Vercel deploys `main` to tips.atom63.io on merge.
 - The site is where the owner keeps what they learn and make, for designers and developers. The one thing it asks of a
   reader is to follow on X, so nothing else looks like the main action except Copy prompt.
 - The site is divided by field, in `src/content/fields.ts`: a door each on the home page, and behind it one list of
-  everything in that field, whatever its form (handbook, tip, work, tool). The home page never grows. A new field is a new
+  everything in that field, whatever its form. The home page never grows. A new field is a new
   door; a new form is a new label in the list, never a second navigation.
+- A piece is one of three, by what a reader comes for: a pattern is a set of rules to look things up in, a tip one thing to do,
+  inspiration the owner's work to look at. They are labels in the list. Views stand on the doors, tools have their own
+  page, and long writing belongs on another site.
 - A field opens with the owner's view of it. Never write or change a view without the owner's word.
 - Tips and work matter equally. What earns a place is the owner's own point of view. New pieces come when there is
   something to say, so the site never promises a rhythm or shows when it last changed.
@@ -28,7 +31,7 @@ merge-deploys: yes. Vercel deploys `main` to tips.atom63.io on merge.
 - A tip is one file in `src/tips`, and only that. It names its `field`; its number, colour and pages are worked out. Never write them down.
 - `src/explore` holds the owner's own work, already shown elsewhere: never other people's. A piece is one file in `src/explore`
   plus the films `pnpm film` makes, under 1 MB each. It makes no claim and takes no number. With
-  a `page` of its own it is a handbook, and its row opens that page. Its prompt hands on how the piece was really made, so that an agent can make something else that way. It needs the same `approved` as a tip.
+  a `page` of its own it is a pattern, and its row opens that page. Its prompt hands on how the piece was really made, so that an agent can make something else that way. It needs the same `approved` as a tip.
 - On a door of the home page a demo plays by itself: give `useAuto` its steps. Its `size` is the room it needs there: keep it
   tight, so the demo is drawn large.
 - Run `pnpm check` and `pnpm check:pages` before calling work done, and look at the screenshots.

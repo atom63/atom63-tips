@@ -8,7 +8,7 @@ export const SITE_HEADLINE = [
   'This is how I see the things I work on.',
 ] as const
 export const SITE_CONTENTS =
-  'Handbooks, tips and work on motion, product and agents, and my open-source tools.'
+  'Patterns, tips and inspiration on motion, product and agents, and my open-source tools.'
 export const SITE_DESCRIPTION = `${SITE_HEADLINE.join(' ')} ${SITE_CONTENTS}`
 export const AUTHOR = {
   name: 'You Zhang',

@@ -4,7 +4,7 @@ export const explore: ExploreFile = {
   made: '2026-12-18',
   approved: '2026-12-28',
   field: 'motion',
-  group: 'Production motion',
+  group: 'UI motion',
   title: 'Grid breath',
   line: 'A 1-bit desktop of 21 windows that keep making room for each other. One loop makes a print, the other answers a message.',
   prompt: `Build a tiled layout of [windows, photos, cards] that keeps moving and never overlaps.
