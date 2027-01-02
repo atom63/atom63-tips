@@ -238,12 +238,14 @@
 /* ---------- The page of a field ---------- */
 
 .tabs {
+  isolation: isolate;
   display: flex;
   gap: 0.25rem;
   margin-inline: -0.5rem;
 }
 
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;
@@ -257,9 +259,14 @@
   background: var(--pressed);
 }
 
-.tab[data-here] {
+/* The one you are in. It slides under all the words, and a press on a tab it passes is for that tab. */
+.tab-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
   background: color-mix(in oklab, var(--a63-text-primary) 9%, transparent);
-  view-transition-name: tab;
 }
 
 .page main > h1:not(.intro) {
@@ -410,12 +417,47 @@ img[data-shows='start'] {
   animation-timing-function: var(--a63-motion-ease-emphasized);
 }
 
+/* From tab to tab the top stays as it is and only what is under it changes. What is in a snapshot can't be pressed, so
+   the page itself is left out, and a press on the next tab lands while this one still comes in. */
+::view-transition {
+  pointer-events: none;
+}
+
+html:active-view-transition-type(tab) {
+  view-transition-name: none;
+}
+
+html:active-view-transition-type(tab) .page main {
+  view-transition-name: main;
+}
+
+html:active-view-transition-type(tab) .foot {
+  view-transition-name: foot;
+}
+
+/* It turns into nothing on the next page, so it goes with the rest of it. */
+html:active-view-transition-type(tab) .page main > h1 {
+  view-transition-name: none !important;
+}
+
+/* Both at their own size, in the place of the new one. */
+html:active-view-transition-type(tab)::view-transition-group(*) {
+  animation: none;
+}
+
+html:active-view-transition-type(tab)::view-transition-old(*),
 html:active-view-transition-type(page)::view-transition-old(root) {
   animation: page-leaves var(--a63-motion-duration-fast) var(--a63-motion-ease-standard) both;
 }
 
+html:active-view-transition-type(tab)::view-transition-new(*),
 html:active-view-transition-type(page)::view-transition-new(root) {
   animation: page-comes var(--a63-motion-duration-slow) var(--a63-motion-ease-emphasized) both;
+}
+
+/* A little after the old one starts to go, or two large titles are read on top of each other. */
+html:active-view-transition-type(tab)::view-transition-new(*) {
+  animation-delay: calc(var(--a63-motion-duration-fast) / 2);
 }
 
 /* What has nothing to turn into, as the names on the other doors. */

@@ -26,9 +26,9 @@ export const router = createRouter({
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
       if (calm || !fromLocation) return false
       if (sheet) return ['sheet']
-      return pages.every(page => !page || fieldOf(page) || page === COMPARISON.id)
-        ? ['page']
-        : false
+      if (!pages.every(page => !page || fieldOf(page) || page === COMPARISON.id)) return false
+      // Away from the home page they all have the same top.
+      return pages.every(Boolean) ? ['tab'] : ['page']
     },
   },
 })

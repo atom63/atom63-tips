@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
+import { motion } from 'motion/react'
 
 import { FIELDS } from '@/content/fields'
+import { MOVE } from '@/lib/moves'
 
 interface TabsProps {
   /** The field you are in. */
@@ -21,8 +23,13 @@ export function Tabs({ here, behind = false }: TabsProps) {
           data-here={id === here || undefined}
           key={id}
           params={{ tip: id }}
+          // You see the tabs when you press one, so the page is near its top, and going there would be a jump.
+          resetScroll={false}
           to="/{-$tip}"
         >
+          {id === here ? (
+            <motion.span className="tab-plate" layoutId="tab" transition={MOVE} />
+          ) : null}
           {name}
         </Link>
       ))}
