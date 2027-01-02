@@ -47,6 +47,9 @@ Write them down before building. A missing one is where it breaks.
 - What may not come at all (a notice, a banner) lies over the page or goes where it pushes nothing down.
 - Going to another page keeps the frame mounted. `scrollbar-gutter: stable` on what scrolls, or the page jumps sideways when it gets short.
 - A spinner in the middle of an empty page is not a loading state.
+- **The first frame is already the right one.** Who is signed in, whether the sidebar is folded, the theme and the phone or desktop layout are known before the first paint (a cookie, CSS), not corrected after it.
+
+Something jumps and you don't see why: [references/still.md](references/still.md) goes from what people see to the cause and the fix.
 
 Nothing moves when a state changes: same border width, same font weight, and every field keeps one line
 (`min-height: 1lh`) for its help or its message, 4px under the field and 16px above the next label. A message shown on leaving a field fits that one line at 375px, or the
@@ -65,6 +68,7 @@ shown.
   `overscroll-behavior-y: none` on `html, body`; elsewhere leave the browser's own. Safari on iOS may reload anyway, so a saved draft is what protects the work.
 - On touch only the area grows; the control looks the same size. Arrow keys in tabs select at once.
 - Something used all day gets shortcuts, shown in its tooltip or menu, and a way to act on several at once. A single letter never fires while typing.
+- A web page used like an app on a phone (edges, height, taps, keyboard): [references/phone.md](references/phone.md).
 - An icon on its own has a name for what it does (`aria-label="Delete folder"`), not for what it pictures.
 
 ## 4. Forms
@@ -119,4 +123,4 @@ Say which you could not run. In a review, a table: where, what happens, what it 
 
 ## Sources
 
-Interaction states and accessibility rules from the Atom63 design system. Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `controls` and `wording`, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0), `harden` and `onboard`, and [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT), `mobile-native` (keyboard, overscroll). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
+Interaction states and accessibility rules from the Atom63 design system. Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `controls` and `wording`, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0), `harden` and `onboard`, and [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT), `mobile-native` (phone) and `fix-layout-shift` (why it jumps). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).

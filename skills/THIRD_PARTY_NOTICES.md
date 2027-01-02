@@ -30,7 +30,7 @@ https://github.com/thecuvii/skills. Used in: `ui-visual` (type, Chinese text), `
 
 ## emilkowalski/skills
 
-https://github.com/emilkowalski/skills. Used in: `ui-motion` (how often, origin, interruption, removed items, drag), `ui-visual` (researching first), `ui-interaction` (phone keyboard, overscroll), `ui-check` (worst data, late content).
+https://github.com/emilkowalski/skills. Used in: `ui-motion` (how often, origin, interruption, removed items, drag, stutter), `ui-visual` (researching first, comparing directions), `ui-interaction` (phone, why it jumps), `ui-check` (worst data, late content).
 
     MIT License
 

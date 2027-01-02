@@ -93,19 +93,26 @@ If the project has motion tokens, match these roles to them and use its values. 
   do: shared elements, layout changes, springs, exits of things React has removed (`AnimatePresence`).
 - **Animate `transform` and `opacity`.** Exceptions: `clip-path`, a measured height on an accordion, a small blur in a crossfade. Name the properties;
   `transition: all` picks up things nobody meant.
+- **The state changes at the press,** and the movement follows it. Never ignore a press because something is still moving (`isAnimating`), and never wait for an animation before the next step.
+- **Closed is gone.** What stays in the page after closing gets `visibility: hidden`, or it can still be pressed and tabbed to. Put `visibility` in the transition too, for as long as the fade, or the exit is cut off. The overlay stops taking presses (`pointer-events: none`) the moment closing starts, not when it ends.
+- **A leftover `transform` on a parent** makes `position: fixed` inside it stick to that parent. An entry with `@keyframes` uses `backwards`, not `forwards` or `both`.
+- **The first tooltip waits, the next one doesn't.** Moving along a toolbar shows each at once and without movement (Base UI: `Tooltip.Provider`, `data-instant`).
+- **New data is not an entry.** A list that refreshes doesn't play its arrival again.
+- **Taking a movement out** takes its hidden start (`opacity: 0`), its timers and its waiting code with it.
 - **Don't let the page jump.** Reserve the space, and keep `layout` animations away from text that reflows.
 - **Hover motion** goes inside `@media (hover: hover) and (pointer: fine)`, or a tap on a phone leaves the card lifted.
 - **Reduced motion:** movement goes to 0, loops stop or slow down, a whole view changes at once, and small fades and colours stay on `fast`. Check both CSS and
   JavaScript: a media query doesn't reach a spring written in code. End a
   phase on a timer, not on `animationend`, which never comes when nothing plays.
-- **Dragging, swiping, sheets:** read [references/drag.md](references/drag.md).
+- **Dragging, swiping, sheets:** read [references/drag.md](references/drag.md). **It stutters:** [references/slow.md](references/slow.md).
 
 ## 6. Look at it, then call it done
 
 Record it, or take frames every 50ms or so, and look at them. One screenshot of each end proves nothing.
 
 - [ ] Forward and back, and no frame where the container is empty or something pops
-- [ ] Triggered again halfway, and triggered five times fast: no jump, nothing stuck
+- [ ] Turned back early (about 30%) and late (about 70%), by pointer and with Escape, and triggered five times fast: it continues from where it is, nothing stuck
+- [ ] After closing: what was under it can be pressed, and Tab doesn't land in it
 - [ ] With reduced motion on: everything still arrives
 - [ ] Something taken out of the middle of a list: no gap that waits
 - [ ] In light and dark, at phone width, and with the longest real content
@@ -117,4 +124,4 @@ Say which of these you could not run. In a review, report what you saw as a tabl
 ## Sources
 
 The values and the two-way rule come from the Atom63 design system. Ideas reworded from [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT): how often, origin, interruption,
-removed items, drag. The shape of this file follows [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
+removed items, drag, stutter. The shape of this file follows [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).

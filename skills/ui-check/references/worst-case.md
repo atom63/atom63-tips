@@ -24,4 +24,7 @@ Look at it in the narrowest place the part is used, then at 320 and at the wides
 | Wrong or broken initials | Cut by character: use `Intl.Segmenter`, and a plain icon when there is no name |
 | The end that differs is the part that is cut | Shorten in the middle |
 
-Cut it or wrap it, hide it or say so: that is a choice, so name it as one in the finding.
+**What gives way, when nothing else is decided:** a name or title wraps. Secondary text is cut, and the whole of it can be reached by touch and keyboard too. Money, counts and dates are never cut. A file name is cut in the middle. Two lines and then cut (`line-clamp`) is for a preview, never for the only place the text is shown.
+That is a choice, so name it as one in the finding.
+
+A field that accepts more than the server keeps is a finding of its own: compare `maxlength` with the schema.
