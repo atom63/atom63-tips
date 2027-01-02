@@ -3,7 +3,10 @@ import path from 'node:path'
 import type { Plugin } from 'vite'
 
 const FROM = 'skills'
-/** Where `npx skills add tips.atom63.io` looks. */
+/**
+ * Where `npx skills add skills.atom63.io` looks. That address is this same site, and sends a browser to /tools
+ * (vercel.json). The command was out with tips.atom63.io first, so it has to go on working there too.
+ */
 const TO = '.well-known/agent-skills'
 
 /** Puts the skills in skills/ on the site as they are, with the list of them that the installer reads. */
