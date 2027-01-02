@@ -343,6 +343,34 @@
   font: 400 var(--type-heading) / 1 var(--display);
 }
 
+/* A command to copy. The one for all the skills stands above their rows, and a project's under its words. */
+.command {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem 0.5rem;
+  border-radius: calc(var(--radius-md) + 0.5rem);
+  background: color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 5%);
+}
+
+.command code {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+li > .command {
+  justify-content: start;
+  margin-block: 0 0.5rem;
+  margin-inline-start: 5.5rem;
+  padding: 0;
+  background: none;
+}
+
 .thumb-tool {
   border-radius: var(--radius-lg);
 }

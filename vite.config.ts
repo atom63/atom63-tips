@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 import { sharePlugin } from './config/share.ts'
+import { skillsPlugin } from './config/skills.ts'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 
@@ -20,6 +21,7 @@ export default defineConfig(({ command, isPreview }) => {
     plugins: [
       TanStackRouterVite({ quoteStyle: 'single', autoCodeSplitting: true }),
       sharePlugin(drafts),
+      skillsPlugin(),
       react(),
       tailwindcss(),
       buildManifest(),

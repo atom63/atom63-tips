@@ -18,6 +18,17 @@ export const router = createRouter({
   },
 })
 
+// Going on before a transition has run skips it, and the router leaves that unhandled. The page has changed all the same.
+addEventListener('unhandledrejection', event => {
+  const { reason } = event as { reason: unknown }
+  if (
+    reason instanceof DOMException &&
+    reason.name === 'AbortError' &&
+    reason.message.startsWith('Transition was skipped')
+  )
+    event.preventDefault()
+})
+
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router

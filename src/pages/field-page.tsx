@@ -1,12 +1,13 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import { CopyButton } from '@atom63/ui-react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Eye, ListChecks, MousePointerClick, Spline } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
 import { pagePath } from '@/content/explore'
 import { type Field, FIELDS } from '@/content/fields'
 import { formOf, isExplore, type Piece, piecesIn } from '@/content/pieces'
-import { TOOLS, toolPath } from '@/content/tools'
+import { INSTALL, type Tool, TOOL_GROUPS, toolPath, TOOLS } from '@/content/tools'
 import { MOVE } from '@/lib/moves'
 import { Bar } from './bar'
 import { Film } from './film'
@@ -65,51 +66,35 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
             {field.view}
           </p>
           <div className="lists" ref={list}>
-            {field.id === 'tools' ? (
-              <ol>
-                {TOOLS.map(tool => (
-                  <li key={tool.name}>
-                    {/* eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others */}
-                    <a className="row" href={tool.url} rel="noopener" target="_blank">
-                      <span className="thumb thumb-tool">
-                        {tool.picture ? (
-                          <img
-                            alt=""
-                            loading="lazy"
-                            src={import.meta.env.BASE_URL + toolPath(tool.picture)}
-                          />
-                        ) : (
-                          tool.name[0]
-                        )}
-                      </span>
-                      <span className="row-words">
-                        {tool.name}
-                        <span className="muted">{tool.line}</span>
-                      </span>
-                      <span className="row-form">
-                        GitHub <ArrowUpRight aria-hidden size={14} />
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              (field.groups ?? [undefined]).map(group => (
-                <section key={group ?? ''}>
-                  {group ? <h2>{group}</h2> : null}
-                  <ol>
-                    {own
-                      .filter(piece => piece.group === group)
-                      .map(piece => (
-                        <li key={piece.id}>
-                          <Row piece={piece} />
+            {field.id === 'tools'
+              ? TOOL_GROUPS.map(group => (
+                  <section key={group}>
+                    <h2>{group}</h2>
+                    {group === 'Skills' ? <Command of="all four skills">{INSTALL}</Command> : null}
+                    <ol>
+                      {TOOLS.filter(tool => tool.group === group).map(tool => (
+                        <li key={tool.name}>
+                          <ToolRow tool={tool} />
+                          {tool.command ? <Command of={tool.name}>{tool.command}</Command> : null}
                         </li>
                       ))}
-                  </ol>
-                </section>
-              ))
-            )}
+                    </ol>
+                  </section>
+                ))
+              : (field.groups ?? [undefined]).map(group => (
+                  <section key={group ?? ''}>
+                    {group ? <h2>{group}</h2> : null}
+                    <ol>
+                      {own
+                        .filter(piece => piece.group === group)
+                        .map(piece => (
+                          <li key={piece.id}>
+                            <Row piece={piece} />
+                          </li>
+                        ))}
+                    </ol>
+                  </section>
+                ))}
           </div>
         </main>
         <Foot />
@@ -118,6 +103,50 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
         {open ? <Opened key={open.id} onClose={close} piece={open} /> : null}
       </AnimatePresence>
     </>
+  )
+}
+
+const ICONS = { look: Eye, press: MousePointerClick, move: Spline, check: ListChecks }
+
+/** A command to take away. */
+function Command({ of, children }: { of: string; children: string }) {
+  return (
+    <div className="command">
+      <code>{children}</code>
+      <CopyButton
+        label={`Copy the command for ${of}`}
+        size="icon-sm"
+        successMessage="Command copied"
+        value={children}
+        variant="ghost"
+      />
+    </div>
+  )
+}
+
+function ToolRow({ tool: { name, line, url, picture, icon } }: { tool: Tool }) {
+  const Icon = icon && ICONS[icon]
+  return (
+    // eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others
+    <a className="row" href={url} rel="noopener" target="_blank">
+      <span className="thumb thumb-tool">
+        {picture ? (
+          <img alt="" loading="lazy" src={import.meta.env.BASE_URL + toolPath(picture)} />
+        ) : Icon ? (
+          <Icon aria-hidden size={22} strokeWidth={1.5} />
+        ) : (
+          name[0]
+        )}
+      </span>
+      <span className="row-words">
+        {name}
+        <span className="muted">{line}</span>
+      </span>
+      <span className="row-form">
+        GitHub <ArrowUpRight aria-hidden size={14} />
+        <span className="sr-only"> (opens in a new tab)</span>
+      </span>
+    </a>
   )
 }
 
