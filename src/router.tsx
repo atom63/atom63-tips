@@ -1,11 +1,21 @@
 import { createRouter } from '@tanstack/react-router'
 
+import { fieldOf } from './content/fields'
 import { routeTree } from './routeTree.gen'
 
 export const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   scrollRestoration: true,
+  // A browser that doesn't know the types would run it for everything.
+  defaultViewTransition: CSS.supports('selector(:active-view-transition-type(a))') && {
+    // From page to page. A piece grows out of its row, and has a transition of its own.
+    types: ({ fromLocation, toLocation }) => {
+      const pages = [fromLocation, toLocation].map(at => at?.pathname.slice(1) ?? '')
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+      return !calm && fromLocation && pages.every(page => !page || fieldOf(page)) ? ['page'] : false
+    },
+  },
 })
 
 declare module '@tanstack/react-router' {

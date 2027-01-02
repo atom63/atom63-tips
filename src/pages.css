@@ -1,4 +1,4 @@
-/* The wall, and a tip opened over it. */
+/* The home page, a field's page, and a piece opened over it. */
 
 [data-ground='rose'] {
   --card: var(--a63-category-rose);
@@ -130,116 +130,57 @@
   }
 }
 
-/* ---------- The wall ---------- */
+/* ---------- Every page ---------- */
 
-.wall-place {
-  /* Its margin is its gap, so the page is all wall. */
-  padding: var(--a63-spacing-item);
+.page {
+  max-inline-size: 78rem;
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  padding-inline: var(--edge);
 }
 
-/* The list's pieces stand on the wall themselves, beside the headline. */
-.wall > ul {
-  display: contents;
+.page > .bar {
+  padding-inline: 0;
 }
 
-.wall-head {
-  container-type: inline-size;
-  grid-column: span 2;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding: 1rem;
-  border-radius: calc(var(--radius-2xl) * 1.1);
-  /* Lighter than a dark page, so it stands off that one too. */
-  background: var(--a63-surface-panel);
-  color: var(--a63-text-primary);
+.foot {
+  padding-block: 3rem;
+  font-size: var(--type-small);
 }
 
-.wall-head > .bar {
-  block-size: auto;
-  padding: 0;
+/* ---------- The home page ---------- */
+
+.intro {
+  max-inline-size: 24ch;
+  padding-block: 2rem 2.5rem;
+  font-size: var(--type-display);
+  letter-spacing: -0.025em;
+  line-height: 1.06;
 }
 
-.wall-head .bar-link {
-  margin-inline: 0;
-  margin-inline-start: -0.5rem;
+/* On a phone the second sentence starts a line of its own. */
+@media (max-width: 40rem) {
+  .intro span {
+    display: block;
+  }
 }
 
-.wall-head h1 {
-  margin-block: auto;
-  padding-block: 1.25rem;
-  font-size: clamp(2.5rem, 10.4cqi, 5.5rem);
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.wall-head h1 > span {
-  display: block;
-  text-wrap: balance;
-}
-
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--a63-spacing-item);
-}
-
-.filter > :first-child {
-  flex: 1 1 12rem;
-}
-
-.filter ::-webkit-search-cancel-button {
-  display: none;
-}
-
-.wall > [role='status'] {
-  display: contents;
-}
-
-.no-match {
-  grid-column: 1 / -1;
+.doors {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  justify-items: start;
-  gap: 0.75rem;
-  padding: 0.75rem;
-}
-
-.no-match p {
-  font: 400 clamp(1.5rem, 2.5vw, 2.125rem) / 1.08 var(--display);
-  letter-spacing: -0.015em;
-}
-
-.wall {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(14.5rem, auto);
-  grid-auto-flow: dense;
   gap: var(--a63-spacing-item);
 }
 
-/* Which ones are large, and how wide the end is: plan.ts. */
-.wall li[data-large] {
-  grid-column: span 2;
-  block-size: 21rem;
-}
-
-.wall-tile {
+.door {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  inline-size: 100%;
-  block-size: 100%;
-  padding: 0.75rem;
+  display: block;
+  padding: 1rem;
   overflow: clip;
-  background: var(--ground);
-  color: var(--on-ground);
+  border-radius: calc(var(--radius-2xl) * 1.1);
+  background: color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 5%);
 }
 
-.wall-tile::after {
+.door::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -247,36 +188,238 @@
   transition: background var(--quick);
 }
 
-.wall-tile:active::after {
+.door:active::after {
   background: var(--pressed);
 }
 
-.wall-tile > b {
-  opacity: 0.7;
-  font: 400 1.25rem / 1 var(--display);
-  letter-spacing: -0.02em;
+.door-top > .muted {
+  font-size: var(--type-small);
 }
 
-.wall-tile > span {
-  font-size: 1.0625rem;
+.door-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--a63-spacing-group);
+}
+
+/* As wide as their words, so that they grow into the next page's without a stretch. */
+.door :is(h2, .door-top + p),
+.page main > h1:not(.intro),
+.view {
+  inline-size: fit-content;
+}
+
+.door h2 {
+  font-size: var(--type-title);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.door-top + p {
+  margin-block: 0.375rem 1.25rem;
+  font: 400 var(--type-heading) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.door-shown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.door-shown > * {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  block-size: clamp(5.75rem, 14vw, 11rem);
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  background: var(--ground, var(--a63-surface-muted));
+}
+
+.door-shown > img {
+  object-fit: cover;
+}
+
+.door-shown .mini {
+  margin-inline: 0;
+}
+
+/* ---------- The page of a field ---------- */
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: -0.5rem;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-lg);
+  font-weight: 500;
+  transition: background var(--quick);
+}
+
+.tab:active {
+  background: var(--pressed);
+}
+
+.tab[data-here] {
+  background: color-mix(in oklab, var(--a63-text-primary) 9%, transparent);
+  view-transition-name: tab;
+}
+
+.page main > h1:not(.intro) {
+  margin-block: 2.5rem 0.75rem;
+  font-size: var(--type-display);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.view {
+  font: 400 var(--type-title) / 1.12 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-block-start: 3rem;
+}
+
+.lists h2 {
+  padding-block-end: 0.75rem;
+  font: 400 var(--type-heading) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.lists li {
+  border-block-start: 1px solid color-mix(in oklab, var(--a63-text-primary) 12%, transparent);
+}
+
+.row {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+/* A little wider than the words, and clear of the lines above and below. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0.125rem -0.625rem;
+  z-index: -1;
+  border-radius: var(--radius-xl);
+  transition: background var(--quick);
+}
+
+.row:active::before {
+  background: var(--pressed);
+}
+
+.thumb {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  block-size: 3.25rem;
+  overflow: clip;
+  background: var(
+    --ground,
+    color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 7%)
+  );
+  color: var(--on-ground);
+  font: 400 var(--type-heading) / 1 var(--display);
+}
+
+.thumb-tool {
+  border-radius: var(--radius-lg);
+}
+
+.thumb > img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.thumb > img,
+.door-shown > img {
+  outline: 1px solid color-mix(in oklab, var(--a63-text-primary) 10%, transparent);
+  outline-offset: -1px;
+}
+
+.thumb > img {
+  border-radius: inherit;
+}
+
+.row-words {
+  font-size: var(--type-text);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-.wall li[data-large] .wall-tile > b {
-  font-size: 4.5rem;
+.row-words .muted {
+  display: block;
+  padding-block-start: 0.125rem;
+  font-size: var(--type-small);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
-.wall li[data-large] .wall-tile {
-  padding: 1rem;
+.row-form {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--a63-text-secondary);
+  font-size: var(--type-small);
 }
 
-.wall li[data-large] .wall-tile > span {
-  font: 400 clamp(1.5rem, 2.5vw, 2.125rem) / 1.08 var(--display);
-  letter-spacing: -0.015em;
+/* From page to page: the name and the view of a field move, and the rest gives way and comes in. */
+::view-transition-group(*) {
+  animation-duration: var(--a63-motion-duration-slow);
+  animation-timing-function: var(--a63-motion-ease-emphasized);
 }
+
+html:active-view-transition-type(page)::view-transition-old(root) {
+  animation: page-leaves var(--a63-motion-duration-fast) var(--a63-motion-ease-standard) both;
+}
+
+html:active-view-transition-type(page)::view-transition-new(root) {
+  animation: page-comes var(--a63-motion-duration-slow) var(--a63-motion-ease-emphasized) both;
+}
+
+/* What has nothing to turn into, as the names on the other doors. */
+::view-transition-old(*):only-child {
+  animation: page-leaves var(--a63-motion-duration-fast) var(--a63-motion-ease-standard) both;
+}
+
+@keyframes page-leaves {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-comes {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* ---------- Demos and films, small ---------- */
 
 .mini {
   position: relative;
@@ -294,48 +437,7 @@
   transform-origin: 0 0;
 }
 
-/* Work is all film, up to the edges, and a tip is a coloured card: they tell apart from across the room. */
-.wall li .wall-tile[data-kind='Explore'] {
-  gap: 0;
-  padding: 0;
-  background: color-mix(in oklab, var(--a63-surface-page), var(--a63-text-primary) 7%);
-  color: var(--a63-text-primary);
-}
-
-.wall-tile[data-kind='Explore'] .mini {
-  margin: 0;
-  overflow: clip;
-}
-
-.wall-tile[data-kind='Explore'] > span {
-  padding: 0.75rem;
-}
-
-.wall li[data-large] .wall-tile[data-kind='Explore'] > span {
-  padding: 1rem;
-}
-
-/* The end stands on the page itself, so it isn't one more piece. */
-.wall-end {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  grid-column: span var(--span-2);
-  padding: 0.75rem;
-}
-
-.wall-end h2 {
-  font-size: clamp(1.5rem, 2.5vw, 2.125rem);
-  line-height: 1.08;
-}
-
-.wall-end p {
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-.wall-tile .film {
+.film {
   transition: scale var(--a63-motion-duration-slow) var(--a63-motion-ease-standard);
 }
 
@@ -396,21 +498,6 @@
 
   .loader {
     animation-timing-function: steps(8);
-  }
-}
-
-/* Off the screen, and not drawn until it nears it. Scrolled to fast, or brought in by the filter, it fades in. */
-.wall-tile[data-far] {
-  justify-content: space-between;
-  opacity: 0;
-}
-
-.wall-tile[data-came='seen'] {
-  animation: arrive var(--a63-motion-duration-normal) var(--a63-motion-ease-standard);
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
   }
 }
 
@@ -519,17 +606,17 @@
 
 .card-top {
   display: flex;
-  align-items: start;
+  align-items: baseline;
   gap: 0.75rem;
   max-inline-size: none;
   color: var(--on-ground);
-  font-size: 0.9375rem;
+  font-size: var(--type-small);
   font-weight: 500;
   line-height: 1.35;
 }
 
 .card-top b {
-  font: 400 4rem / 0.8 var(--display);
+  font: 400 var(--type-heading) / 1 var(--display);
   letter-spacing: -0.03em;
 }
 
@@ -545,12 +632,12 @@
 }
 
 .card-line {
-  font-size: 1.0625rem;
+  font-size: var(--type-text);
   line-height: 1.4;
 }
 
 .side h2 {
-  font-size: 1.875rem;
+  font-size: var(--type-title);
   line-height: 1.08;
 }
 
@@ -586,7 +673,7 @@
 
 .take > p {
   overflow: clip;
-  font-size: 0.9375rem;
+  font-size: var(--type-small);
 }
 
 .take > p::before {
@@ -595,58 +682,21 @@
   block-size: 0.625rem;
 }
 
-@media (max-width: 639.98px) {
-  /* A field for a thumb. */
-  .filter > :first-child {
-    block-size: 2.75rem;
-  }
-}
-
-@media (min-width: 640px) {
-  .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 15.5rem;
+@media (min-width: 800px) {
+  .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .wall li[data-large] {
-    grid-row: span 2;
-    block-size: auto;
-  }
-
-  .wall-end {
-    grid-column: span var(--span-3);
-  }
-
-  .wall-head {
-    grid-row: span 2;
+  .door {
     padding: 1.25rem;
   }
 
-  .no-match {
-    grid-column: 3 / -1;
-  }
-
-  .wall-tile,
-  .wall-tile[data-kind='Explore'] > span {
-    padding: 0.875rem;
-  }
-
-  /* The words of the large ones line up with the headline's. */
-  .wall li[data-large] .wall-tile:not([data-kind='Explore']),
-  .wall li[data-large] .wall-tile[data-kind='Explore'] > span {
-    padding: 1.25rem;
+  .intro {
+    padding-block: 3.5rem 4rem;
   }
 }
 
 @media (min-width: 960px) {
-  .wall {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .wall-end {
-    grid-column: span var(--span-4);
-  }
-
   .opened-place {
     padding: 1rem;
   }
@@ -678,16 +728,6 @@
   }
 }
 
-@media (min-width: 1600px) {
-  .wall {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .wall-end {
-    grid-column: span var(--span-6);
-  }
-}
-
 @media (hover: hover) {
   .bar-link:hover {
     background: var(--lit);
@@ -702,13 +742,10 @@
     background: color-mix(in oklab, var(--solid) 84%, var(--on-solid));
   }
 
-  .wall-tile:hover::after {
+  .door:hover::after,
+  .row:hover::before,
+  .tab:not([data-here]):hover {
     background: var(--lit);
-  }
-
-  /* The work comes a little closer. */
-  .wall-tile:hover .film {
-    scale: 1.03;
   }
 }
 
@@ -763,6 +800,7 @@
 }
 
 .work-words > .muted {
+  font-size: var(--type-small);
   margin-block-end: -0.5rem;
 }
 
@@ -792,10 +830,6 @@
 
   .work-words {
     padding: 1.75rem 1.5rem 1.5rem;
-  }
-
-  .work-words h2 {
-    font-size: 2.5rem;
   }
 
   /* The film decides how tall it is, and a long prompt scrolls. */
@@ -832,7 +866,14 @@
   font: 400 1.375rem / 1.2 var(--display);
 }
 
+.picture .card-top b {
+  font-size: 4rem;
+  line-height: 0.8;
+}
+
 .picture .card-top {
+  align-items: start;
+  font-size: 0.9375rem;
   justify-content: space-between;
 }
 

@@ -1,0 +1,164 @@
+import { type ReactNode, useEffect, useRef } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { ArrowUpRight } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+
+import { pagePath } from '@/content/explore'
+import { type Field, FIELDS } from '@/content/fields'
+import { formOf, isExplore, type Piece, piecesIn } from '@/content/pieces'
+import { TOOLS, toolPath } from '@/content/tools'
+import { MOVE } from '@/lib/moves'
+import { Bar } from './bar'
+import { Film } from './film'
+import { Foot } from './foot'
+import { Opened } from './opened'
+
+interface FieldPageProps {
+  field: Field
+  pieces: Piece[]
+  open: Piece | undefined
+}
+
+/** The owner's view of a field, and everything behind it in one list. A piece opens over it, at its own address. */
+export function FieldPage({ field, pieces, open }: FieldPageProps) {
+  const navigate = useNavigate()
+  const list = useRef<HTMLDivElement>(null)
+  const own = piecesIn(field, pieces)
+  const close = () =>
+    void navigate({ to: '/{-$tip}', params: { tip: field.id }, resetScroll: false })
+
+  // The focus goes back to the row the piece came from, with the browser's own Back too.
+  const id = open?.id
+  useEffect(() => {
+    if (!id) return
+    const rows = list.current
+    return () => rows?.querySelector<HTMLElement>(`[data-tip="${id}"]`)?.focus()
+  }, [id])
+
+  return (
+    <>
+      <div className="page" inert={open !== undefined}>
+        <Bar />
+        <nav aria-label="Fields" className="tabs">
+          {FIELDS.map(({ id, name }) => (
+            // The field of an open piece is still the one you are in.
+            <Link
+              aria-current={id === field.id ? 'page' : undefined}
+              className="tab"
+              // The router says it a moment early, and then two would be the one.
+              data-here={id === field.id || undefined}
+              key={id}
+              params={{ tip: id }}
+              to="/{-$tip}"
+            >
+              {name}
+            </Link>
+          ))}
+        </nav>
+        <main>
+          {/* eslint-disable-next-line atom63/no-inline-style -- it comes out of the door on the home page */}
+          <h1 id="main" style={{ viewTransitionName: `title-${field.id}` }} tabIndex={-1}>
+            {field.name}
+          </h1>
+          {/* eslint-disable-next-line atom63/no-inline-style -- as above */}
+          <p className="view" style={{ viewTransitionName: `view-${field.id}` }}>
+            {field.view}
+          </p>
+          <div className="lists" ref={list}>
+            {field.id === 'tools' ? (
+              <ol>
+                {TOOLS.map(tool => (
+                  <li key={tool.name}>
+                    {/* eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others */}
+                    <a className="row" href={tool.url} rel="noopener" target="_blank">
+                      <span className="thumb thumb-tool">
+                        {tool.picture ? (
+                          <img
+                            alt=""
+                            loading="lazy"
+                            src={import.meta.env.BASE_URL + toolPath(tool.picture)}
+                          />
+                        ) : (
+                          tool.name[0]
+                        )}
+                      </span>
+                      <span className="row-words">
+                        {tool.name}
+                        <span className="muted">{tool.line}</span>
+                      </span>
+                      <span className="row-form">
+                        GitHub <ArrowUpRight aria-hidden size={14} />
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              (field.groups ?? [undefined]).map(group => (
+                <section key={group ?? ''}>
+                  {group ? <h2>{group}</h2> : null}
+                  <ol>
+                    {own
+                      .filter(piece => piece.group === group)
+                      .map(piece => (
+                        <li key={piece.id}>
+                          <Row piece={piece} />
+                        </li>
+                      ))}
+                  </ol>
+                </section>
+              ))
+            )}
+          </div>
+        </main>
+        <Foot />
+      </div>
+      <AnimatePresence>
+        {open ? <Opened key={open.id} onClose={close} piece={open} /> : null}
+      </AnimatePresence>
+    </>
+  )
+}
+
+function Row({ piece }: { piece: Piece }) {
+  const words: ReactNode = (
+    <>
+      <motion.div
+        className="thumb"
+        data-ground={isExplore(piece) ? undefined : piece.hue}
+        layoutId={piece.id}
+        // eslint-disable-next-line atom63/no-inline-style -- Motion keeps a radius round while it scales only from here
+        style={{ borderRadius: 10 }}
+        transition={MOVE}
+      >
+        {isExplore(piece) ? (
+          <Film film={piece.films[0]} id={piece.id} playing={false} silent />
+        ) : (
+          piece.number
+        )}
+      </motion.div>
+      <span className="row-words">{piece.title}</span>
+      <span className="row-form">{formOf(piece)}</span>
+    </>
+  )
+  // A handbook is a page outside the app, so a plain link and not the router's.
+  if (isExplore(piece) && piece.page)
+    return (
+      // eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others
+      <a className="row" data-tip={piece.id} href={`/${pagePath(piece.page)}`}>
+        {words}
+      </a>
+    )
+  return (
+    <Link
+      className="row"
+      data-tip={piece.id}
+      params={{ tip: piece.id }}
+      resetScroll={false}
+      to="/{-$tip}"
+    >
+      {words}
+    </Link>
+  )
+}

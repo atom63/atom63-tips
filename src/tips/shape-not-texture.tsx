@@ -8,7 +8,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 18:14',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [320, 210],
   film: {
     before: 'I asked for a paper ticket. The agent added paper grain.',

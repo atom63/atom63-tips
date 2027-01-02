@@ -6,7 +6,8 @@ const html =
   '<head><title>x</title><meta name="description" content="" /></head><body><div id="root"></div></body>'
 const tip = {
   id: 'one',
-  kind: 'Product' as const,
+  field: 'product' as const,
+  kind: 'Tip' as const,
   title: 'Say "no" & go',
   line: 'A <b> line.',
   why: 'Because.',
@@ -14,6 +15,7 @@ const tip = {
 }
 const work = {
   id: 'two',
+  field: 'product' as const,
   kind: 'Explore' as const,
   title: 'Two',
   line: 'A film.',
@@ -21,6 +23,7 @@ const work = {
   page: { name: 'two', label: 'Open it' },
 }
 const pieces = [tip, work]
+const field = { id: 'product', name: 'Product', view: 'A "view".' }
 
 it('gives a tip its own title, description and address', () => {
   const page = pageHtml(html, { pieces, piece: tip })
@@ -37,7 +40,8 @@ it('has the words of a page for a reader without JavaScript', () => {
   expect(page).toContain('<a href="/two">Two</a>')
   expect(page).not.toContain('<a href="/one">')
   expect(pageHtml(html, { pieces, piece: work })).toContain('<a href="/play/two">Open it</a>')
-  const home = pageHtml(html, { pieces })
+  const home = pageHtml(html, { pieces, fields: [field] })
+  expect(home).toContain('<a href="/product">')
   for (const { id } of pieces) expect(home).toContain(`<a href="/${id}">`)
 })
 
@@ -59,6 +63,20 @@ it('shows the picture of a page that has one', () => {
     'content="https://tips.atom63.io/share/one.png"'
   )
   expect(pageHtml(html, { pieces, piece: tip })).not.toContain('og:image')
+})
+
+it('gives a field its own page, with the view of it and only its own pieces', () => {
+  const other = { ...tip, id: 'other', field: 'agents' as const }
+  const page = pageHtml(html, { pieces: [...pieces, other], field })
+  expect(page).toContain('<title>Product | Tips by ATOM63</title>')
+  expect(page).toContain('rel="canonical" href="https://tips.atom63.io/product"')
+  expect(page).toContain('<p>A &quot;view&quot;.</p>')
+  expect(page).toContain('<a href="/one">')
+  expect(page).not.toContain('<a href="/other">')
+})
+
+it('links a piece to its field', () => {
+  expect(pageHtml(html, { pieces, piece: tip, field })).toContain('<a href="/product">Product</a>')
 })
 
 it('describes the site on the home page', () => {

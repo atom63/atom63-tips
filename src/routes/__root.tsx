@@ -4,7 +4,7 @@ import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { MotionConfig } from 'motion/react'
 
 import { ThemeProvider } from '@/lib/theme'
-import { PageScrollbar } from '@/wall/page-scrollbar'
+import { PageScrollbar } from '@/pages/page-scrollbar'
 import { Message } from '@/components/message'
 
 function Root() {

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 import { Choice } from '@/components/demo-frame'
 import { type Explore, pagePath } from '@/content/explore'
+import { formOf } from '@/content/pieces'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { useSeen } from '@/lib/seen'
 import { Prompt, Take } from './card'
@@ -12,7 +13,7 @@ import { Film } from './film'
 
 const DATE = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' })
 
-/** The film of a piece on its tile. */
+/** The film of a piece on a door. */
 export function SmallFilm({ explore, playing }: { explore: Explore; playing: boolean }) {
   const frame = useRef<HTMLDivElement>(null)
   const seen = useSeen(frame)
@@ -91,7 +92,7 @@ export function Work({ explore }: { explore: Explore }) {
       </div>
       <div className="side work-words">
         <p className="muted">
-          Explore, <time dateTime={made}>{DATE.format(new Date(made))}</time>
+          {formOf(explore)}, <time dateTime={made}>{DATE.format(new Date(made))}</time>
         </p>
         <h2 id="tip-title">{title}</h2>
         <p>{line}</p>

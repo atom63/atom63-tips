@@ -9,7 +9,7 @@ import cat from '@/pictures/cat.webp'
 export const tip: TipFile = {
   added: '2026-12-28 18:13',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [320, 230],
   film: {
     before: 'Black crayon lines disappear on a black page.',

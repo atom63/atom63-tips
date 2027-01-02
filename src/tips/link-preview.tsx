@@ -12,7 +12,7 @@ import writing from '@/pictures/writing.webp'
 export const tip: TipFile = {
   added: '2026-12-28 18:15',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [320, 268],
   film: {
     before: 'A link says there’s a page. It doesn’t say if it’s worth the click.',

@@ -5,13 +5,13 @@ import { AppLogo } from '@/components/app-logo'
 import { FOLLOW } from './follow'
 import { ThemeToggle } from './theme-toggle'
 
-/** The site's name, the theme and the one thing to do. On the wall it is the top of the headline's tile. */
+/** The site's name, the theme and the one thing to do. */
 export function Bar() {
   return (
     <header className="bar">
       <Link aria-label="ATOM63 Tips" className="bar-link" params={{ tip: undefined }} to="/{-$tip}">
         <AppLogo />
-        Tips
+        ATOM63
       </Link>
       <div className="bar-end">
         <ThemeToggle />{' '}

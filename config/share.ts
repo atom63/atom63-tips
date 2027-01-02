@@ -2,7 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { type Plugin, type ResolvedConfig, runnerImport } from 'vite'
 
+import type { Field } from '../src/content/fields.ts'
 import type { Piece } from '../src/content/pieces.ts'
+import type { Tool } from '../src/content/tools.ts'
 import {
   AUTHOR,
   HOME_TITLE,
@@ -15,13 +17,13 @@ import {
 
 /*
  * What a link shows where it is shared, and what a search engine reads. Most of them don't run the site's code, so a
- * build writes an HTML file for the home page, each tip, each piece of Explore and the 404 page, all the same app with
+ * build writes an HTML file for the home page, each field, each piece and the 404 page, all the same app with
  * their own head, and their own words for a reader without JavaScript.
  *
- * No dates: the wall doesn't show when it last changed, and a search result shouldn't either.
+ * No dates: the site doesn't show when it last changed, and a search result shouldn't either.
  */
 
-type Shown = Pick<Piece, 'id' | 'kind' | 'title' | 'line' | 'prompt'> & {
+type Shown = Pick<Piece, 'id' | 'field' | 'title' | 'line' | 'prompt'> & {
   why?: string
   page?: { name: string; label: string }
 }
@@ -32,7 +34,7 @@ const escaped = (text: string) =>
 const PERSON = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.x] }
 
 /** The words of a page, which the site's code draws for everyone else. */
-function wordsOf(pieces: Shown[], piece?: Shown): string {
+function wordsOf({ pieces, piece, field, fields = [], tools = [] }: Page): string {
   const text = piece
     ? [
         `<h1>${escaped(piece.title)}</h1>`,
@@ -43,43 +45,62 @@ function wordsOf(pieces: Shown[], piece?: Shown): string {
           : []),
         '<h2>The prompt</h2>',
         `<pre>${escaped(piece.prompt)}</pre>`,
-        `<h2><a href="/">More from ${SITE_NAME}</a></h2>`,
+        ...(field ? [`<h2><a href="/${field.id}">${field.name}</a></h2>`] : []),
       ]
-    : [`<h1>${SITE_HEADLINE.join(' ')}</h1>`, `<p>${SITE_CONTENTS}</p>`]
+    : field
+      ? [`<h1>${field.name}</h1>`, `<p>${escaped(field.view)}</p>`]
+      : [`<h1>${SITE_HEADLINE.join(' ')}</h1>`, `<p>${SITE_CONTENTS}</p>`]
   const links = pieces
-    .filter(({ id }) => id !== piece?.id)
+    .filter(one => one.id !== piece?.id && (!field || one.field === field.id))
     .map(
       ({ id, title, line }) =>
         `<li><a href="/${id}">${escaped(title)}</a>${piece ? '' : `: ${escaped(line)}`}</li>`
     )
+  links.unshift(
+    ...fields.map(
+      ({ id, name, view }) => `<li><a href="/${id}">${escaped(name)}</a>: ${escaped(view)}</li>`
+    )
+  )
+  for (const { name, line, url } of tools)
+    links.push(`<li><a href="${url}">${escaped(name)}</a>: ${escaped(line)}</li>`)
   return `<noscript><main class="words">${[...text, `<ul>${links.join('')}</ul>`].join('\n')}</main></noscript>`
+}
+
+interface Page {
+  pieces: Shown[]
+  piece?: Shown
+  /** The page's own, or the one its piece is in. */
+  field?: Field
+  /** All of them, on the home page. */
+  fields?: readonly Field[]
+  tools?: Tool[]
 }
 
 export function pageHtml(
   html: string,
-  {
-    pieces,
-    piece,
-    picture,
-  }: { pieces: Shown[]; piece?: Shown; /** From the root of the site. */ picture?: string }
+  page: Page & { /** From the root of the site. */ picture?: string }
 ): string {
-  const url = `${SITE_URL}/${piece?.id ?? ''}`
+  const { piece, field, picture } = page
+  const title = piece?.title ?? field?.name
+  const url = `${SITE_URL}/${piece?.id ?? field?.id ?? ''}`
   const image = picture && `${SITE_URL}/${picture}`
-  const line = piece?.line ?? SITE_DESCRIPTION
+  const line = piece?.line ?? field?.view ?? SITE_DESCRIPTION
   const tip = piece?.why !== undefined
   const description = piece
     ? `${line} ${tip ? 'With a demo to try and a prompt to copy.' : 'With the prompt behind it.'}`
-    : line
+    : field
+      ? `${line} ${field.name}, by ${AUTHOR.name}.`
+      : line
   const tags = [
     ['property', 'og:site_name', SITE_NAME],
     ['property', 'og:type', piece ? 'article' : 'website'],
-    ['property', 'og:title', piece?.title ?? SITE_NAME],
+    ['property', 'og:title', title ?? SITE_NAME],
     ['property', 'og:description', line],
     ['property', 'og:url', url],
     ...(image
       ? [
           ['property', 'og:image', image],
-          ['property', 'og:image:alt', piece?.title ?? SITE_HEADLINE.join(' ')],
+          ['property', 'og:image:alt', title ?? SITE_HEADLINE.join(' ')],
           ['name', 'twitter:card', 'summary_large_image'],
         ]
       : []),
@@ -92,7 +113,9 @@ export function pageHtml(
     '@context': 'https://schema.org',
     ...(piece
       ? { '@type': tip ? 'Article' : 'CreativeWork', headline: piece.title, isPartOf: site }
-      : site),
+      : field
+        ? { '@type': 'CollectionPage', name: field.name, isPartOf: site }
+        : site),
     description: line,
     url,
     ...(image ? { image } : {}),
@@ -106,14 +129,14 @@ export function pageHtml(
   return html
     .replace(
       /<title>[^<]*/,
-      () => `<title>${escaped(piece ? `${piece.title} | ${SITE_NAME}` : HOME_TITLE)}`
+      () => `<title>${escaped(title ? `${title} | ${SITE_NAME}` : HOME_TITLE)}`
     )
     .replace(
       /(name="description"\s+content=")[^"]*/,
       (_, start: string) => start + escaped(description)
     )
     .replace('</head>', () => `  ${tags.join('\n    ')}\n  </head>`)
-    .replace('</body>', () => `  ${wordsOf(pieces, piece)}\n  </body>`)
+    .replace('</body>', () => `  ${wordsOf(page)}\n  </body>`)
 }
 
 export function sharePlugin(drafts: boolean): Plugin {
@@ -128,19 +151,36 @@ export function sharePlugin(drafts: boolean): Plugin {
       const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8')
       const write = (name: string, text: string) => fs.writeFileSync(path.join(dir, name), text)
       // The pieces are components, so they're read the way the site reads them.
-      const { module } = await runnerImport<typeof import('../src/content/pieces.ts')>(
-        '/src/content/pieces.ts',
-        { configFile: false, logLevel: 'error', resolve: { alias } }
-      )
+      const read = async <Module>(file: string) =>
+        (
+          await runnerImport<Module>(file, {
+            configFile: false,
+            logLevel: 'error',
+            resolve: { alias },
+          })
+        ).module
+      const module = await read<typeof import('../src/content/pieces.ts')>('/src/content/pieces.ts')
+      const { FIELDS, fieldOf } =
+        await read<typeof import('../src/content/fields.ts')>('/src/content/fields.ts')
+      const { TOOLS } =
+        await read<typeof import('../src/content/tools.ts')>('/src/content/tools.ts')
       const pieces = module.visiblePieces(drafts)
       // A picture that isn't made yet is left out.
       const made = (picture: string) =>
         fs.existsSync(path.join(dir, picture)) ? picture : undefined
-      write('index.html', pageHtml(html, { pieces, picture: made('share/home.png') }))
+      const home = made('share/home.png')
+      write('index.html', pageHtml(html, { pieces, fields: FIELDS, tools: TOOLS, picture: home }))
+      for (const field of FIELDS) {
+        const tools = field.id === 'tools' ? TOOLS : []
+        write(`${field.id}.html`, pageHtml(html, { pieces, field, tools, picture: home }))
+      }
       for (const piece of pieces) {
         // Work is its own picture. A tip has one made for it.
         const picture = module.isExplore(piece) ? module.pictureOf(piece) : `share/${piece.id}.png`
-        write(`${piece.id}.html`, pageHtml(html, { pieces, piece, picture: made(picture) }))
+        write(
+          `${piece.id}.html`,
+          pageHtml(html, { pieces, piece, field: fieldOf(piece.field), picture: made(picture) })
+        )
       }
       // Vercel answers an address that leads nowhere with this, and with the status 404.
       write(
@@ -152,7 +192,7 @@ export function sharePlugin(drafts: boolean): Plugin {
       const pages = pieces.flatMap(piece =>
         module.isExplore(piece) && piece.page ? [module.pagePath(piece.page)] : []
       )
-      const urls = ['', ...pieces.map(piece => piece.id), ...pages].map(
+      const urls = ['', ...[...FIELDS, ...pieces].map(({ id }) => id), ...pages].map(
         address => `  <url><loc>${SITE_URL}/${address}</loc></url>`
       )
       write(

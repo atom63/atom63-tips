@@ -10,7 +10,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 18:11',
   approved: '2026-12-28',
-  kind: 'Vibecoding',
+  field: 'agents',
   size: [310, 200],
   film: {
     before: 'Five things you can press. Only Invite answers the pointer.',

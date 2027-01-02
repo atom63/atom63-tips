@@ -10,7 +10,7 @@ import crayon from '@/pictures/flower.webp'
 export const tip: TipFile = {
   added: '2026-12-28 18:17',
   approved: '2026-12-28',
-  kind: 'Vibecoding',
+  field: 'agents',
   size: [340, 250],
   film: {
     before: 'The agent guessed what I didn’t like. Three rounds, all wrong.',

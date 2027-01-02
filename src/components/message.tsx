@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Button } from '@atom63/ui-react'
 import { Link } from '@tanstack/react-router'
 
-import { Bar } from '@/wall/bar'
+import { Bar } from '@/pages/bar'
 
 /** A page that only says something: not found, or an error. */
 export function Message({ title, children }: { title: string; children: ReactNode }) {
@@ -15,7 +15,7 @@ export function Message({ title, children }: { title: string; children: ReactNod
         <Button
           render={
             <Link params={{ tip: undefined }} to="/{-$tip}">
-              All tips
+              Home
             </Link>
           }
           variant="outline"

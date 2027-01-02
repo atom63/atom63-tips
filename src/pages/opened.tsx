@@ -8,7 +8,7 @@ import { LEAVE, MOVE } from '@/lib/moves'
 import { Back, Front, Take } from './card'
 import { Work } from './work'
 
-/** One piece, grown out of its tile. The wall behind it is inert, so the keyboard stays in here. */
+/** One piece, grown out of its row. The list behind it is inert, so the keyboard stays in here. */
 export function Opened({ piece, onClose }: { piece: Piece; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null)
   const close = useEffectEvent(onClose)

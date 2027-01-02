@@ -7,7 +7,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 05:02',
   approved: '2026-12-28',
-  kind: 'Vibecoding',
+  field: 'agents',
   size: [324, 233],
   film: {
     before: 'Which box makes a bad gap? You can’t see any of them.',

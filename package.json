@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "ATOM63 Tips: what I ask agents for, and what I make with them",
+  "description": "ATOM63 Tips: how I see the things I work on",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
