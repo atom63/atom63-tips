@@ -9,7 +9,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 05:07',
   approved: '2026-12-28',
-  kind: 'Vibecoding',
+  field: 'agents',
   size: [400, 184],
   film: {
     before: 'I asked for three versions. One layout, three colours.',

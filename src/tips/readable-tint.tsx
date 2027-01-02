@@ -10,7 +10,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 05:04',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [400, 264],
   film: {
     before: 'Same HSL lightness: fine on blue, hard to read on yellow.',

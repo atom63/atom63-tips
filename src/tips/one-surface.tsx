@@ -10,7 +10,8 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 05:03',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'motion',
+  group: 'Production motion',
   size: [290, 220],
   film: {
     before: 'The panel just turns up near its button.',

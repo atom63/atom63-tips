@@ -3,6 +3,8 @@ import type { ExploreFile } from '@/content/explore'
 export const explore: ExploreFile = {
   made: '2026-12-23',
   approved: '2026-12-28',
+  field: 'motion',
+  group: 'Production motion',
   title: 'MON → FRI',
   line: 'The work week as a boarding pass, in three ways: tear it, flip it, drag it.',
   prompt: `Take one widget, [progress through the work week], and give me three ways to touch it. Keep its layout, type and colours the same in all three.

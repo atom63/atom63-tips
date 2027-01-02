@@ -3,6 +3,8 @@ import type { ExploreFile } from '@/content/explore'
 export const explore: ExploreFile = {
   made: '2027-01-01',
   approved: '2027-01-01',
+  field: 'motion',
+  group: '3D motion',
   title: '17 ways to cut a product film',
   line: 'Seventeen ways to get from one shot to the next, all on the same grey scene. The handbook plays them side by side, with how to do each one and how it fails.',
   page: { name: 'transitions', label: 'Open the handbook' },

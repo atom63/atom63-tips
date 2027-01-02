@@ -152,15 +152,20 @@ async function checkPlate(control, name) {
 }
 
 async function checkHover(route) {
-  // Behind an open tip the wall is inert.
+  // Behind an open piece the list is inert.
   const page = await open({}, 'hover')
   await page.goto(origin + route, { waitUntil: 'networkidle' })
-  // A demo that plays by itself changes with no pointer on it, so only the tile around it counts.
+  // A demo that plays by itself changes with no pointer on it, so only the door around it counts.
   await page.addStyleTag({ content: '.mini > div { display: none }' })
   const controls = page.locator(':is(a, button, [role="radio"]):visible:not(.skip-link)')
   for (const control of await controls.all()) {
-    // The chosen segment has nothing left to answer.
-    if (await control.evaluate(el => el.closest('[inert], [data-checked]') !== null)) continue
+    // The chosen segment and the page you are on have nothing left to answer.
+    if (
+      await control.evaluate(
+        el => el.closest('[inert], [data-checked], [aria-current="page"]') !== null
+      )
+    )
+      continue
     await control.scrollIntoViewIfNeeded()
     await page.mouse.move(0, 0)
     await page.waitForTimeout(250)
@@ -361,8 +366,6 @@ async function checkDemo(id) {
   // A click may copy in a real browser. The headless one refuses unless it's told.
   const page = await open({ permissions: ['clipboard-write'] }, id)
   await page.goto(`${origin}/${id}`, { waitUntil: 'networkidle' })
-  // The wall holds the demo too, playing by itself.
-  await page.locator('.wall').evaluate(wall => wall.remove())
   try {
     await DEMOS[id](page)
   } catch (error) {
@@ -373,6 +376,8 @@ async function checkDemo(id) {
 
 const ids = readdirSync('src/tips').map(file => file.replace('.tsx', ''))
 const work = readdirSync('src/explore').map(file => file.replace('.ts', ''))
+const fields = ['motion', 'product', 'agents', 'tools']
+const pages = ['/', ...fields.map(id => `/${id}`)]
 const count = ids.length + work.length
 
 /* ---------- Every page at every size ---------- */
@@ -387,19 +392,20 @@ await Promise.all(
       },
       name
     )
-    await page.goto(origin, { waitUntil: 'networkidle' })
-    const links = await page
-      .locator('.wall-tile')
-      .evaluateAll(all => all.map(link => link.getAttribute('href')))
-    expect(links.length === count, `${name}: ${links.length} tiles for ${count} pieces`)
-    for (const route of ['/', ...links, '/no-such-page']) {
+    const links = [...ids, ...work].map(id => `/${id}`)
+    const listed = []
+    for (const route of [...pages, ...links, '/no-such-page']) {
       await page.goto(origin + route, { waitUntil: 'networkidle' })
+      if (pages.includes(route)) {
+        const rows = page.locator('.row[data-tip]')
+        listed.push(...(await rows.evaluateAll(all => all.map(row => row.dataset.tip))))
+      }
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
       )
       expect(over <= 0, `${name} ${route}: scrolls ${over}px sideways`)
       const cut = await page.evaluate(() =>
-        [...document.querySelectorAll('.opened, .opened .side, .wall-tile')]
+        [...document.querySelectorAll('.opened, .opened .side, .door, .row-words')]
           .filter(el => el.scrollWidth > el.clientWidth)
           .map(el => el.className)
       )
@@ -412,8 +418,15 @@ await Promise.all(
       await page.waitForLoadState('networkidle')
       await page.waitForTimeout(200)
       await page.evaluate(() => window.scrollTo(0, 0))
-      await page.screenshot({ path: `${shots}/${file}-${name}.png`, fullPage: route === '/' })
+      await page.screenshot({
+        path: `${shots}/${file}-${name}.png`,
+        fullPage: pages.includes(route),
+      })
     }
+    expect(
+      listed.sort().join() === [...ids, ...work].sort().join(),
+      `${name}: not every piece is in one list: ${listed.join(', ')}`
+    )
     await page.context().close()
   })
 )
@@ -465,7 +478,7 @@ async function checkTheme() {
 async function checkScrollbars() {
   // Short, so that the page, the tip and its prompt all scroll.
   const page = await open({ viewport: { width: 1280, height: 480 } }, 'scrollbars')
-  await page.goto(origin, { waitUntil: 'networkidle' })
+  await page.goto(`${origin}/product`, { waitUntil: 'networkidle' })
   const bar = () =>
     page.locator('.page-scrollbar').evaluate(el => Number(getComputedStyle(el).opacity))
   const title = () => page.locator('h1').evaluate(el => el.getBoundingClientRect().x)
@@ -499,7 +512,7 @@ async function checkScrollbars() {
   )
   expect(left < 2, `dragging the scrollbar to the end leaves ${left}px`)
 
-  await page.locator('.wall-tile').last().click()
+  await page.locator('.row').last().click()
   await page.waitForTimeout(700)
   expect((await strips(page)).length === 0, `a scrollbar takes width: ${await strips(page)}`)
   expect((await title()) === before, 'opening a tip moves the page sideways')
@@ -521,41 +534,44 @@ async function checkScrollbars() {
 async function checkWay() {
   const page = await open({ permissions: ['clipboard-read', 'clipboard-write'] }, 'way')
   await page.goto(origin, { waitUntil: 'networkidle' })
-  const tiles = page.locator('.wall-tile')
   const opened = page.locator('.opened')
   const address = () => new URL(page.url()).pathname
+  const isOn = name => page.getByRole('heading', { level: 1, name, exact: true }).waitFor()
 
-  await page.getByRole('radio', { name: 'Product' }).click()
-  // What doesn't match fades out before it goes.
-  await until(async () => (await tiles.count()) < ids.length)
-  const some = await tiles.count()
-  expect(some > 0 && some < ids.length, `filter: ${some} of ${count} pieces under Product`)
-  await page.getByRole('searchbox').fill('luminance')
+  // In by a door, out by Back, and from one field to the next, each time from the top.
+  await page.locator('.door').last().scrollIntoViewIfNeeded()
+  await page.locator('.door', { hasText: 'Motion' }).click()
+  await isOn('Motion')
+  expect(address() === '/motion', `the door of Motion leads to ${address()}`)
   expect(
-    await until(async () => (await tiles.count()) === 1),
-    'search: “luminance” should find one tip'
+    await until(async () => (await page.evaluate(() => scrollY)) === 0),
+    'a field opens scrolled'
   )
-  await page.getByRole('searchbox').fill('no such words')
-  await page.getByText('Nothing matches that.').waitFor()
-  await page.getByRole('button', { name: 'Clear the search' }).click()
-  expect((await page.getByRole('searchbox').inputValue()) === '', 'the search doesn’t clear')
-  await page.getByRole('searchbox').fill('no such words')
-  await page.getByRole('button', { name: 'Show everything' }).click()
-  expect(await until(async () => (await tiles.count()) === count), 'not everything comes back')
-  await page.waitForTimeout(500)
+  await page.goBack()
+  await page.locator('.door').first().waitFor()
+  await page.goForward()
+  await isOn('Motion')
+  await page.getByRole('navigation').getByRole('link', { name: 'Product' }).click()
+  await isOn('Product')
+  expect(address() === '/product', `Product leads to ${address()}`)
+  expect(
+    await until(() => page.evaluate(() => document.activeElement?.id === 'main')),
+    'the focus isn’t on the title of a new page'
+  )
+  await page.waitForTimeout(600)
 
-  // From the end of the wall, to see that it stays where it was.
-  const tile = page.locator(".wall-tile:not([data-kind='Explore'])").last()
+  // From the end of the list, to see that it stays where it was.
+  const tile = page.locator('.row').last()
   await tile.scrollIntoViewIfNeeded()
   const scrolled = await page.evaluate(() => scrollY)
   const id = await tile.getAttribute('data-tip')
   const isBack = async how => {
     await opened.waitFor({ state: 'detached' })
-    expect(address() === '/', `${how}: the address is still ${address()}`)
-    expect((await page.evaluate(() => scrollY)) === scrolled, `${how}: the wall moved`)
+    expect(address() === '/product', `${how}: the address is still ${address()}`)
+    expect((await page.evaluate(() => scrollY)) === scrolled, `${how}: the list moved`)
     expect(
       (await page.evaluate(() => document.activeElement?.getAttribute('data-tip'))) === id,
-      `${how}: the focus isn’t back on the tile`
+      `${how}: the focus isn’t back on the row`
     )
   }
   const press = async () => {
@@ -591,7 +607,7 @@ async function checkWay() {
   for (let count = 0; count < 20; count++) {
     await page.keyboard.press('Tab')
     const out = await page.evaluate(() => document.activeElement?.closest('[inert]') !== null)
-    if (out) problems.push('the keyboard reaches the wall behind an open tip')
+    if (out) problems.push('the keyboard reaches the list behind an open tip')
   }
   await page.context().close()
 }
@@ -635,16 +651,12 @@ async function checkUpdate() {
   await page.context().close()
 }
 
-/* ---------- The wall stays light ---------- */
+/* ---------- With reduced motion nothing plays by itself ---------- */
 
-async function checkLight() {
-  const page = await open({ viewport: { width: 390, height: 844 } }, 'light')
+async function checkCalm() {
+  const page = await open({ reducedMotion: 'reduce' }, 'calm')
   await page.goto(origin, { waitUntil: 'networkidle' })
-  const drawn = () => page.locator('.mini:not(:empty)').count()
-  expect((await drawn()) < count, 'the wall draws demos far from the screen')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.reload({ waitUntil: 'networkidle' })
-  const still = () => page.locator('.wall-tile').first().locator('.mini').innerHTML()
+  const still = () => page.locator('[data-ground] > .mini').first().innerHTML()
   const before = await still()
   await page.waitForTimeout(2600)
   expect(before === (await still()), 'with reduced motion a demo still plays by itself')
@@ -663,12 +675,7 @@ async function checkFilms() {
       })
     )
   await page.goto(origin, { waitUntil: 'networkidle' })
-  await page.getByRole('radio', { name: 'Explore' }).click()
-  // The others fade out before they go.
-  const tiles = page.locator('.wall-tile')
-  await until(async () => (await tiles.count()) === work.length)
-  const shown = await tiles.count()
-  expect(shown === work.length, `films: ${shown} of ${work.length} pieces under Explore`)
+  await page.locator('.door video').first().scrollIntoViewIfNeeded()
   const right = all => all.some(film => film.seen) && all.every(film => film.plays === film.seen)
   await until(async () => right(await films()))
   const all = await films()
@@ -677,6 +684,7 @@ async function checkFilms() {
     `films: the ones that play aren’t the ones on the screen: ${JSON.stringify(all)}`
   )
 
+  await page.goto(`${origin}/motion`, { waitUntil: 'networkidle' })
   await page.locator('[data-tip="cuts-that-melt"]').click()
   const playing = async () => (await films()).filter(film => film.plays).length
   await page.locator('.opened').waitFor()
@@ -699,7 +707,7 @@ async function checkFilms() {
   await page.context().close()
 }
 
-/** On a slow connection a tile shows a blur of its picture, and says so, until the picture is there. */
+/** On a slow connection a door shows a blur of its picture, and says so, until the picture is there. */
 async function checkLoading() {
   const page = await open({ viewport: { width: 390, height: 844 } }, 'loading')
   let arrive
@@ -740,14 +748,14 @@ async function checkHandbook() {
       theme => localStorage.setItem('tips-theme', theme),
       dark ? 'dark' : 'light'
     )
-    await page.goto(`${origin}/transitions`, { waitUntil: 'networkidle' })
-    await page.getByRole('link', { name: 'Open the handbook' }).click()
+    await page.goto(`${origin}/motion`, { waitUntil: 'networkidle' })
+    await page.locator('[data-tip="transitions"]').click()
     await page.waitForURL('**/play/transitions')
     await page.waitForLoadState('networkidle')
     expect(
       (await page.evaluate(() => document.documentElement.dataset.theme)) ===
         (dark ? 'dark' : 'light'),
-      `handbook ${name}: it doesn’t follow the theme picked on the wall`
+      `handbook ${name}: it doesn’t follow the theme picked on the site`
     )
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     expect(over <= 0, `handbook ${name}: scrolls ${over}px sideways`)
@@ -764,8 +772,8 @@ async function checkHandbook() {
     expect(await until(playing), `handbook ${name}: a clip doesn’t play`)
     await page.screenshot({ path: `${shots}/handbook-clip-${name}.png` })
     await page.getByRole('button', { name: 'Close' }).click()
-    await page.getByRole('link', { name: 'All tips' }).click()
-    await page.waitForURL(`${origin}/`)
+    await page.getByRole('link', { name: 'Motion', exact: true }).click()
+    await page.waitForURL(`${origin}/motion`)
     await page.context().close()
   }
 }
@@ -778,9 +786,9 @@ await inTurn([
   checkHandbook,
   checkUpdate,
   checkWay,
-  checkLight,
+  checkCalm,
   checkTheme,
-  () => checkHover('/'),
+  ...pages.map(route => () => checkHover(route)),
   ...Object.keys(DEMOS).map(id => () => checkDemo(id)),
   ...[...ids, ...work].map(id => () => checkHover(`/${id}`)),
 ])
@@ -791,4 +799,6 @@ if (problems.length > 0) {
   console.error(problems.map(problem => `✗ ${problem}`).join('\n'))
   process.exit(1)
 }
-console.log(`✓ ${count + 2} pages at ${SIZES.length} sizes. Screenshots are in ${shots}/.`)
+console.log(
+  `✓ ${count + pages.length + 1} pages at ${SIZES.length} sizes. Screenshots are in ${shots}/.`
+)

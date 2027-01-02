@@ -10,7 +10,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 05:09',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [370, 130],
   film: {
     before: 'The text sits 2px higher than its button.',

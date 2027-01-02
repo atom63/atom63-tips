@@ -8,7 +8,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 18:10',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [300, 184],
   film: {
     before: 'Same radius inside and out. The highlight doesn’t fit its panel.',

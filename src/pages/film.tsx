@@ -6,7 +6,7 @@ interface FilmProps {
   id: string
   film: FilmFile
   playing: boolean
-  /** On the wall the title says what it is. */
+  /** In a list the title says what it is. */
   silent?: boolean
   /** It moves for the first time. */
   onStarted?: () => void
@@ -47,6 +47,7 @@ export function Film({ id, film, playing, silent, onStarted, onRefused }: FilmPr
         alt=""
         data-ready={still === 'ready' || undefined}
         decoding="async"
+        loading="lazy"
         onError={() => setStill('failed')}
         onLoad={() => setStill('ready')}
         src={import.meta.env.BASE_URL + filmPath(id, film, 'jpg')}

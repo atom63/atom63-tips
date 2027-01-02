@@ -1,11 +1,12 @@
 /*
- * One piece of Explore is one file, src/explore/<address>.ts: something made to try an idea, shown as it is. It makes no
+ * One piece of work is one file, src/explore/<address>.ts: something made to try an idea, or a handbook, shown as it is. It makes no
  * claim, so it takes no number. Its prompt hands on how it was made.
  *
  * `pnpm film` makes its films. Like a tip, a piece without an `approved` date is a draft.
  */
 
 import blurs from './blurs.gen.json'
+import type { Place } from './fields'
 
 export const EXPLORE = 'Explore'
 
@@ -18,7 +19,7 @@ export interface Film {
   alt: string
 }
 
-export interface ExploreFile {
+interface ExploreWords {
   /** The day it was made, as `2026-12-15`. */
   made: string
   /** The day the owner said yes, as `2026-12-28`. */
@@ -26,15 +27,17 @@ export interface ExploreFile {
   title: string
   /** What it is, in a sentence or two. */
   line: string
-  /** The first one is on the wall and in shared links. */
+  /** The first one is in the lists and in shared links. */
   films: readonly [Film, ...Film[]]
-  /** A page of its own that the piece opens, public/play/<name>.html, and the words on its button. */
+  /** A page of its own that the piece opens, public/play/<name>.html, and the words on its button. It makes the piece a handbook. */
   page?: { name: string; label: string }
   /** How it was really made, as a prompt that makes something else the same way. */
   prompt: string
 }
 
-export interface Explore extends ExploreFile {
+export type ExploreFile = ExploreWords & Place
+
+export type Explore = ExploreFile & {
   id: string
   kind: typeof EXPLORE
 }

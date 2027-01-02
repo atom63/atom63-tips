@@ -4,7 +4,7 @@
  * - share/<id>/post.png and post.mp4, 1080×1350, to post: before, after and where the prompt is. Not in Git.
  *
  * Usage: pnpm share <id>...   every approved tip without a picture when no id is given. Needs ffmpeg.
- *        pnpm share home      only the home page's picture: the top of the wall, without its controls.
+ *        pnpm share home      only the home page's picture: the top of it, without its controls.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
@@ -61,7 +61,7 @@ async function photograph(id) {
   await page.close()
 }
 
-/** The top of the wall. What can be pressed on the page can't be in a picture, so it's left out. */
+/** The top of the home page. What can be pressed on the page can't be in a picture, so it's left out. */
 async function photographHome() {
   const page = await browser.newPage({
     viewport: { width: 800, height: 420 },
@@ -70,7 +70,7 @@ async function photographHome() {
   })
   await page.goto('http://localhost:4350/')
   await page.addStyleTag({
-    content: '.bar-end, .filter { visibility: hidden } .wall-head h1 { font-size: 2.5rem }',
+    content: '.bar-end { visibility: hidden }',
   })
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(1500)

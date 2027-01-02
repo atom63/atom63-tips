@@ -7,7 +7,7 @@ const file = (added: string, approved?: string) => ({
   tip: {
     added,
     ...(approved ? { approved } : {}),
-    kind: 'Product',
+    field: 'product',
     title: '',
     line: '',
     why: '',

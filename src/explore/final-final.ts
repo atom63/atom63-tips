@@ -3,6 +3,8 @@ import type { ExploreFile } from '@/content/explore'
 export const explore: ExploreFile = {
   made: '2026-12-23',
   approved: '2026-12-28',
+  field: 'motion',
+  group: 'Production motion',
   title: 'final, final.',
   line: 'One stack of file versions with the same layout on four surfaces. Each surface moves in its own way.',
   prompt: `Build one interaction for [the component], then give it four surfaces: bold flat colour, editorial type, a physical object, frosted glass.

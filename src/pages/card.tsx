@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react'
 import { CopyButton, ScrollArea } from '@atom63/ui-react'
 import { AnimatePresence, motion } from 'motion/react'
 
+import { fieldOf } from '@/content/fields'
 import type { Tip } from '@/content/tips'
 import { MOVE } from '@/lib/moves'
 import { SizeContext } from '@/components/fit'
@@ -15,7 +16,8 @@ export function Front({ tip }: { tip: Tip }) {
     <div className="side front">
       <p className="card-top">
         <b>{tip.number}</b>
-        {tip.approved ? tip.kind : `${tip.kind} (draft)`}
+        {fieldOf(tip.field)?.name}
+        {tip.approved ? null : ' (draft)'}
       </p>
       {/* On a phone the claim leads. Beside each other, it leads the other half, and this one isn't shown. */}
       <h2 className="front-title">{tip.title}</h2>

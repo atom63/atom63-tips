@@ -7,7 +7,7 @@ import type { TipFile } from '@/content/tips'
 export const tip: TipFile = {
   added: '2026-12-28 18:16',
   approved: '2026-12-28',
-  kind: 'Product',
+  field: 'product',
   size: [320, 236],
   film: {
     before: 'More rows, so a scrollbar shows up. It pushes every price 15px.',

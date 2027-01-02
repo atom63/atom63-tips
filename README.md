@@ -1,7 +1,7 @@
 # ATOM63 Tips
 
-What I ask agents for, and what I make with them, at [tips.atom63.io](https://tips.atom63.io). A tip is a claim, a demo to
-play with, and a prompt for your agent.
+How I see the things I work on, at [tips.atom63.io](https://tips.atom63.io): handbooks, tips and work on motion, product and
+agents, and my open-source tools. A tip is a claim, a demo to play with, and a prompt for your agent.
 
 ## Run it
 
@@ -19,15 +19,15 @@ pnpm check:pages  # every page and demo in a real browser; screenshots go to pag
 Add one file, `src/tips/<address>.tsx`. It exports `tip`, the words, and `Demo`, a component; the ones there show how.
 `film` is the post: one sentence for before and one for each step after, for someone who has never seen the site. Look at it
 with `TIPS_DRAFTS=1 pnpm dev` at `/<address>?picture=film`.
-Style the demo with Tailwind classes and design tokens. The number, the colour, the tile, the page and the link follow
-from the file.
+Style the demo with Tailwind classes and design tokens. `field` says which page it is on. The number, the colour, the row,
+the page and the link follow from the file.
 
 A tip stays a draft, off the live site, until it has an `approved` date. Then make its pictures and commit the one in
 `public/share`:
 
 ```bash
 pnpm share <address>   # the picture for links, and a picture and a film to post in share/ (needs ffmpeg)
-pnpm share home        # the home page's picture for links: the top of the wall
+pnpm share home        # the home page's picture for links: the top of it
 ```
 
 A tip noted during other work starts as a private draft: [docs/drafts.md](docs/drafts.md) says what it holds and how it gets
@@ -35,9 +35,9 @@ here.
 
 A demo that measures something can also get a check in `DEMOS` in `scripts/check-pages.mjs`.
 
-## Add a piece of Explore
+## Add a piece of work
 
-Explore is work shown as it is, without a claim: what I tried, a sentence on what it is, and a prompt with how I made it. Make its film, then add one
+Work is shown as it is, without a claim: what I tried, a sentence on what it is, and a prompt with how I made it. Make its film, then add one
 file, `src/explore/<address>.ts`, that names it. A piece can have several films.
 
 ```bash
@@ -45,7 +45,7 @@ pnpm film <address> <film> <video>   # a square film under 1 MB and its still, i
 ```
 
 A piece that is more than a film can have a page of its own, `public/play/<name>.html`, and name it in `page`: its
-card then has a button to it. Its files are in `public/play/<name>/`, and it names them from the root of the
+row then leads to it, as a handbook. Its files are in `public/play/<name>/`, and it names them from the root of the
 site. Under `pnpm dev` its address ends in `.html`.
 
 It's a draft until it has an `approved` date, like a tip. Its first still is the picture for links.
@@ -59,15 +59,21 @@ Work that was just posted goes up like this, in one sitting on the machine that 
 3. Show the owner the still, the title, the line and the prompt. Nothing is committed before their yes, which goes into `approved`.
 4. Run `pnpm check` and `pnpm check:pages`, commit the file with its films and stills, and open the pull request.
 
+## Add a field or a tool
+
+A field is one entry in `src/content/fields.ts`, and a tool one in `src/content/tools.ts` with its picture, 800 px wide, in
+`public/tools`. The view of a field is the owner's own words.
+
 ## Where things are
 
 - `src/tips`: the tips. They know nothing about how they're shown.
-- `src/explore`: the pieces of Explore.
-- `src/wall`: the wall, an opened piece, and the card in the pictures.
+- `src/explore`: work and handbooks.
+- `src/content`: the fields, the tools, and how the pieces are put in order.
+- `src/pages`: the home page, a field's page, an opened piece, and the card in the pictures.
 
 It's made with React, TanStack Router and the [Atom63 design system](https://github.com/atom63/atom63-design-system).
 
 ## License
 
-The code is under the [MIT license](LICENSE). The text of the tips, the pieces of Explore and the ATOM63 name and logo are
+The code is under the [MIT license](LICENSE). The text of the tips, the work, the handbooks and the ATOM63 name and logo are
 not: all rights reserved.

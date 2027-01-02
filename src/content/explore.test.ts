@@ -9,6 +9,7 @@ import {
   pagePath,
   visibleExplore,
 } from './explore'
+import { FIELDS } from './fields'
 import { mix } from './pieces'
 import { visibleTips } from './tips'
 
@@ -17,6 +18,7 @@ const MOST = 1_000_000
 
 const file = (made: string, approved?: string): { explore: ExploreFile } => ({
   explore: {
+    field: 'product',
     made,
     ...(approved ? { approved } : {}),
     title: '',
@@ -51,8 +53,8 @@ describe('the pieces of Explore', () => {
     }
   })
 
-  it('share no address with a tip', () => {
-    const tips = new Set(visibleTips(true).map(tip => tip.id))
+  it('share no address with a tip or a field', () => {
+    const tips = new Set([...visibleTips(true), ...FIELDS].map(({ id }) => id))
     expect(visibleExplore(true).filter(({ id }) => tips.has(id))).toEqual([])
   })
 
