@@ -22,7 +22,8 @@ SOFTWARE.
 
 ---
 
-This license covers the code. It does not cover the text of the tips
+This license covers the code and the skills in `skills/`, whose third-party credits are in
+`skills/THIRD_PARTY_NOTICES.md`. It does not cover the text of the tips
 (`title`, `line`, `why` and `prompt` in `src/tips/`), the pieces of Explore
 (`src/explore/`, `public/explore/`), the drawings in `src/pictures/`, or the ATOM63 name and logo (`src/lib/logo.ts`,
 `src/components/app-logo.tsx`, `public/favicons/`): all rights reserved.
