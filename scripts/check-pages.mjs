@@ -61,7 +61,9 @@ async function open(options, name) {
   page.setDefaultTimeout(8000)
   page.on('pageerror', error => problems.push(`${name} ${page.url()}: ${error.message}`))
   page.on('console', message => {
-    if (message.type() === 'error') problems.push(`${name} ${page.url()}: ${message.text()}`)
+    // Requests a check stops itself are not the page’s errors.
+    if (message.type() === 'error' && !message.text().endsWith('net::ERR_FAILED'))
+      problems.push(`${name} ${page.url()}: ${message.text()}`)
   })
   return page
 }
@@ -747,46 +749,215 @@ async function checkLoading() {
   await page.context().close()
 }
 
-/* ---------- The handbook, a page outside the app ---------- */
+/* ---------- The transitions, a catalog with a sheet for each ---------- */
 
-async function checkHandbook() {
+async function checkCatalog() {
   for (const { name, width, dark } of SIZES) {
-    const page = await open({ viewport: { width, height: 900 } }, `handbook ${name}`)
+    const page = await open({ viewport: { width, height: 900 } }, `catalog ${name}`)
     page.on('response', answer => {
-      if (answer.status() >= 400) problems.push(`handbook: ${answer.status()} ${answer.url()}`)
+      if (answer.status() >= 400) problems.push(`catalog: ${answer.status()} ${answer.url()}`)
     })
-    await page.addInitScript(
-      theme => localStorage.setItem('tips-theme', theme),
-      dark ? 'dark' : 'light'
-    )
+    await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' })
+    const sideways = async where => {
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      expect(over <= 0, `catalog ${name}: ${where} scrolls ${over}px sideways`)
+    }
     await page.goto(`${origin}/motion`, { waitUntil: 'networkidle' })
     await page.locator('[data-tip="transitions"]').click()
     await page.waitForURL('**/play/transitions')
-    await page.waitForLoadState('networkidle')
-    expect(
-      (await page.evaluate(() => document.documentElement.dataset.theme)) ===
-        (dark ? 'dark' : 'light'),
-      `handbook ${name}: it doesn’t follow the theme picked on the site`
-    )
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-    expect(over <= 0, `handbook ${name}: scrolls ${over}px sideways`)
-    const drawn = () =>
-      page.evaluate(() => {
-        const wall = document.getElementById('src')
-        return wall.readyState > 1 && wall.currentTime > 0
-      })
-    expect(await until(drawn), `handbook ${name}: the wall doesn’t play`)
-    await page.screenshot({ path: `${shots}/handbook-${name}.png`, fullPage: true })
-    await page.locator('.wall a').nth(1).click()
+    await page.locator('.plate').first().waitFor()
+    expect((await page.locator('.plate').count()) === 17, `catalog ${name}: not all 17 are there`)
+    await sideways('the list')
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: `${shots}/catalog-${name}.png`, fullPage: true })
+
+    // The last one is far down: going back returns to it, and not to the top.
+    await page.locator('#plate-loop').click()
+    await page.waitForURL('**/play/transitions#loop')
     const playing = () =>
-      page.locator('#pair video').evaluateAll(all => all.some(v => v.readyState > 1 && !v.paused))
-    expect(await until(playing), `handbook ${name}: a clip doesn’t play`)
-    await page.screenshot({ path: `${shots}/handbook-clip-${name}.png` })
-    await page.getByRole('button', { name: 'Close' }).click()
-    await page.getByRole('link', { name: 'Motion', exact: true }).click()
-    await page.waitForURL(`${origin}/motion`)
+      page.locator('.screen video').evaluateAll(all => all.some(v => v.readyState > 1 && !v.paused))
+    expect(await until(playing), `catalog ${name}: a film doesn’t play`)
+    await sideways('a sheet')
+    expect(
+      await until(() => page.evaluate(() => scrollY === 0)),
+      `catalog ${name}: a sheet doesn’t open at its top`
+    )
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.waitForURL('**/play/transitions#speed')
+    await page.screenshot({ path: `${shots}/catalog-sheet-${name}.png`, fullPage: true })
+    await page.goBack()
+    await page.locator('#plate-speed:focus').waitFor()
+
+    await page.locator('#plate-match').click()
+    await page.getByRole('button', { name: 'Look closer' }).click()
+    await page.getByRole('button', { name: 'Compare' }).click()
+    await page.locator('.picker button').first().click()
+    await page.locator('.versus').waitFor()
+    expect((await page.locator('.reel').count()) === 2, `catalog ${name}: no two films to compare`)
+    await sideways('a comparison')
+    await page.getByRole('button', { name: 'All 17' }).click()
+    await page.locator('.plate').first().waitFor()
     await page.context().close()
   }
+  // An address that was shared before this was a catalog still opens its way.
+  const page = await open({}, 'catalog address')
+  await page.goto(`${origin}/play/transitions#sound`)
+  await page.getByRole('heading', { name: 'Sound first' }).waitFor()
+  // Sound turned on for one sheet doesn’t go on to the next.
+  await page.getByRole('button', { name: 'Hear it' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('heading', { name: 'Rewind' }).waitFor()
+  expect(
+    await until(() =>
+      page.locator('.screen video').evaluateAll(all => all.length === 1 && all[0].muted)
+    ),
+    'catalog: the next sheet plays aloud'
+  )
+  await page.context().close()
+}
+
+/** Without a pointer the plate in the middle plays, one at a time, and none for who asked for less motion. */
+async function checkCatalogCenter() {
+  const touch = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+  const playing = page =>
+    page
+      .locator('.plate')
+      .evaluateAll(all =>
+        all
+          .filter(one => [...one.querySelectorAll('video')].some(v => !v.paused))
+          .map(one => one.id)
+      )
+  const page = await open(touch, 'catalog center')
+  await page.goto(`${origin}/play/transitions`)
+  for (const id of ['plate-take', 'plate-hard', 'plate-take']) {
+    await page.locator(`#${id}`).evaluate(el => el.scrollIntoView({ block: 'center' }))
+    expect(
+      await until(async () => (await playing(page)).join() === id),
+      `catalog: ${id} in the middle doesn’t play alone: ${(await playing(page)).join()}`
+    )
+  }
+  expect(
+    await until(async () => (await playing(page)).join() === 'plate-reveal', 8000),
+    'catalog: its neighbour doesn’t play after it'
+  )
+  await page.context().close()
+  const calm = await open({ ...touch, reducedMotion: 'reduce' }, 'catalog calm')
+  await calm.goto(`${origin}/play/transitions`)
+  await calm.locator('.plate').first().waitFor()
+  await calm.waitForTimeout(900)
+  expect((await playing(calm)).length === 0, 'catalog: a plate plays with reduced motion')
+  await calm.context().close()
+}
+
+/** A picture or a film on its way is shown as one, and nothing waits once it is here. */
+async function checkCatalogLoading() {
+  const page = await open({ viewport: { width: 390, height: 844 } }, 'catalog loading')
+  let arrive
+  const slow = new Promise(resolve => {
+    arrive = resolve
+  })
+  await page.route(/play\/transitions\/.*\.(jpg|mp4)$/, async route => {
+    await slow
+    await route.continue().catch(() => undefined)
+  })
+  await page.goto(`${origin}/play/transitions`, { waitUntil: 'domcontentloaded' })
+  await page.locator('.splice[data-waiting]').first().waitFor()
+  const blur = await page
+    .locator('.splice i')
+    .first()
+    .evaluate(el => getComputedStyle(el).backgroundImage)
+  expect(blur.startsWith('url("data:'), 'catalog: a plate on its way has no blur')
+  await page.locator('#plate-match').click()
+  await page.locator('.film[data-waiting]').waitFor()
+  await page.locator('.strip[data-waiting]').waitFor()
+  await page.locator('.on-its-way').waitFor()
+  arrive()
+  await page.locator('.film video[data-ready]').waitFor()
+  expect(
+    await until(async () => (await page.locator('[data-waiting], .on-its-way').count()) === 0),
+    'catalog: something still waits with its film there'
+  )
+  await page.context().close()
+}
+
+/** The page's own code late or missing, and each film that fails says so for itself. */
+async function checkCatalogLate() {
+  const page = await open({ viewport: { width: 390, height: 844 } }, 'catalog late')
+  let arrive
+  const slow = new Promise(resolve => {
+    arrive = resolve
+  })
+  await page.goto(`${origin}/motion`, { waitUntil: 'networkidle' })
+  await page.route(/assets\/play.*\.js$/, async route => {
+    await slow
+    await route.continue().catch(() => undefined)
+  })
+  const top = () => page.locator('h1').evaluate(el => Math.round(el.getBoundingClientRect().top))
+  await page.locator('[data-tip="transitions"]').click()
+  await page.locator('.coming').waitFor()
+  await page.waitForTimeout(400)
+  const before = await top()
+  arrive()
+  await page.locator('.plate').first().waitFor()
+  expect(
+    await until(async () => (await top()) === before),
+    `catalog: its title moves from ${before} to ${await top()} when its code is here`
+  )
+
+  let down = true
+  await page.route(/way-.*\.mp4$/, route => (down ? route.abort() : route.continue()))
+  await page.locator('#plate-loop').click()
+  await page.locator('.failed').waitFor()
+  await page.getByRole('button', { name: 'Look closer' }).click()
+  await page.getByRole('button', { name: 'Compare' }).click()
+  await page.locator('.picker button').nth(9).click()
+  const failed = async () => await page.locator('.failed').count()
+  expect(
+    await until(async () => (await failed()) === 2),
+    'catalog: two films fail, and not both say so'
+  )
+  await page.getByRole('button', { name: 'All 17' }).click()
+  await page.getByText('Why cut at the fastest point').click()
+  await page.locator('.why-film').scrollIntoViewIfNeeded()
+  await page.locator('.why-film .failed').waitFor()
+  down = false
+  await page.locator('.why-film button').click()
+  expect(
+    await until(() => page.locator('.why video').evaluate(v => v.readyState > 1 && !v.paused)),
+    'catalog: the film under Why doesn’t come back'
+  )
+  await page.context().close()
+}
+
+/** On a phone the film stays in sight, and one that doesn’t load says so and can be asked for again. */
+async function checkCatalogPhone() {
+  const page = await open({ viewport: { width: 390, height: 664 } }, 'catalog phone')
+  const inSight = () =>
+    page.locator('.reels').evaluate(box => {
+      const { top, bottom } = box.getBoundingClientRect()
+      return top >= 0 && bottom <= innerHeight
+    })
+  let down = true
+  await page.route(/way-click\.mp4$/, route => (down ? route.abort() : route.continue()))
+  await page.goto(`${origin}/play/transitions#click`)
+  await page.getByText('The film did not load').waitFor()
+  down = false
+  await page.locator('.screen').click()
+  expect(
+    await until(() =>
+      page.locator('.screen video').evaluateAll(all => all.some(v => v.readyState > 1 && !v.paused))
+    ),
+    'catalog: a film that failed doesn’t come back'
+  )
+  await page.locator('button.step').last().click()
+  expect(await until(inSight), 'catalog: a pressed step plays a film out of sight')
+  await page.getByRole('button', { name: 'Look closer' }).click()
+  await page.getByRole('button', { name: 'Compare' }).click()
+  await page.locator('.picker button').nth(12).click()
+  expect(await until(inSight), 'catalog: picking changes a film out of sight')
+  await page.getByRole('button', { name: 'Compare' }).click()
+  await page.getByRole('heading', { name: 'Click and push' }).waitFor()
+  await page.context().close()
 }
 
 /* ---------- With and without the skills ---------- */
@@ -835,13 +1006,19 @@ await checkScrollbars()
 await inTurn([
   checkFilms,
   checkLoading,
-  checkHandbook,
   checkComparison,
+  checkCatalog,
+  checkCatalogCenter,
+  checkCatalogLoading,
+  checkCatalogLate,
+  checkCatalogPhone,
   checkUpdate,
   checkWay,
   checkCalm,
   checkTheme,
-  ...pages.map(route => () => checkHover(route)),
+  ...[...pages, '/play/transitions', '/play/transitions#click'].map(
+    route => () => checkHover(route)
+  ),
   ...Object.keys(DEMOS).map(id => () => checkDemo(id)),
   ...[...ids, ...work].map(id => () => checkHover(`/${id}`)),
 ])

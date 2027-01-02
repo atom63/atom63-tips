@@ -5,6 +5,7 @@ import { type Plugin, type ResolvedConfig, runnerImport } from 'vite'
 import type { COMPARISON as Head } from '../src/content/comparison-head.ts'
 import type { Field } from '../src/content/fields.ts'
 import type { Piece } from '../src/content/pieces.ts'
+import type { Way } from '../src/content/transitions.ts'
 import type { Tool } from '../src/content/tools.ts'
 import {
   AUTHOR,
@@ -146,6 +147,65 @@ export function pageHtml(
     .replace('</body>', () => `  ${wordsOf(page)}\n  </body>`)
 }
 
+/** A pattern's own page, with all its entries for a reader without JavaScript. */
+export function patternHtml(
+  html: string,
+  {
+    title,
+    line,
+    address,
+    picture,
+    ways,
+  }: {
+    title: string
+    line: string
+    address: string
+    picture: string
+    ways: Pick<Way, 'id' | 'name' | 'when' | 'carries' | 'how' | 'fails'>[]
+  }
+): string {
+  const url = `${SITE_URL}/${address}`
+  const image = `${SITE_URL}/${picture}`
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+    description: line,
+    url,
+    image,
+    inLanguage: 'en',
+    author: PERSON,
+  }
+  const words = ways.map(
+    ({ id, name, when, carries, how, fails }) =>
+      `<h2 id="${id}">${escaped(name.en)}</h2><p>Use it when: ${escaped(when.en)}. Carries over: ${escaped(carries.en)}.</p><p>${escaped(how.en)}</p><p>Fails when: ${escaped(fails.en)}</p>`
+  )
+  const head = [
+    `<meta property="og:site_name" content="${SITE_NAME}" />`,
+    '<meta property="og:type" content="article" />',
+    `<meta property="og:title" content="${escaped(title)}" />`,
+    `<meta property="og:description" content="${escaped(line)}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${image}" />`,
+    `<meta property="og:image:alt" content="${escaped(title)}" />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+    '<meta name="twitter:site" content="@atom63_" />',
+    `<link rel="canonical" href="${url}" />`,
+    `<link rel="alternate" type="text/markdown" href="${url}/${address.replace(/^.*\//, '')}.md" />`,
+    `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
+  ]
+  return html
+    .replace(/<title>[^<]*/, () => `<title>${escaped(title)} | ${SITE_NAME}`)
+    .replace(/(name="description"\s+content=")[^"]*/, (_, start: string) => start + escaped(line))
+    .replace('</head>', () => `  ${head.join('\n    ')}\n  </head>`)
+    .replace(
+      '</body>',
+      () =>
+        `  <noscript><main class="words"><h1>${escaped(title)}</h1>${words.join('\n')}</main></noscript>\n  </body>`
+    )
+}
+
 export function sharePlugin(drafts: boolean): Plugin {
   let alias: ResolvedConfig['resolve']['alias']
   return {
@@ -200,6 +260,24 @@ export function sharePlugin(drafts: boolean): Plugin {
           .replace(/<title>[^<]*/, `<title>Page not found | ${SITE_NAME}`)
           .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
       )
+      const { WAYS } = await read<typeof import('../src/content/transitions.ts')>(
+        '/src/content/transitions.ts'
+      )
+      for (const piece of pieces) {
+        if (!module.isExplore(piece) || !piece.page) continue
+        const address = module.pagePath(piece.page)
+        fs.mkdirSync(path.join(dir, path.dirname(address)), { recursive: true })
+        write(
+          `${address}.html`,
+          patternHtml(html, {
+            title: piece.title,
+            line: 'Seventeen transitions on one scene, each with a film, when to use it, how to do it and how it fails. With a Markdown file for agents.',
+            address,
+            picture: `${address}/share.jpg`,
+            ways: WAYS,
+          })
+        )
+      }
       const pages = pieces.flatMap(piece =>
         module.isExplore(piece) && piece.page ? [module.pagePath(piece.page)] : []
       )

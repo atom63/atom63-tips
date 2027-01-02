@@ -11,6 +11,7 @@ import {
 } from './explore'
 import { FIELDS } from './fields'
 import { mix } from './pieces'
+import { WAYS } from './transitions'
 import { visibleTips } from './tips'
 
 /** What a film may weigh, in bytes, as scripts/film.mjs makes them. */
@@ -44,13 +45,26 @@ describe('the pieces of Explore', () => {
     }
   })
 
-  it('name a page that is there, whose files are found without a slash at the end', () => {
+  it('name a page that has its words in Markdown, for an agent', () => {
     for (const { page } of visibleExplore(true)) {
       if (!page) continue
-      const html = readFileSync(`public/${pagePath(page)}.html`, 'utf8')
-      const files = [...html.matchAll(/(?:src|href|poster)="([^"#$]+)"/g)].map(found => found[1])
-      for (const at of files) expect(at, page.name).toMatch(/^(\/|https:)/)
+      const markdown = readFileSync(`public/${pagePath(page)}/${page.name}.md`, 'utf8')
+      expect(markdown, page.name).toMatch(/^# /m)
     }
+  })
+
+  it('has all seventeen transitions, whose addresses were shared and stay', () => {
+    const ids =
+      'click action carry through take reveal turn match swap edge hard light sound back split loop speed'
+    expect(WAYS.map(({ id }) => id)).toEqual(ids.split(' '))
+    for (const { id } of WAYS)
+      for (const file of [
+        `way-${id}.mp4`,
+        `start-${id}.jpg`,
+        `strip-${id}.jpg`,
+        `splice-${id}.jpg`,
+      ])
+        expect(existsSync(`public/play/transitions/${file}`), file).toBe(true)
   })
 
   it('share no address with a tip or a field', () => {

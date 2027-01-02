@@ -15,19 +15,31 @@ const SIDE = 720
 /** The side of a blur, in pixels. It goes into the page itself, so it has to be tiny. */
 const BLUR = 10
 const BLURS = 'src/content/blurs.gen.json'
+/** The pictures of a pattern are wide, and loaded by its page alone. */
+const PLAY_BLURS = 'src/content/transitions.blurs.gen.json'
 
 /** Every still as a data URI of a few pixels. */
 function makeBlurs() {
-  const stills = readdirSync('public/explore').filter(name => name.endsWith('.jpg'))
+  blur('public/explore', BLURS, name => name.endsWith('.jpg'), [BLUR, BLUR])
+  blur(
+    'public/play/transitions',
+    PLAY_BLURS,
+    name => /^(splice-|start-|way-why)/.test(name),
+    [16, 9]
+  )
+}
+
+function blur(from, to, which, [wide, high]) {
+  const stills = readdirSync(from).filter(which)
   const blurs = stills.sort().map(name => {
     const png = execFileSync('ffmpeg', [
-      ...['-loglevel', 'error', '-i', `public/explore/${name}`],
-      ...['-vf', `scale=${BLUR}:${BLUR}:flags=area`, '-pix_fmt', 'rgb24'],
+      ...['-loglevel', 'error', '-i', `${from}/${name}`],
+      ...['-vf', `scale=${wide}:${high}:flags=area`, '-pix_fmt', 'rgb24'],
       ...['-f', 'image2pipe', '-c:v', 'png', '-'],
     ])
     return [name.replace('.jpg', ''), `data:image/png;base64,${png.toString('base64')}`]
   })
-  writeFileSync(BLURS, `${JSON.stringify(Object.fromEntries(blurs), null, 2)}\n`)
+  writeFileSync(to, `${JSON.stringify(Object.fromEntries(blurs), null, 2)}\n`)
 }
 
 if (process.argv[2] === '--blurs') {
