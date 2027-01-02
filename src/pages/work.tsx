@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import { Button } from '@atom63/ui-react'
+import { Link } from '@tanstack/react-router'
 import { LoaderCircle, Pause, Play } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 import { Choice } from '@/components/demo-frame'
-import { type Explore, pagePath } from '@/content/explore'
+import type { Explore } from '@/content/explore'
 import { formOf } from '@/content/pieces'
 import { LEAVE, MOVE } from '@/lib/moves'
 import { useSeen } from '@/lib/seen'
@@ -97,10 +98,13 @@ export function Work({ explore }: { explore: Explore }) {
         <h2 id="tip-title">{title}</h2>
         <p>{line}</p>
         {page ? (
-          // A page outside the app, so a plain link and not the router's.
           <Button
             className="work-page"
-            render={<a href={`/${pagePath(page)}`}>{page.label}</a>}
+            render={
+              <Link params={{ page: page.name }} to="/play/$page">
+                {page.label}
+              </Link>
+            }
             size="md"
             variant="outline"
           />

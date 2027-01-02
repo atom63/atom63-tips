@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Char123TipChar125RouteImport } from './routes/{-$tip}'
+import { Route as PlayPageRouteImport } from './routes/play.$page'
 
 const Char123TipChar125Route = Char123TipChar125RouteImport.update({
   id: '/{-$tip}',
   path: '/{-$tip}',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayPageRoute = PlayPageRouteImport.update({
+  id: '/play/$page',
+  path: '/play/$page',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/{-$tip}': typeof Char123TipChar125Route
+  '/play/$page': typeof PlayPageRoute
 }
 export interface FileRoutesByTo {
   '/{-$tip}': typeof Char123TipChar125Route
+  '/play/$page': typeof PlayPageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/{-$tip}': typeof Char123TipChar125Route
+  '/play/$page': typeof PlayPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$tip}'
+  fullPaths: '/{-$tip}' | '/play/$page'
   fileRoutesByTo: FileRoutesByTo
-  to: '/{-$tip}'
-  id: '__root__' | '/{-$tip}'
+  to: '/{-$tip}' | '/play/$page'
+  id: '__root__' | '/{-$tip}' | '/play/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   Char123TipChar125Route: typeof Char123TipChar125Route
+  PlayPageRoute: typeof PlayPageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123TipChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/play/$page': {
+      id: '/play/$page'
+      path: '/play/$page'
+      fullPath: '/play/$page'
+      preLoaderRoute: typeof PlayPageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   Char123TipChar125Route: Char123TipChar125Route,
+  PlayPageRoute: PlayPageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

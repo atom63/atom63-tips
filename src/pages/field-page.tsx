@@ -4,7 +4,6 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowUpRight, Eye, ListChecks, MousePointerClick, Spline } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { pagePath } from '@/content/explore'
 import { type Field, FIELDS } from '@/content/fields'
 import { formOf, isExplore, type Piece, piecesIn } from '@/content/pieces'
 import { INSTALL, type Tool, TOOL_GROUPS, toolPath, TOOLS } from '@/content/tools'
@@ -171,13 +170,11 @@ function Row({ piece }: { piece: Piece }) {
       <span className="row-form">{formOf(piece)}</span>
     </>
   )
-  // A pattern is a page outside the app, so a plain link and not the router's.
   if (isExplore(piece) && piece.page)
     return (
-      // eslint-disable-next-line atom63/no-raw-control -- a whole row, as the others
-      <a className="row" data-tip={piece.id} href={`/${pagePath(piece.page)}`}>
+      <Link className="row" data-tip={piece.id} params={{ page: piece.page.name }} to="/play/$page">
         {words}
-      </a>
+      </Link>
     )
   return (
     <Link

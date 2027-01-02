@@ -44,9 +44,9 @@ file, `src/explore/<address>.ts`, that names it. A piece can have several films.
 pnpm film <address> <film> <video>   # a square film under 1 MB and its still, in public/explore (needs ffmpeg)
 ```
 
-A piece that is more than a film can have a page of its own, `public/play/<name>.html`, and name it in `page`: its
-row then leads to it, as a pattern. Its files are in `public/play/<name>/`, and it names them from the root of the
-site. Under `pnpm dev` its address ends in `.html`.
+A piece that is more than a film can have a page of its own, and name it in `page`: its row then leads to it, as a
+pattern. The page is a component in `src/pattern`, listed in `patterns.ts` there, its words are in
+`src/content` and its files in `public/play/<name>/`, with a `<name>.md` for agents and a `share.jpg` for links.
 
 It's a draft until it has an `approved` date, like a tip. Its first still is the picture for links.
 
