@@ -455,6 +455,11 @@ html:active-view-transition-type(page)::view-transition-new(root) {
   animation: page-comes var(--a63-motion-duration-slow) var(--a63-motion-ease-emphasized) both;
 }
 
+/* A little after the old one starts to go, or two large titles are read on top of each other. */
+html:active-view-transition-type(tab)::view-transition-new(*) {
+  animation-delay: calc(var(--a63-motion-duration-fast) / 2);
+}
+
 /* What has nothing to turn into, as the names on the other doors. */
 ::view-transition-old(*):only-child {
   animation: page-leaves var(--a63-motion-duration-fast) var(--a63-motion-ease-standard) both;
