@@ -2,9 +2,13 @@ import { createContext, use, useEffect, useEffectEvent } from 'react'
 
 /**
  * Set around a demo that plays by itself, on a card. Without it a reader operates the demo. In a film the steps come
- * once, each at its beat, in ms.
+ * once, each at its beat, in ms. In a list it stands still, and there a demo that starts empty can start at its end.
  */
-export const AutoContext = createContext<{ playing: boolean; beats?: number[] } | null>(null)
+export const AutoContext = createContext<{
+  playing: boolean
+  beats?: number[]
+  still?: boolean
+} | null>(null)
 
 /** How long each step of a demo that plays by itself stays, in ms. */
 const STEP = 2200
@@ -14,6 +18,9 @@ export const FILM = { turn: 4400, step: 3000, end: 2800 }
 
 /** Whether the demo is in a film. */
 export const useFilm = () => use(AutoContext)?.beats !== undefined
+
+/** Whether the demo never plays, as in a list. */
+export const useStill = () => use(AutoContext)?.still ?? false
 
 /** Steps that carry a value from 0 to 1, one a frame, for what the browser would otherwise move by its own clock. */
 export const glide = (from: number, to: number, move: (part: number) => void) =>
