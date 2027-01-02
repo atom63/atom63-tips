@@ -560,6 +560,17 @@ async function checkWay() {
   )
   await page.waitForTimeout(600)
 
+  // On before the last transition has run. An error on the page is a problem by itself.
+  await page.evaluate(async () => {
+    for (const name of ['Agents', 'Motion', 'Agents', 'Product']) {
+      const tabs = [...document.querySelectorAll('.tab')]
+      tabs.find(tab => tab.textContent === name).click()
+      await new Promise(resolve => setTimeout(resolve))
+    }
+  })
+  await isOn('Product')
+  await page.waitForTimeout(600)
+
   // From the end of the list, to see that it stays where it was.
   const tile = page.locator('.row').last()
   await tile.scrollIntoViewIfNeeded()
