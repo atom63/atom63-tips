@@ -5,16 +5,6 @@
   flex-wrap: wrap;
 }
 
-.pattern .lang {
-  align-self: center;
-  margin-inline-start: auto;
-}
-
-html[lang='zh'] .pattern :is(h1, h2, h3) {
-  font-family: var(--display), 'Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', serif;
-  letter-spacing: 0;
-}
-
 /* ---------- The catalog ---------- */
 
 .number {

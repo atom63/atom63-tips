@@ -1,11 +1,11 @@
-import type { Lang, Way } from '@/content/transitions'
+import type { Way } from '@/content/transitions'
 
 /** Two ways, question by question, so that each answer sits next to the other. */
-export function Side({ shown, lang }: { shown: (Way | undefined)[]; lang: Lang }) {
+export function Side({ shown }: { shown: (Way | undefined)[] }) {
   const rows: [string, 'carries' | 'moves' | 'fails'][] = [
-    [lang === 'en' ? 'Carries over' : '连着', 'carries'],
-    [lang === 'en' ? 'Moves' : '谁在动', 'moves'],
-    [lang === 'en' ? 'Fails when' : '会坏在', 'fails'],
+    ['Carries over', 'carries'],
+    ['Moves', 'moves'],
+    ['Fails when', 'fails'],
   ]
   return (
     <table className="versus">
@@ -13,7 +13,7 @@ export function Side({ shown, lang }: { shown: (Way | undefined)[]; lang: Lang }
         <tr>
           {shown.map((way, at) => (
             <th key={at} scope="col">
-              {way?.name[lang]}
+              {way?.name}
             </th>
           ))}
         </tr>
@@ -27,7 +27,7 @@ export function Side({ shown, lang }: { shown: (Way | undefined)[]; lang: Lang }
           </tr>
           <tr>
             {shown.map((way, at) => (
-              <td key={at}>{way?.[of][lang]}</td>
+              <td key={at}>{way?.[of]}</td>
             ))}
           </tr>
         </tbody>

@@ -3,7 +3,7 @@ import { Button } from '@atom63/ui-react'
 import { Columns2, Pause, Play, StepBack, StepForward, Volume2, VolumeX, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { blurOf, FILES, type Lang, type Way } from '@/content/transitions'
+import { blurOf, FILES, type Way } from '@/content/transitions'
 import { LEAVE } from '@/lib/moves'
 import { useArrived, Waiting } from './arrived'
 
@@ -91,7 +91,6 @@ interface StageProps {
   onJoined: (joined: boolean) => void
   loud: boolean
   onLoud: (loud: boolean) => void
-  lang: Lang
   /** One film, or two to compare. An empty place waits for the second. */
   shown: (Way | undefined)[]
   onCompare: () => void
@@ -102,7 +101,6 @@ interface StageProps {
 /** The films, each over its own strip. One clock drives them all. */
 export function Stage({
   ref,
-  lang,
   shown,
   onCompare,
   onPlace,
@@ -112,7 +110,6 @@ export function Stage({
   loud,
   onLoud,
 }: StageProps) {
-  const t = (en: string, zh: string) => (lang === 'en' ? en : zh)
   const films = useRef(new Map<number, HTMLVideoElement>())
   const root = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(
@@ -256,15 +253,12 @@ export function Stage({
             <button
               aria-label={
                 way && failed.includes(way.id)
-                  ? t('Try the film again', '重新加载片子')
+                  ? 'Try the film again'
                   : comparing
-                    ? t(
-                        `Change this one: ${way?.name.en ?? 'empty'}`,
-                        `换这一段：${way?.name.zh ?? '空'}`
-                      )
+                    ? `Change this one: ${way?.name ?? 'empty'}`
                     : running
-                      ? t('Pause', '暂停')
-                      : t('Play', '播放')
+                      ? 'Pause'
+                      : 'Play'
               }
               aria-pressed={comparing ? place === at : undefined}
               className="screen"
@@ -311,7 +305,7 @@ export function Stage({
                     initial={{ opacity: 0 }}
                     key="empty"
                   >
-                    {t('Pick the second one from the list', '从列表里选第二种')}
+                    Pick the second one from the list
                   </motion.span>
                 )}
                 {way && failed.includes(way.id) ? (
@@ -323,10 +317,10 @@ export function Stage({
                     key="failed"
                     role="status"
                   >
-                    <i>{t('The film did not load. Try again', '片子没加载出来，点一下重试')}</i>
+                    <i>The film did not load. Try again</i>
                   </motion.span>
                 ) : null}
-                {joined && way?.proof === 'pair' ? <Join key="join" lang={lang} way={way} /> : null}
+                {joined && way?.proof === 'pair' ? <Join key="join" way={way} /> : null}
               </AnimatePresence>
             </button>
             <AnimatePresence initial={false} mode="popLayout">
@@ -338,8 +332,8 @@ export function Stage({
                   key={way.id}
                   transition={{ duration: 0.2 }}
                 >
-                  {comparing ? <p className="reel-name">{way.name[lang]}</p> : null}
-                  <Strip lang={lang} onMove={time => go(time, at)} way={way} />
+                  {comparing ? <p className="reel-name">{way.name}</p> : null}
+                  <Strip onMove={time => go(time, at)} way={way} />
                 </motion.div>
               ) : null}
             </AnimatePresence>
@@ -348,7 +342,7 @@ export function Stage({
       </div>
       <div className="stage-bar">
         <Button
-          aria-label={running ? t('Pause', '暂停') : t('Play', '播放')}
+          aria-label={running ? 'Pause' : 'Play'}
           onClick={toggle}
           size="icon"
           tone="muted"
@@ -364,7 +358,7 @@ export function Stage({
           inert={!more && !comparing}
         >
           <Button
-            aria-label={t('One frame back', '退一格')}
+            aria-label="One frame back"
             onClick={() => step(-1)}
             size="icon"
             tone="muted"
@@ -373,7 +367,7 @@ export function Stage({
             <StepBack aria-hidden />
           </Button>
           <Button
-            aria-label={t('One frame on', '进一格')}
+            aria-label="One frame on"
             onClick={() => step(1)}
             size="icon"
             tone="muted"
@@ -382,7 +376,7 @@ export function Stage({
             <StepForward aria-hidden />
           </Button>
           <Button
-            aria-label={t('Quarter speed', '四分之一速度')}
+            aria-label="Quarter speed"
             aria-pressed={slow}
             className="toggle"
             onClick={() => setSlow(!slow)}
@@ -393,7 +387,7 @@ export function Stage({
             ¼×
           </Button>
           <Button
-            aria-label={t('Sound', '声音')}
+            aria-label="Sound"
             aria-pressed={loud}
             className="toggle"
             onClick={() => onLoud(!loud)}
@@ -419,13 +413,13 @@ export function Stage({
             <Swap name={String(comparing)}>
               {comparing ? <X aria-hidden /> : <Columns2 aria-hidden />}
             </Swap>
-            {t('Compare', '对比')}
+            Compare
           </Button>
         </div>
         {comparing ? null : (
           <Button
             aria-expanded={more}
-            aria-label={more ? t('Close these tools', '收起工具') : undefined}
+            aria-label={more ? 'Close these tools' : undefined}
             className="toggle look"
             onClick={() => {
               // What was set in there does not go on out of sight.
@@ -439,7 +433,7 @@ export function Stage({
             tone="muted"
             variant="ghost"
           >
-            {more ? <X aria-hidden /> : t('Look closer', '细看')}
+            {more ? <X aria-hidden /> : 'Look closer'}
           </Button>
         )}
       </div>
@@ -448,8 +442,7 @@ export function Stage({
 }
 
 /** The last frame before the cut and the first after it, as one picture. */
-function Join({ way, lang }: { way: Way; lang: Lang }) {
-  const t = (en: string, zh: string) => (lang === 'en' ? en : zh)
+function Join({ way }: { way: Way }) {
   const url = `${FILES}join-${way.id}.jpg`
   const state = useArrived(url)
   return (
@@ -460,9 +453,7 @@ function Join({ way, lang }: { way: Way; lang: Lang }) {
       initial={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
     >
-      {state === 'failed' ? (
-        <i role="status">{t('The two frames did not load', '这两格没加载出来')}</i>
-      ) : null}
+      {state === 'failed' ? <i role="status">The two frames did not load</i> : null}
       <AnimatePresence initial={false}>
         {state === 'here' ? (
           <motion.span
@@ -479,8 +470,8 @@ function Join({ way, lang }: { way: Way; lang: Lang }) {
             }
             transition={{ duration: 0.25 }}
           >
-            <i>{t('Before the cut', '切之前')}</i>
-            <i>{t('After the cut', '切之后')}</i>
+            <i>Before the cut</i>
+            <i>After the cut</i>
           </motion.span>
         ) : null}
       </AnimatePresence>
@@ -555,7 +546,7 @@ export function Swap({ name, children }: { name: string; children: React.ReactNo
 }
 
 /** The film laid out as its frames. It's in two pieces where the film is cut, and in one where it isn't. */
-function Strip({ way, lang, onMove }: { way: Way; lang: Lang; onMove: (time: number) => void }) {
+function Strip({ way, onMove }: { way: Way; onMove: (time: number) => void }) {
   const url = `${FILES}strip-${way.id}.jpg`
   const arrived = useArrived(url) !== 'waiting'
   const cut = way.cut === null ? null : way.cut / way.length
@@ -591,7 +582,7 @@ function Strip({ way, lang, onMove }: { way: Way; lang: Lang; onMove: (time: num
       <b aria-hidden />
       {/* eslint-disable-next-line atom63/no-raw-control -- the range lies over the strip, which is what it looks like */}
       <input
-        aria-label={lang === 'en' ? `Time in ${way.name.en}` : `${way.name.zh} 的时间`}
+        aria-label={`Time in ${way.name}`}
         defaultValue={startOf(way)}
         max={way.length}
         min={0}
