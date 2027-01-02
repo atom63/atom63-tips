@@ -250,6 +250,7 @@
 /* ---------- The page of a field ---------- */
 
 .tabs {
+  isolation: isolate;
   display: flex;
   gap: 0.25rem;
   margin-inline: -0.5rem;
@@ -257,7 +258,6 @@
 
 .tab {
   position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;
@@ -271,12 +271,13 @@
   background: var(--pressed);
 }
 
-/* The one you are in. It slides under the words, which stay where they are. */
+/* The one you are in. It slides under all the words, and a press on a tab it passes is for that tab. */
 .tab-plate {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
+  pointer-events: none;
   background: color-mix(in oklab, var(--a63-text-primary) 9%, transparent);
 }
 

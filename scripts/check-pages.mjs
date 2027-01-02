@@ -578,14 +578,16 @@ async function checkWay() {
   for (const name of ['Motion', 'Tools', 'Agents', 'Product']) {
     const { x, y, width, height } = await page.locator('.tab', { hasText: name }).boundingBox()
     await page.mouse.click(x + width / 2, y + height / 2)
-    await page.waitForTimeout(90)
+    expect(await until(() => address() === `/${name.toLowerCase()}`), `a press on ${name} is lost`)
     expect(
-      await page.evaluate(() =>
-        [...document.querySelectorAll('.tab')].every(tab => {
+      await page.evaluate(async () => {
+        // From here it runs. Before, the browser takes its snapshots, and nothing can be pressed for a frame or two.
+        await document.activeViewTransition?.ready.catch(() => undefined)
+        return [...document.querySelectorAll('.tab')].every(tab => {
           const { x, y, width, height } = tab.getBoundingClientRect()
           return tab.contains(document.elementFromPoint(x + width / 2, y + height / 2))
         })
-      ),
+      }),
       `the tabs can’t be pressed while ${name} comes in`
     )
     expect((await page.locator('.tab-plate').count()) === 1, 'more than one tab has a plate')
