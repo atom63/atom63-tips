@@ -15,6 +15,7 @@ export function MotionTabs() {
           params={{ tip: id }}
           to="/{-$tip}"
         >
+          {id === 'motion' ? <span className="tab-plate" /> : null}
           {name}
         </Link>
       ))}

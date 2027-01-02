@@ -573,6 +573,28 @@ async function checkWay() {
   await isOn('Product')
   await page.waitForTimeout(600)
 
+  // With the pointer, which doesn't reach what is in a snapshot: the tabs stay live, and their words out of the transition.
+  await page.evaluate(() => scrollTo(0, 30))
+  for (const name of ['Motion', 'Tools', 'Agents', 'Product']) {
+    const { x, y, width, height } = await page.locator('.tab', { hasText: name }).boundingBox()
+    await page.mouse.click(x + width / 2, y + height / 2)
+    await page.waitForTimeout(90)
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll('.tab')].every(tab => {
+          const { x, y, width, height } = tab.getBoundingClientRect()
+          return tab.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+        })
+      ),
+      `the tabs can’t be pressed while ${name} comes in`
+    )
+    expect((await page.locator('.tab-plate').count()) === 1, 'more than one tab has a plate')
+    expect((await page.evaluate(() => scrollY)) === 30, `pressing ${name} moves the page`)
+  }
+  await isOn('Product')
+  expect(address() === '/product', `pressing tabs quickly leads to ${address()}`)
+  await page.waitForTimeout(600)
+
   // From the end of the list, to see that it stays where it was.
   const tile = page.locator('.row').last()
   await tile.scrollIntoViewIfNeeded()

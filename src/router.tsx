@@ -25,6 +25,8 @@ export const router = createRouter({
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
       if (calm || !fromLocation) return false
       if (sheet) return ['sheet']
+      // Between two fields, which have the same top.
+      if (pages.every(page => fieldOf(page))) return ['tab']
       return pages.every(page => !page || fieldOf(page)) ? ['page'] : false
     },
   },

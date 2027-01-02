@@ -49,8 +49,13 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
               data-here={id === field.id || undefined}
               key={id}
               params={{ tip: id }}
+              // You see the tabs when you press one, so the page is near its top, and going there would be a jump.
+              resetScroll={false}
               to="/{-$tip}"
             >
+              {id === field.id ? (
+                <motion.span className="tab-plate" layoutId="tab" transition={MOVE} />
+              ) : null}
               {name}
             </Link>
           ))}

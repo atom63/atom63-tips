@@ -256,6 +256,8 @@
 }
 
 .tab {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;
@@ -269,9 +271,13 @@
   background: var(--pressed);
 }
 
-.tab[data-here] {
+/* The one you are in. It slides under the words, which stay where they are. */
+.tab-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: color-mix(in oklab, var(--a63-text-primary) 9%, transparent);
-  view-transition-name: tab;
 }
 
 .page main > h1:not(.intro) {
@@ -421,10 +427,40 @@ li > .command {
   animation-timing-function: var(--a63-motion-ease-emphasized);
 }
 
+/* From field to field the top stays as it is and only what is under it changes. What is in a snapshot can't be pressed, so
+   the page itself is left out, and a press on the next tab lands while this one still comes in. */
+::view-transition {
+  pointer-events: none;
+}
+
+html:active-view-transition-type(tab) {
+  view-transition-name: none;
+}
+
+html:active-view-transition-type(tab) .page main {
+  view-transition-name: main;
+}
+
+html:active-view-transition-type(tab) .foot {
+  view-transition-name: foot;
+}
+
+/* They turn into nothing on the next page, so they go with the rest of it. */
+html:active-view-transition-type(tab) .page main > :is(h1, .view) {
+  view-transition-name: none !important;
+}
+
+/* Both at their own size, in the place of the new one. */
+html:active-view-transition-type(tab)::view-transition-group(*) {
+  animation: none;
+}
+
+html:active-view-transition-type(tab)::view-transition-old(*),
 html:active-view-transition-type(page)::view-transition-old(root) {
   animation: page-leaves var(--a63-motion-duration-fast) var(--a63-motion-ease-standard) both;
 }
 
+html:active-view-transition-type(tab)::view-transition-new(*),
 html:active-view-transition-type(page)::view-transition-new(root) {
   animation: page-comes var(--a63-motion-duration-slow) var(--a63-motion-ease-emphasized) both;
 }
