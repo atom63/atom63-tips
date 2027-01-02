@@ -589,8 +589,9 @@ async function checkWay() {
   await page.waitForTimeout(600)
 
   // With the pointer, which doesn't reach what is in a snapshot: the tabs stay live, and their words out of the transition.
+  // Not Agents, whose page is too short to scroll.
   await page.evaluate(() => scrollTo(0, 30))
-  for (const name of ['Motion', 'Tools', 'Agents', 'Product']) {
+  for (const name of ['Motion', 'Tools', 'Product']) {
     const { x, y, width, height } = await page.locator('.tab', { hasText: name }).boundingBox()
     await page.mouse.click(x + width / 2, y + height / 2)
     expect(await until(() => address() === `/${name.toLowerCase()}`), `a press on ${name} is lost`)
