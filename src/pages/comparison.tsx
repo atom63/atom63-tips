@@ -21,7 +21,7 @@ import {
   type Side,
   SIDE_NAMES,
   SIDES,
-  TAPS,
+  TAP,
   type Words,
 } from '@/content/comparison'
 import { COMPARISON } from '@/content/comparison-head'
@@ -45,11 +45,14 @@ export function Comparison() {
         <h1 id="main" ref={title} tabIndex={-1}>
           {COMPARISON.title}
         </h1>
-        <p className="view">The same prompt and the same model. One small thing at a time.</p>
+        <p className="view">What an agent does differently with them, one small thing at a time.</p>
 
         <section>
-          <p className="muted">
-            Haiku made these five. Opus 5.6 showed no difference on them, in one run each.
+          <p>
+            Haiku made the originals from one prompt, <Original side="without" file="parts" /> and{' '}
+            <Original side="with" file="parts" />. These five are drawn again from what I measured
+            on them, so that only one thing differs. Opus 5.6 showed no difference on them, in one
+            run each.
           </p>
           <ol className="parts">
             {PARTS.map(part => (
@@ -73,46 +76,16 @@ export function Comparison() {
         </section>
 
         <section>
-          <div className="example" data-ground="violet">
-            <div className="example-top">
-              <div>
-                <h2>A tap that cancels one delete and opens another</h2>
-                <p>
-                  On a phone, press Delete on a folder. Then cancel with a tap outside the dialog,
-                  over another Delete.
-                </p>
-              </div>
-            </div>
-            <div className="pair">
-              {SIDES.map(side => (
-                <figure key={side}>
-                  <div className="ground taps" data-side={side}>
-                    {TAPS[side].stills.map((alt, at) => (
-                      <img
-                        alt={alt}
-                        height={600}
-                        key={alt}
-                        loading="lazy"
-                        src={`${FILES}tap-${side}-${at + 1}.webp`}
-                        width={390}
-                      />
-                    ))}
-                  </div>
-                  <Caption side={side} words={TAPS[side].result}>
-                    {/* eslint-disable-next-line atom63/no-raw-control -- a link inside a line of text, without a button's box */}
-                    <a
-                      className="text-link"
-                      href={`${FILES}folders-${side}`}
-                      rel="noopener"
-                      target="_blank"
-                    >
-                      Try the page<span className="sr-only"> made {side}, in a new tab</span>
-                    </a>
-                  </Caption>
-                </figure>
-              ))}
-            </div>
+          <div className="example" data-ground={TAP.hue}>
+            <PartPair part={TAP}>
+              On a phone, press Delete on a folder. Then cancel with a tap outside the dialog, over
+              another Delete.
+            </PartPair>
           </div>
+          <p>
+            Drawn again too. Try the whole pages, <Original side="without" file="folders" /> and{' '}
+            <Original side="with" file="folders" />.
+          </p>
           <p className="muted">
             Opus 5.6 made both pages, the second with ui-interaction, one run each. Touch was
             emulated in Chromium: no real phone, no Safari. The server behind them is a stand-in: it
@@ -168,8 +141,26 @@ const PART_WIDTH = 400
 /** How long the frames take to fade before they start over, in ms. */
 const FADE = 150
 
-/** The same part from both runs. Play takes the same steps in both at once, and a reader can press anything in them. */
-function PartPair({ part: { id, title, skills, height, still, ruler, ...words } }: { part: Part }) {
+interface PartPairProps {
+  part: Part
+  /** What to do in it, where the title doesn't say. */
+  children?: ReactNode
+}
+
+/** A page as the agent made it, in a tab of its own. */
+function Original({ side, file }: { side: Side; file: 'parts' | 'folders' }) {
+  return (
+    // eslint-disable-next-line atom63/no-raw-control -- a link inside a line of text, without a button's box
+    <a className="text-link" href={`${FILES}${file}-${side}`} rel="noopener" target="_blank">
+      {side}
+      <span className="sr-only"> the skills, in a new tab</span>
+    </a>
+  )
+}
+
+/** The same part on both sides. Play takes the same steps in both at once, and a reader can press anything in them. */
+function PartPair({ part, children }: PartPairProps) {
+  const { id, title, skills, height, still, slow, ruler } = part
   const pair = useRef<HTMLDivElement>(null)
   const loaded = useRef(new Set<string>())
   const [shown, setShown] = useState(false)
@@ -220,7 +211,11 @@ function PartPair({ part: { id, title, skills, height, still, ruler, ...words } 
       <div className="example-top">
         <div>
           <h2>{title}</h2>
-          <p className="muted">{skills}</p>
+          {children ? <p>{children}</p> : null}
+          <p className="muted">
+            {skills}
+            {slow ? '. Played four times slower.' : null}
+          </p>
         </div>
         {still ? null : (
           <Button aria-label={`Play both: ${title}`} onClick={play} variant="outline">
@@ -231,20 +226,20 @@ function PartPair({ part: { id, title, skills, height, still, ruler, ...words } 
       <div className="pair" ref={pair}>
         {SIDES.map(side => (
           <figure key={side}>
-            <Scaled height={height} side={side}>
+            <Scaled height={height}>
               <iframe
                 data-shown={shown || undefined}
                 height={height}
                 loading="lazy"
                 onLoad={() => arrive(side)}
                 // Not with a #: the browser would scroll this page to the part.
-                src={`${FILES}parts-${side}?${id}`}
+                src={`${FILES}one?${id}-${side}`}
                 title={`${title}: ${SIDE_NAMES[side].toLowerCase()}`}
                 width={PART_WIDTH}
               />
               {ruler ? <Ruler part={id} shown={shown} what={ruler} /> : null}
             </Scaled>
-            <Caption side={side} words={words[side]} />
+            <Caption side={side} words={part[side]} />
           </figure>
         ))}
       </div>
@@ -252,34 +247,23 @@ function PartPair({ part: { id, title, skills, height, still, ruler, ...words } 
   )
 }
 
-interface CaptionProps {
-  side: Side
-  words: Words
-  children?: ReactNode
-}
-
-function Caption({ side, words: [short, more], children }: CaptionProps) {
+function Caption({ side, words: [short, more] }: { side: Side; words: Words }) {
   return (
     <figcaption>
       <span className="muted">{SIDE_NAMES[side]}</span>
       <b>{short}</b>
-      {more || children ? (
-        <p>
-          {more} {children}
-        </p>
-      ) : null}
+      {more ? <p>{more}</p> : null}
     </figcaption>
   )
 }
 
 interface ScaledProps {
-  side: Side
   height: number
   children: ReactNode
 }
 
 /** A stage for a part, which is drawn smaller where there isn't room for all of it. */
-function Scaled({ side, height, children }: ScaledProps) {
+function Scaled({ height, children }: ScaledProps) {
   const room = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
   useEffect(() => {
@@ -290,7 +274,7 @@ function Scaled({ side, height, children }: ScaledProps) {
     return () => resized.disconnect()
   }, [])
   return (
-    <div className="ground part-stage" data-side={side}>
+    <div className="ground part-stage">
       {/* eslint-disable-next-line atom63/no-inline-style -- its size comes from the stage it's on */}
       <div ref={room} style={{ blockSize: height * scale }}>
         {/* eslint-disable-next-line atom63/no-inline-style -- as above */}

@@ -44,9 +44,9 @@ export function Ruler({ part, what, shown }: RulerProps) {
       const section = frame.contentDocument?.getElementById(part)
       if (!section) return
       if (what === 'start') {
-        const heading = section.querySelector('h3, h2')
-        const first = section.querySelector('nav a, nav button')
-        const last = section.querySelector('nav li:last-child button, nav a:last-child')
+        const heading = section.querySelector('h2')
+        const first = section.querySelector('nav button')
+        const last = section.querySelector('nav li:last-child button')
         if (!heading || !first || !last) return
         const top = start(heading)
         const words = start(first)

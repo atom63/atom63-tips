@@ -971,6 +971,22 @@ async function checkComparison() {
   await page.waitForLoadState('networkidle')
   const at = await page.evaluate(() => scrollY)
   expect(at === 0, `skills: it opens ${at}px down the page`)
+  // At rest the two sides of an example are as tall as each other and say the same, so that one thing differs.
+  for (const example of await page.locator('.example').all()) {
+    await example.scrollIntoViewIfNeeded()
+    const sides = () =>
+      example.locator('iframe').evaluateAll(frames =>
+        frames.map(frame => {
+          const shown = frame.contentDocument?.querySelector('[data-shown]')
+          return shown ? `${shown.innerText} ${shown.offsetHeight}` : ''
+        })
+      )
+    const same = async () => {
+      const [one, other] = await sides()
+      return Boolean(one) && one === other
+    }
+    expect(await until(same), `skills: the sides differ at rest: ${(await sides()).join(' / ')}`)
+  }
   const part = page.locator('.parts > li', { hasText: 'The label changes' })
   const play = part.getByRole('button', { name: /^Play both/ })
   await play.scrollIntoViewIfNeeded()

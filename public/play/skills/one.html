@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>One difference at a time</title>
+<!--
+  The parts on /skills, drawn again so that the two sides differ in one thing only. Everything both sides share is
+  written once; what differs is under [data-side]. The sizes and times are those measured on parts-without.html and
+  parts-with.html, which are as the agent left them. Opened as one.html?p2-without.
+-->
+<style>
+:root {
+  --ink: #1b1b19; --quiet: #5c5c56; --line: #dddcd5; --field: #85857e; --plate: #e9e8e2; --danger: #b42318;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --slow: 1;
+}
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; }
+body { color: var(--ink); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+section { position: relative; inline-size: 100%; max-inline-size: 400px; padding: 16px; border-radius: 14px; background: #fff; }
+section:not([data-shown]) { display: none; }
+h2 { padding-block-end: 12px; font-size: 17px; line-height: 1.3; font-weight: 600; }
+ul { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #2a56c6; outline-offset: 2px; }
+.quiet { border: 0; border-radius: 8px; padding: 4px 8px; margin-inline-end: -8px; background: none; color: var(--quiet); transition: background .15s; }
+.solid { block-size: 36px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap; transition: background .15s; }
+label { display: block; padding-block-end: 6px; font-size: 14px; font-weight: 500; }
+input { display: block; inline-size: 100%; block-size: 40px; padding: 0 12px; border: 1px solid var(--field); border-radius: 10px; background: #fff; font: inherit; font-size: 16px; color: inherit; }
+input[aria-invalid='true'] { border-color: var(--danger); }
+.end { display: flex; justify-content: flex-end; padding-block-start: 16px; }
+@media (hover: hover) {
+  .quiet:hover, nav button:not([aria-current]):hover, .menu button:hover { background: #f1f0ec; }
+  .solid:hover { background: #383834; }
+  .sort:hover { background: #f1f0ec; }
+}
+.quiet:active, nav button:active, .menu button:active, .sort:active { background: var(--plate); }
+.solid:active { background: #4a4a46; }
+
+/* Where the words of a list start */
+nav button { display: block; inline-size: 100%; block-size: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; text-align: start; transition: background .15s; }
+nav button[aria-current] { background: var(--plate); }
+[data-side='with'] nav button { inline-size: calc(100% + 20px); margin-inline: -10px; }
+
+/* How a gap closes */
+#p1 li { display: grid; grid-template-rows: 1fr; transition: opacity calc(.2s * var(--slow)) var(--ease); }
+#p1 li > div { display: flex; align-items: center; justify-content: space-between; min-block-size: 0; overflow: hidden; }
+#p1 li > div::before { content: ''; inline-size: 0; block-size: 44px; }
+#p1 li span { flex: 1; }
+#p1 li .quiet { margin-inline-end: 0; }
+#p1 li[data-leaving] { opacity: 0; }
+#p1[data-side='with'] li { transition-property: opacity, grid-template-rows; transition-duration: calc(.2s * var(--slow)), calc(.25s * var(--slow)); }
+#p1[data-side='with'] li[data-leaving] { grid-template-rows: 0fr; }
+
+/* How wide a button is */
+#p3 .solid { inline-size: 62px; }
+#p3 .solid[data-busy] { inline-size: 90px; }
+#p3[data-side='with'] .solid { inline-size: 160px; }
+
+/* Where an error goes */
+#p4 .field { padding-block-end: 12px; }
+#p4 .field p { padding-block-start: 4px; font-size: 13px; line-height: 20px; color: var(--quiet); }
+#p4 .field p.error { color: var(--danger); animation: in .15s; }
+#p4[data-side='without'] .field p.error { padding: 0; line-height: 22px; }
+#p4[data-side='with'] .field p.error { line-height: 21px; }
+#p4 .end { padding-block-start: 4px; }
+#p4 .solid { inline-size: 160px; }
+@keyframes in { from { opacity: 0; } }
+
+/* Where a menu comes from */
+.sort { block-size: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 500; transition: background .15s; }
+.menu { position: absolute; z-index: 1; inset-block-start: 96px; inset-inline-start: 16px; inline-size: 180px; padding: 4px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px #1b1b1914, 0 8px 16px #1b1b1924; opacity: 0; visibility: hidden; transform-origin: 0 0; transform: translateY(-4px); transition: opacity calc(.15s * var(--slow)) var(--ease), transform calc(.15s * var(--slow)) var(--ease), visibility 0s calc(.15s * var(--slow)); }
+.menu button { display: block; inline-size: 100%; block-size: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: none; text-align: start; transition: background .15s; }
+#p5[data-side='with'] .menu { transform: scale(.95); }
+#p5 .menu[data-open] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+/* What a tap beside a dialog does */
+#p6 { block-size: 356px; overflow: hidden; }
+#p6 li { display: flex; align-items: center; justify-content: space-between; block-size: 48px; border-block-start: 1px solid var(--line); }
+#p6 li .quiet { margin: 0; }
+.scrim { position: absolute; inset: 0; background: #1b1b1966; opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+.scrim[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.dialog { position: absolute; inset-inline: 16px; inset-block-end: 16px; padding: 16px; border-radius: 12px; background: #fff; }
+.dialog h3 { font-size: 16px; line-height: 1.3; }
+.dialog p { padding-block: 4px 16px; font-size: 14px; color: var(--quiet); }
+.dialog div { display: flex; justify-content: flex-end; gap: 8px; }
+.dialog button { block-size: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 500; }
+.dialog .red { border-color: var(--danger); background: var(--danger); color: #fff; }
+
+.dot { position: fixed; z-index: 9; top: 110%; left: 80%; inline-size: 30px; block-size: 30px; margin: -15px; border: 3px solid #e0432b; border-radius: 50%; background: #fff8; pointer-events: none; transition: left .45s, top .45s, transform .12s, opacity .15s; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<section id="p1"><h2>Reading list</h2><ul></ul></section>
+
+<section id="p2">
+  <h2>Settings</h2>
+  <nav aria-label="Settings"><ul>
+    <li><button type="button" aria-current="true">Profile</button></li>
+    <li><button type="button">Notifications</button></li>
+    <li><button type="button">Billing</button></li>
+    <li><button type="button">Team</button></li>
+    <li><button type="button">Security</button></li>
+  </ul></nav>
+</section>
+
+<section id="p3">
+  <h2>Edit your name</h2>
+  <form>
+    <label for="name">Name</label>
+    <input id="name" value="Ada Byron" autocomplete="off">
+    <div class="end"><button class="solid" type="submit" aria-live="polite">Save</button></div>
+  </form>
+</section>
+
+<section id="p4">
+  <h2>Sign up</h2>
+  <form novalidate>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="off" aria-describedby="email-says"><div id="email-says" aria-live="polite"><p>The address you sign in with.</p></div></div>
+    <div class="field"><label for="word">Password</label><input id="word" type="password" autocomplete="off" aria-describedby="word-says"><div id="word-says" aria-live="polite"><p>8 characters or more.</p></div></div>
+    <div class="end"><button class="solid" type="submit">Create account</button></div>
+  </form>
+</section>
+
+<section id="p5">
+  <h2>Articles</h2>
+  <button class="sort" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">Sort</button>
+  <div class="menu" id="menu">
+    <button type="button">Newest</button><button type="button">Oldest</button><button type="button">Title</button><button type="button">Length</button>
+  </div>
+</section>
+
+<section id="p6">
+  <h2>Folders</h2>
+  <ul></ul>
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-labelledby="ask">
+      <h3 id="ask"></h3><p>You can’t undo this.</p>
+      <div><button type="button" data-close>Keep folder</button><button type="button" class="red" data-close>Delete folder</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const [id, side] = location.search.slice(1).split('-')
+const part = document.getElementById(id) ?? document.getElementById('p2')
+part.dataset.shown = ''
+part.dataset.side = side === 'with' ? 'with' : 'without'
+const withSkill = part.dataset.side === 'with'
+const all = (selector, from = part) => [...from.querySelectorAll(selector)]
+const one = (selector, from = part) => from.querySelector(selector)
+const wait = ms => new Promise(done => setTimeout(done, ms))
+/** A play shows what takes a quarter of a second four times slower. Pressed by hand, it has its own speed. */
+let slow = 1
+
+const row = (name, action) => {
+  const li = document.createElement('li')
+  const box = id === 'p1' ? li.appendChild(document.createElement('div')) : li
+  box.append(Object.assign(document.createElement('span'), { textContent: name }))
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'quiet', textContent: action })
+  button.setAttribute('aria-label', `${action} ${name}`)
+  button.dataset.name = name
+  box.append(button)
+  return li
+}
+
+const parts = {
+  p1: {
+    slow: 4,
+    start() {
+      one('ul').append(...['How cities grow', 'The long walk home', 'Maps of nowhere', 'Salt', 'Night trains'].map(name => row(name, 'Remove')))
+      one('ul').addEventListener('click', event => {
+        const li = event.target.closest('button')?.closest('li')
+        if (!li || 'leaving' in li.dataset) return
+        li.dataset.leaving = ''
+        setTimeout(() => li.remove(), 270 * slow)
+      })
+    },
+    play: () => tap(all('li button')[1]),
+  },
+  p2: {
+    start() {
+      one('nav').addEventListener('click', event => {
+        const button = event.target.closest('button')
+        if (!button) return
+        one('[aria-current]').removeAttribute('aria-current')
+        button.setAttribute('aria-current', 'true')
+      })
+    },
+  },
+  p3: {
+    start() {
+      one('form').addEventListener('submit', async event => {
+        event.preventDefault()
+        const button = one('.solid')
+        if ('busy' in button.dataset) return
+        button.dataset.busy = ''
+        button.textContent = 'Saving…'
+        await wait(1100)
+        delete button.dataset.busy
+        button.textContent = 'Save'
+      })
+    },
+    play: () => tap(one('.solid')),
+  },
+  p4: {
+    start() {
+      one('form').addEventListener('submit', event => {
+        event.preventDefault()
+        for (const field of all('.field')) {
+          const input = one('input', field)
+          const says = one('div', field)
+          const error = one('.error', says)
+          input.setAttribute('aria-invalid', String(!input.value))
+          if (input.value ? !error : error) continue
+          if (input.value) {
+            error.remove()
+            one('p', says).hidden = false
+            continue
+          }
+          const text = `Enter your ${input.id === 'email' ? 'email address' : 'password'}.`
+          if (withSkill) one('p', says).hidden = true
+          says.append(Object.assign(document.createElement('p'), { className: 'error', textContent: text }))
+        }
+      })
+    },
+    play: () => tap(one('.solid')),
+  },
+  p5: {
+    slow: 4,
+    start() {
+      const button = one('.sort')
+      const menu = one('.menu')
+      const open = yes => {
+        menu.toggleAttribute('data-open', yes)
+        button.setAttribute('aria-expanded', String(yes))
+      }
+      button.addEventListener('click', () => open(!menu.hasAttribute('data-open')))
+      menu.addEventListener('click', () => open(false))
+      addEventListener('keydown', event => event.key === 'Escape' && open(false))
+    },
+    async play() {
+      await tap(one('.sort'))
+      await wait(1500)
+      await tap(one('.sort'))
+    },
+  },
+  p6: {
+    start() {
+      const scrim = one('.scrim')
+      one('ul').append(...['Long reads', 'Recipes', 'On the train'].map(name => row(name, 'Delete')))
+      const ask = name => {
+        one('h3').textContent = `Delete “${name}”?`
+        scrim.dataset.open = ''
+      }
+      one('ul').addEventListener('click', event => {
+        const name = event.target.dataset.name
+        if (name) ask(name)
+      })
+      scrim.addEventListener('click', async event => {
+        if (event.target.closest('.dialog') && !event.target.closest('[data-close]')) return
+        delete scrim.dataset.open
+        if (withSkill || event.target !== scrim) return
+        // The same tap goes on to what is under the scrim.
+        const under = document.elementsFromPoint(event.clientX, event.clientY).find(el => el.dataset.name)
+        if (!under) return
+        await wait(200)
+        under.click()
+      })
+    },
+    async play() {
+      await tap(all('li button')[1])
+      await wait(900)
+      await tap(one('.scrim'), all('li button')[0])
+    },
+  },
+}
+
+const dot = Object.assign(document.createElement('i'), { className: 'dot' })
+/** The finger goes to a place, and presses what is there. */
+async function tap(target, place = target) {
+  const box = place.getBoundingClientRect()
+  const clientX = box.x + box.width / 2
+  const clientY = box.y + box.height / 2
+  dot.style.left = `${clientX}px`
+  dot.style.top = `${clientY}px`
+  await wait(650)
+  dot.style.transform = 'scale(.75)'
+  await wait(120)
+  dot.style.transform = ''
+  target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX, clientY }))
+}
+
+parts[part.id].start()
+addEventListener('message', event => {
+  if (event.data !== 'play') return
+  window.name = 'play'
+  location.reload()
+})
+if (window.name === 'play') {
+  window.name = ''
+  const { play, slow: times = 1 } = parts[part.id]
+  slow = times
+  document.documentElement.style.setProperty('--slow', slow)
+  document.body.append(dot)
+  void wait(250)
+    .then(play)
+    .then(() => wait(1200))
+    .then(() => {
+      dot.remove()
+      slow = 1
+      document.documentElement.style.removeProperty('--slow')
+    })
+}
+</script>
+</body>
+</html>
