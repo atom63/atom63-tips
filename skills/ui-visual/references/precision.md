@@ -12,7 +12,7 @@ Numbers first, then the eye. Line up what is seen, the ink, not the box around i
 
 | What looks off | Why | Fix |
 | --- | --- | --- |
-| A ghost or icon button at a container's edge looks pushed in | Its own padding | Pull it out by that padding, so the icon stands on the edge. A button with a plate that is always visible lines up by the plate |
+| A ghost or icon button at a container's edge looks pushed in | Its own padding | Pull it out by that padding, so the icon stands on the edge. A button or tab row with a plate that is always visible lines up by the plate |
 | A text button, tab, link or list row looks pushed in under a heading | Its hit target or hover plate has padding, and that padding was lined up instead of the words | The words stand on the page's line; the padding hangs outside it: `margin-inline: calc(-1 * <its padding>)`. The target stays as large, the plate shows only on hover. Keep 4px to the screen's edge, and check that no parent cuts it off |
 | An icon beside two lines of text floats between them | It is centred on the block | Centre it on the first line: a slot one line tall (`1lh`) |
 | A play triangle or a send arrow looks off in its circle | Its weight is on one side | Centre the shape's weight, not its box: about 1 to 2px at 24px, towards the point. Fix it in the icon, once |
@@ -27,7 +27,7 @@ A nudge inside an icon may be 1 or 2px. A correction between boxes is a whole 4p
 
 ## Spacing
 
-The steps are in `SKILL.md`, section 3. What goes wrong after picking them:
+The steps are in `ui-visual`'s `SKILL.md`, section 3. What goes wrong after picking them:
 
 - **Inside is smaller than outside.** The room around a group is larger than the room in it. Plates 8px apart with 13px inside them read as one strip.
 - **Same role, same gap,** on every screen and in every state. Compare with the neighbours, not only with the scale: a legal value can still be the wrong one.
