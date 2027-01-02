@@ -1,18 +1,19 @@
 import { type ReactNode, useEffect, useRef } from 'react'
-import { CopyButton } from '@atom63/ui-react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
-import { type Field, FIELDS } from '@/content/fields'
+import type { Field } from '@/content/fields'
 import { formOf, isExplore, type Piece, piecesIn } from '@/content/pieces'
 import { INSTALL, type Tool, TOOL_GROUPS, toolPath, TOOLS } from '@/content/tools'
 import { MOVE } from '@/lib/moves'
 import { Bar } from './bar'
+import { Command } from './command'
 import { Film } from './film'
 import { Foot } from './foot'
 import { Mini } from './mini'
 import { Opened } from './opened'
+import { Tabs } from './tabs'
 
 interface FieldPageProps {
   field: Field
@@ -42,27 +43,7 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
     <>
       <div className="page" inert={open !== undefined}>
         <Bar />
-        <nav aria-label="Fields" className="tabs">
-          {FIELDS.map(({ id, name }) => (
-            // The field of an open piece is still the one you are in.
-            <Link
-              aria-current={id === field.id ? 'page' : undefined}
-              className="tab"
-              // The router says it a moment early, and then two would be the one.
-              data-here={id === field.id || undefined}
-              key={id}
-              params={{ tip: id }}
-              // You see the tabs when you press one, so the page is near its top, and going there would be a jump.
-              resetScroll={false}
-              to="/{-$tip}"
-            >
-              {id === field.id ? (
-                <motion.span className="tab-plate" layoutId="tab" transition={MOVE} />
-              ) : null}
-              {name}
-            </Link>
-          ))}
-        </nav>
+        <Tabs here={field.id} />
         <main>
           {/* The tab above already says which field this is, so the title is the view. */}
           {/* eslint-disable-next-line atom63/no-inline-style -- it comes out of the door on the home page */}
@@ -75,7 +56,16 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
               ? TOOL_GROUPS.map(group => (
                   <section key={group}>
                     <h2>{group}</h2>
-                    {group === 'Skills' ? <Command of="all four skills">{INSTALL}</Command> : null}
+                    {group === 'Skills' ? (
+                      <>
+                        <p className="lists-line">
+                          <Link className="text-link" to="/skills">
+                            See what they change, side by side
+                          </Link>
+                        </p>
+                        <Command of="all four skills">{INSTALL}</Command>
+                      </>
+                    ) : null}
                     <ol>
                       {TOOLS.filter(tool => tool.group === group).map(tool => (
                         <li key={tool.name}>
@@ -108,22 +98,6 @@ export function FieldPage({ field, pieces, open }: FieldPageProps) {
         {open ? <Opened key={open.id} onClose={close} piece={open} /> : null}
       </AnimatePresence>
     </>
-  )
-}
-
-/** A command to take away. */
-function Command({ of, children }: { of: string; children: string }) {
-  return (
-    <div className="command">
-      <code>{children}</code>
-      <CopyButton
-        label={`Copy the command for ${of}`}
-        size="icon-sm"
-        successMessage="Command copied"
-        value={children}
-        variant="ghost"
-      />
-    </div>
   )
 }
 

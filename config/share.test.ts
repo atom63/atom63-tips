@@ -84,6 +84,14 @@ it('describes the site on the home page', () => {
   expect(pageHtml(html, { pieces })).toContain('rel="canonical" href="https://tips.atom63.io/"')
 })
 
+it('gives a page of its own its title, address and words', () => {
+  const own = { id: 'skills', title: 'With and without', line: 'The same prompt.' }
+  const page = pageHtml(html, { pieces, own })
+  expect(page).toContain('<title>With and without | Tips by ATOM63</title>')
+  expect(page).toContain('<link rel="canonical" href="https://tips.atom63.io/skills" />')
+  expect(page).toContain('<p>The same prompt.</p>')
+})
+
 it('gives a pattern its own head and every entry in words', () => {
   const way = {
     id: 'hard',

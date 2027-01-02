@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 
+import { COMPARISON } from './content/comparison-head'
 import { Message } from './components/message'
 import { fieldOf } from './content/fields'
 import { routeTree } from './routeTree.gen'
@@ -25,9 +26,9 @@ export const router = createRouter({
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
       if (calm || !fromLocation) return false
       if (sheet) return ['sheet']
-      // Between two fields, which have the same top.
-      if (pages.every(page => fieldOf(page))) return ['tab']
-      return pages.every(page => !page || fieldOf(page)) ? ['page'] : false
+      if (!pages.every(page => !page || fieldOf(page) || page === COMPARISON.id)) return false
+      // Away from the home page they all have the same top.
+      return pages.every(Boolean) ? ['tab'] : ['page']
     },
   },
 })

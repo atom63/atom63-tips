@@ -417,7 +417,7 @@ img[data-shows='start'] {
   animation-timing-function: var(--a63-motion-ease-emphasized);
 }
 
-/* From field to field the top stays as it is and only what is under it changes. What is in a snapshot can't be pressed, so
+/* From tab to tab the top stays as it is and only what is under it changes. What is in a snapshot can't be pressed, so
    the page itself is left out, and a press on the next tab lands while this one still comes in. */
 ::view-transition {
   pointer-events: none;
@@ -850,6 +850,11 @@ html:active-view-transition-type(tab)::view-transition-new(*) {
   .row:hover::before,
   .tab:not([data-here]):hover {
     background: var(--lit);
+  }
+
+  /* On a page behind a field, its tab is the way back. */
+  .tab[aria-current='true']:hover:not(:active) {
+    background: color-mix(in oklab, var(--a63-text-primary) 14%, transparent);
   }
 }
 
