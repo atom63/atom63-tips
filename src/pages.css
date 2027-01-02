@@ -435,8 +435,8 @@ html:active-view-transition-type(tab) .foot {
   view-transition-name: foot;
 }
 
-/* They turn into nothing on the next page, so they go with the rest of it. */
-html:active-view-transition-type(tab) .page main > :is(h1, .view) {
+/* It turns into nothing on the next page, so it goes with the rest of it. */
+html:active-view-transition-type(tab) .page main > h1 {
   view-transition-name: none !important;
 }
 
