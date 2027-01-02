@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 
+import { COMPARISON } from './content/comparison-head'
 import { fieldOf } from './content/fields'
 import { routeTree } from './routeTree.gen'
 
@@ -13,7 +14,11 @@ export const router = createRouter({
     types: ({ fromLocation, toLocation }) => {
       const pages = [fromLocation, toLocation].map(at => at?.pathname.slice(1) ?? '')
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-      return !calm && fromLocation && pages.every(page => !page || fieldOf(page)) ? ['page'] : false
+      return !calm &&
+        fromLocation &&
+        pages.every(page => !page || fieldOf(page) || page === COMPARISON.id)
+        ? ['page']
+        : false
     },
   },
 })

@@ -775,6 +775,11 @@ html:active-view-transition-type(page)::view-transition-new(root) {
   .tab:not([data-here]):hover {
     background: var(--lit);
   }
+
+  /* On a page behind a field, its tab is the way back. */
+  .tab[aria-current='true']:hover:not(:active) {
+    background: color-mix(in oklab, var(--a63-text-primary) 14%, transparent);
+  }
 }
 
 /* ---------- A piece of Explore opened ---------- */

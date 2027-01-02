@@ -9,8 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as Char123TipChar125RouteImport } from './routes/{-$tip}'
 
+const SkillsRoute = SkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123TipChar125Route = Char123TipChar125RouteImport.update({
   id: '/{-$tip}',
   path: '/{-$tip}',
@@ -18,29 +24,40 @@ const Char123TipChar125Route = Char123TipChar125RouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/skills': typeof SkillsRoute
   '/{-$tip}': typeof Char123TipChar125Route
 }
 export interface FileRoutesByTo {
+  '/skills': typeof SkillsRoute
   '/{-$tip}': typeof Char123TipChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/skills': typeof SkillsRoute
   '/{-$tip}': typeof Char123TipChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$tip}'
+  fullPaths: '/skills' | '/{-$tip}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/{-$tip}'
-  id: '__root__' | '/{-$tip}'
+  to: '/skills' | '/{-$tip}'
+  id: '__root__' | '/skills' | '/{-$tip}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  SkillsRoute: typeof SkillsRoute
   Char123TipChar125Route: typeof Char123TipChar125Route
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/skills': {
+      id: '/skills'
+      path: '/skills'
+      fullPath: '/skills'
+      preLoaderRoute: typeof SkillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$tip}': {
       id: '/{-$tip}'
       path: '/{-$tip}'
@@ -52,6 +69,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  SkillsRoute: SkillsRoute,
   Char123TipChar125Route: Char123TipChar125Route,
 }
 export const routeTree = rootRouteImport

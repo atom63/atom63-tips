@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Folders</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fbfcfb, #141716);
+    --raised: light-dark(#ffffff, #1f2422);
+    --ink: light-dark(#18201d, #e9eeeb);
+    --muted: light-dark(#5a6560, #9ea9a4);
+    --line: light-dark(#dfe5e2, #2d3431);
+    --field-line: light-dark(#7d8983, #75817b);
+    --hover: light-dark(#ecf1ee, #262d2a);
+    --press: light-dark(#dfe7e3, #313a36);
+    --accent: light-dark(#14614a, #7fd0b1);
+    --accent-hover: light-dark(#0f4f3c, #99dec3);
+    --on-accent: light-dark(#ffffff, #0d241b);
+    --danger: light-dark(#b3261e, #ff9d92);
+    --danger-hover: light-dark(#941c15, #ffb5ac);
+    --on-danger: light-dark(#ffffff, #3a0a06);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 16px 96px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.015em; font-weight: 650; }
+  p { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+
+  button {
+    font: inherit; font-weight: 550;
+    min-height: 44px; padding: 0 16px;
+    border: 0; border-radius: 10px;
+    background: transparent; color: var(--ink);
+    cursor: pointer; white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .12s, color .12s, opacity .12s;
+  }
+  button:active { background: var(--press); }
+  .primary { background: var(--accent); color: var(--on-accent); }
+  .danger { background: var(--danger); color: var(--on-danger); }
+  .primary:active { background: var(--accent-hover); }
+  .danger:active { background: var(--danger-hover); }
+  @media (hover: hover) {
+    button:hover { background: var(--hover); }
+    button:active { background: var(--press); }
+    .primary:hover { background: var(--accent-hover); }
+    .danger:hover { background: var(--danger-hover); }
+  }
+  button:disabled, button[aria-disabled=true] { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  li { border-top: 1px solid var(--line); }
+  #list:not(:empty) { border-bottom: 1px solid var(--line); }
+  h1:focus { outline: none; }
+  li:focus-visible { outline-offset: -2px; border-radius: 10px; }
+
+  .row { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 0; }
+  .text { flex: 1; min-width: 0; }
+  .name { font-size: 17px; font-weight: 550; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .actions { display: flex; margin-right: -12px; }
+  .actions button { padding: 0 12px; font-size: 15px; font-weight: 500; color: var(--muted); }
+  @media (hover: hover) {
+    .actions button:hover { color: var(--ink); }
+    .actions .delete:hover { color: var(--danger); }
+  }
+  .deleting .name { opacity: .6; }
+  .deleting .actions { visibility: hidden; }
+  .problem { color: var(--danger); font-size: 14px; }
+  .problem button { min-height: 44px; margin: -12px 0 -12px -8px; padding: 0 8px; font-size: 14px; color: inherit; text-decoration: underline; text-underline-offset: 3px; background: none; }
+  li.new { animation: new 1.6s ease-out; }
+  @keyframes new { from { background: var(--press); box-shadow: -12px 0 var(--press), 12px 0 var(--press); } }
+
+  .name-form { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 14px 0 10px; }
+  .name-form label { grid-column: 1 / -1; font-size: 14px; font-weight: 550; }
+  .name-form input {
+    width: 100%; min-width: 0; height: 44px; padding: 0 12px;
+    font: inherit; color: var(--ink);
+    background: var(--raised);
+    border: 1px solid var(--field-line); border-radius: 10px;
+    transition: border-color .12s, opacity .12s;
+  }
+  .name-form input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+  .name-form input[aria-invalid=true] { border-color: var(--danger); }
+  .name-form input[aria-invalid=true]:focus { outline-color: var(--danger); }
+  .name-form input:read-only { opacity: .6; }
+  .buttons { display: flex; gap: 4px; }
+  .buttons .primary { min-width: 96px; }
+  .below { display: flex; gap: 12px; justify-content: space-between; font-size: 14px; line-height: 20px; min-height: 20px; }
+  .error { color: var(--danger); overflow-wrap: anywhere; min-width: 0; }
+  .count { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
+  .count.over { color: var(--danger); font-weight: 600; }
+
+  .skeleton i { display: block; height: 12px; border-radius: 6px; background: var(--press); animation: pulse 1.4s ease-in-out infinite alternate; }
+  .skeleton i + i { height: 10px; width: 72px; margin-top: 12px; }
+  @keyframes pulse { to { opacity: .45; } }
+  .notice { border-top: 1px solid var(--line); padding: 32px 0; }
+  .notice p + p { color: var(--muted); margin-top: 4px; }
+  .notice button { margin-top: 16px; min-width: 132px; }
+
+  dialog {
+    width: min(440px, calc(100vw - 32px)); padding: 24px;
+    border: 0; border-radius: 18px;
+    background: var(--raised); color: var(--ink);
+    box-shadow: 0 16px 48px rgb(0 0 0 / .24);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .16s, transform .2s var(--ease), display .2s allow-discrete, overlay .2s allow-discrete;
+  }
+  dialog[open] { opacity: 1; transform: none; }
+  dialog::backdrop { background: rgb(0 0 0 / 0); transition: background-color .16s, display .2s allow-discrete, overlay .2s allow-discrete; }
+  dialog[open]::backdrop { background: rgb(0 0 0 / .45); }
+  @starting-style {
+    dialog[open] { opacity: 0; transform: translateY(8px); }
+    dialog[open]::backdrop { background: rgb(0 0 0 / 0); }
+  }
+  h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere; }
+  .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (min-width: 640px) { main { padding-top: 56px; } }
+  @media (max-width: 519px) {
+    .name-form { grid-template-columns: 1fr; }
+    .below { order: 1; }
+    .buttons { order: 2; }
+    .name-form { padding-bottom: 14px; }
+    .dialog-buttons { flex-direction: column-reverse; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 tabindex="-1">Folders</h1>
+    <button id="new" class="primary" type="button" disabled>New folder</button>
+  </header>
+
+  <div id="add"></div>
+
+  <div id="loading" class="skeleton" aria-hidden="true">
+    <ul>
+      <li class="row"><div class="text"><i style="width:38%"></i><i></i></div></li>
+      <li class="row"><div class="text"><i style="width:52%"></i><i></i></div></li>
+      <li class="row"><div class="text"><i style="width:30%"></i><i></i></div></li>
+    </ul>
+  </div>
+
+  <div id="load-error" class="notice" hidden>
+    <p>Your folders didn’t load.</p>
+    <p>Check your connection, then try again.</p>
+    <button id="retry" class="primary" type="button">Try again</button>
+  </div>
+
+  <div id="empty" class="notice" hidden>
+    <p>No folders yet.</p>
+    <p>Make a folder to keep saved articles together.</p>
+  </div>
+
+  <ul id="list" role="list" aria-label="Folders"></ul>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <h2 id="confirm-title"></h2>
+  <p id="confirm-text"></p>
+  <div class="dialog-buttons">
+    <button id="confirm-no" type="button" autofocus>Keep folder</button>
+    <button id="confirm-yes" class="danger" type="button"></button>
+  </div>
+</dialog>
+
+<div id="status" class="sr" role="status"></div>
+
+<script src="api.js"></script>
+<script>
+const MAX = 40
+const $ = id => document.getElementById(id)
+const list = $('list'), newButton = $('new'), dialog = $('confirm'), title = document.querySelector('h1')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
+let folders = []
+const pendingNames = new Set() // names on their way to the server, so two forms can't send the same one
+
+/* ---------- helpers ---------- */
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag)
+  for (const [k, v] of Object.entries(props)) k.includes('-') || k === 'role' ? node.setAttribute(k, v) : node[k] = v
+  node.append(...children)
+  return node
+}
+const articles = n => n === 1 ? '1 article' : `${n} articles`
+const clean = s => s.normalize('NFC').trim().replace(/\s+/g, ' ')
+const key = s => clean(s).toLocaleLowerCase()
+const length = s => [...s].length
+
+function announce(text) {
+  $('status').textContent = ''
+  setTimeout(() => { $('status').textContent = text }, 50)
+}
+
+// Apply a change to a box and glide from its old height to the new one. Safe to interrupt.
+function resize(box, change) {
+  const from = box.getBoundingClientRect().height
+  box.getAnimations().forEach(a => a instanceof CSSAnimation || a.cancel())
+  change()
+  const to = box.getBoundingClientRect().height
+  if (reduced.matches || from === to) return Promise.resolve()
+  return box.animate(
+    [{ height: from + 'px', overflow: 'clip' }, { height: to + 'px', overflow: 'clip' }],
+    { duration: 180, easing: 'cubic-bezier(.2,.7,.2,1)' }
+  ).finished.catch(() => {})
+}
+
+function nameProblem(raw, ownId) {
+  const name = clean(raw), over = length(name) - MAX
+  if (!name) return 'Enter a name.'
+  if (over > 0) return `Too long by ${over} ${over === 1 ? 'character' : 'characters'}.`
+  const same = folders.find(f => f.id !== ownId && key(f.name) === key(name))
+  if (same) return `You already have a folder called “${same.name}”.`
+  if (pendingNames.has(key(name))) return `Another folder is being saved as “${name}”.`
+  return ''
+}
+
+/* ---------- the name form, shared by add and rename ---------- */
+
+let formCount = 0
+function nameForm({ label, value = '', ownId, submit, busy, failed, save, cancel }) {
+  const n = ++formCount
+  const input = el('input', {
+    id: `name-${n}`, type: 'text', value, autocomplete: 'off', enterKeyHint: 'done', dir: 'auto',
+    'aria-describedby': `error-${n} count-${n}`,
+  })
+  const error = el('p', { id: `error-${n}`, className: 'error', role: 'alert' })
+  const count = el('span', { id: `count-${n}`, className: 'count' })
+  const ok = el('button', { type: 'submit', className: 'primary', textContent: submit })
+  const no = el('button', { type: 'button', textContent: 'Cancel' })
+  const form = el('form', { className: 'name-form', noValidate: true },
+    el('label', { htmlFor: input.id, textContent: label }),
+    input,
+    el('div', { className: 'buttons' }, ok, no),
+    el('div', { className: 'below' }, error, count))
+
+  let saving = false, checked = false
+
+  const show = (message, invalid = !!message) => {
+    if (error.textContent !== message) error.textContent = message
+    input.setAttribute('aria-invalid', invalid)
+  }
+  const recount = () => {
+    const used = length(clean(input.value))
+    count.textContent = `${used}/${MAX}`
+    count.setAttribute('aria-label', `${used} of ${MAX} characters`)
+    count.classList.toggle('over', used > MAX)
+  }
+  const setSaving = on => {
+    saving = on
+    input.readOnly = on
+    ok.textContent = on ? busy : submit
+    // aria-disabled, not disabled, so keyboard focus isn't lost while waiting
+    for (const b of [ok, no]) b.setAttribute('aria-disabled', on)
+  }
+
+  input.addEventListener('input', () => {
+    recount()
+    // Stay quiet until the first try, then follow each keystroke.
+    show(checked ? nameProblem(input.value, ownId) : '')
+  })
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.isComposing && !saving) { e.preventDefault(); cancel() }
+  })
+  no.addEventListener('click', () => { if (!saving) cancel() })
+  form.addEventListener('submit', async e => {
+    e.preventDefault()
+    if (saving) return
+    const problem = nameProblem(input.value, ownId)
+    checked = true
+    show(problem)
+    if (problem) { input.focus(); return }
+    const name = clean(input.value)
+    if (name === value) { cancel(); return }
+    pendingNames.add(key(name))
+    setSaving(true)
+    announce(busy)
+    let done
+    try { done = await save(name) } catch {}
+    pendingNames.delete(key(name))
+    if (done) { done(form.contains(document.activeElement)); return }
+    setSaving(false)
+    checked = false
+    show(failed, false)
+  })
+
+  recount()
+  return { form, input }
+}
+
+/* ---------- add ---------- */
+
+function openAdd() {
+  const box = $('add')
+  if (box.firstChild) return
+  const close = refocus => {
+    resize(box, () => box.replaceChildren())
+    newButton.style.visibility = ''
+    if (refocus) newButton.focus()
+  }
+  const { form, input } = nameForm({
+    label: 'Folder name',
+    submit: 'Add', busy: 'Adding…',
+    failed: 'The folder wasn’t added. Try again.',
+    cancel: () => close(true),
+    save: async name => {
+      const folder = await api.add(name)
+      return hadFocus => {
+        folders.unshift(folder)
+        close(hadFocus)
+        const li = row(folder)
+        li.classList.add('new')
+        li.addEventListener('animationend', () => li.classList.remove('new'))
+        resize(list, () => list.prepend(li))
+        showEmpty()
+        announce(`Added ${folder.name}`)
+      }
+    },
+  })
+  resize(box, () => box.replaceChildren(form))
+  newButton.style.visibility = 'hidden'
+  input.focus()
+}
+newButton.addEventListener('click', openAdd)
+
+/* ---------- a folder ---------- */
+
+function row(folder) {
+  const li = el('li', { tabIndex: -1 })
+
+  const view = (problem) => {
+    const rename = el('button', { type: 'button', textContent: 'Rename', 'aria-label': `Rename ${folder.name}`, onclick: edit })
+    const del = el('button', { type: 'button', className: 'delete', textContent: 'Delete', 'aria-label': `Delete ${folder.name}`, onclick: () => askDelete(folder, remove) })
+    const text = el('div', { className: 'text' },
+      el('div', { className: 'name', dir: 'auto', textContent: folder.name }),
+      el('div', { className: 'meta', textContent: articles(folder.articles) }))
+    if (problem) text.append(el('div', { className: 'problem', role: 'alert' },
+      'Not deleted. Everything is still here. ',
+      el('button', { type: 'button', textContent: 'Try again', 'aria-label': `Try again to delete ${folder.name}`, onclick: remove })))
+    li.classList.remove('deleting')
+    li.replaceChildren(el('div', { className: 'row' }, text, el('div', { className: 'actions' }, rename, del)))
+    return rename
+  }
+
+  function edit() {
+    const close = refocus => {
+      let button
+      resize(li, () => { button = view() })
+      if (refocus) button.focus()
+    }
+    const { form, input } = nameForm({
+      label: 'Rename folder', value: folder.name, ownId: folder.id,
+      submit: 'Save', busy: 'Saving…',
+      failed: 'The new name wasn’t saved. Try again.',
+      cancel: () => close(true),
+      save: async name => {
+        const saved = await api.rename(folder.id, name)
+        return hadFocus => {
+          folder.name = saved.name
+          close(hadFocus)
+          announce(`Renamed to ${folder.name}`)
+        }
+      },
+    })
+    resize(li, () => li.replaceChildren(form))
+    input.focus()
+    input.select()
+  }
+
+  async function remove() {
+    resize(li, () => {
+      view()
+      li.classList.add('deleting')
+      li.querySelector('.meta').textContent = 'Deleting…'
+    })
+    li.focus({ preventScroll: true })
+    announce(`Deleting ${folder.name}`)
+    try {
+      await api.remove(folder.id)
+    } catch {
+      resize(li, () => view(true))
+      return
+    }
+    const hadFocus = li.contains(document.activeElement)
+    folders = folders.filter(f => f !== folder)
+    const next = li.nextElementSibling || li.previousElementSibling
+    await resize(li, () => { li.style.cssText = 'height:0;border-width:0;overflow:clip' })
+    // Only move focus if the person hasn't gone elsewhere in the meantime.
+    if (hadFocus && (li === document.activeElement || document.activeElement === document.body)) {
+      (next?.isConnected ? next : title).focus({ preventScroll: true })
+    }
+    li.remove()
+    showEmpty()
+    announce(`Deleted ${folder.name}`)
+  }
+
+  view()
+  return li
+}
+
+/* ---------- delete confirmation ---------- */
+
+let onConfirm
+function askDelete(folder, run) {
+  const n = folder.articles
+  $('confirm-title').textContent = `Delete “${folder.name}”?`
+  $('confirm-text').textContent = n
+    ? `The ${n === 1 ? 'article' : articles(n)} saved in it will be deleted too. You can’t undo this.`
+    : 'There are no articles in it. You can’t undo this.'
+  $('confirm-yes').textContent = n ? `Delete folder and ${articles(n)}` : 'Delete folder'
+  onConfirm = run
+  dialog.showModal()
+}
+$('confirm-no').addEventListener('click', () => dialog.close())
+$('confirm-yes').addEventListener('click', () => {
+  if (!dialog.open) return // a second click while it fades out
+  dialog.close()
+  onConfirm()
+})
+dialog.addEventListener('pointerdown', e => {
+  const r = dialog.getBoundingClientRect()
+  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+  if (!inside) { e.preventDefault(); dialog.close() }
+})
+
+/* ---------- load ---------- */
+
+function showEmpty() { $('empty').hidden = folders.length > 0 }
+
+let loading = false
+async function load() {
+  if (loading) return
+  loading = true
+  const retry = $('retry'), retrying = !$('load-error').hidden
+  retry.textContent = retrying ? 'Trying…' : 'Try again'
+  retry.setAttribute('aria-disabled', retrying)
+  announce('Loading folders')
+  try {
+    folders = (await api.list()).sort((a, b) => b.id - a.id) // newest first, so a new folder lands under the form
+    const hadFocus = document.activeElement === retry
+    $('loading').hidden = $('load-error').hidden = true
+    list.replaceChildren(...folders.map(row))
+    newButton.disabled = false
+    showEmpty()
+    if (hadFocus) title.focus()
+    announce(folders.length === 1 ? '1 folder' : `${folders.length} folders`)
+  } catch {
+    $('loading').hidden = true
+    $('load-error').hidden = false
+    announce('Your folders didn’t load. Try again.')
+  }
+  retry.textContent = 'Try again'
+  retry.setAttribute('aria-disabled', false)
+  loading = false
+}
+$('retry').addEventListener('click', load)
+load()
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { type Plugin, type ResolvedConfig, runnerImport } from 'vite'
 
+import type { COMPARISON as Head } from '../src/content/comparison-head.ts'
 import type { Field } from '../src/content/fields.ts'
 import type { Piece } from '../src/content/pieces.ts'
 import type { Tool } from '../src/content/tools.ts'
@@ -34,7 +35,9 @@ const escaped = (text: string) =>
 const PERSON = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: [AUTHOR.x] }
 
 /** The words of a page, which the site's code draws for everyone else. */
-function wordsOf({ pieces, piece, field, fields = [], tools = [] }: Page): string {
+function wordsOf({ pieces, piece, field, fields = [], tools = [], own }: Page): string {
+  if (own)
+    return `<noscript><main class="words"><h1>${escaped(own.title)}</h1><p>${escaped(own.line)}</p><p><a href="/tools">Tools</a></p></main></noscript>`
   const text = piece
     ? [
         `<h1>${escaped(piece.title)}</h1>`,
@@ -74,17 +77,19 @@ interface Page {
   /** All of them, on the home page. */
   fields?: readonly Field[]
   tools?: Tool[]
+  /** A page that is neither a field nor a piece. */
+  own?: typeof Head
 }
 
 export function pageHtml(
   html: string,
   page: Page & { /** From the root of the site. */ picture?: string }
 ): string {
-  const { piece, field, picture } = page
-  const title = piece?.title ?? field?.name
-  const url = `${SITE_URL}/${piece?.id ?? field?.id ?? ''}`
+  const { piece, field, picture, own } = page
+  const title = piece?.title ?? field?.name ?? own?.title
+  const url = `${SITE_URL}/${piece?.id ?? field?.id ?? own?.id ?? ''}`
   const image = picture && `${SITE_URL}/${picture}`
-  const line = piece?.line ?? field?.view ?? SITE_DESCRIPTION
+  const line = piece?.line ?? field?.view ?? own?.line ?? SITE_DESCRIPTION
   const tip = piece?.why !== undefined
   const description = piece
     ? `${line} ${tip ? 'With a demo to try and a prompt to copy.' : 'With the prompt behind it.'}`
@@ -93,7 +98,7 @@ export function pageHtml(
       : line
   const tags = [
     ['property', 'og:site_name', SITE_NAME],
-    ['property', 'og:type', piece ? 'article' : 'website'],
+    ['property', 'og:type', piece || own ? 'article' : 'website'],
     ['property', 'og:title', title ?? SITE_NAME],
     ['property', 'og:description', line],
     ['property', 'og:url', url],
@@ -115,7 +120,9 @@ export function pageHtml(
       ? { '@type': tip ? 'Article' : 'CreativeWork', headline: piece.title, isPartOf: site }
       : field
         ? { '@type': 'CollectionPage', name: field.name, isPartOf: site }
-        : site),
+        : own
+          ? { '@type': 'Article', headline: own.title, isPartOf: site }
+          : site),
     description: line,
     url,
     ...(image ? { image } : {}),
@@ -174,6 +181,10 @@ export function sharePlugin(drafts: boolean): Plugin {
         const tools = field.id === 'tools' ? TOOLS : []
         write(`${field.id}.html`, pageHtml(html, { pieces, field, tools, picture: home }))
       }
+      const { COMPARISON } = await read<typeof import('../src/content/comparison-head.ts')>(
+        '/src/content/comparison-head.ts'
+      )
+      write(`${COMPARISON.id}.html`, pageHtml(html, { pieces, own: COMPARISON, picture: home }))
       for (const piece of pieces) {
         // Work is its own picture. A tip has one made for it.
         const picture = module.isExplore(piece) ? module.pictureOf(piece) : `share/${piece.id}.png`
@@ -192,7 +203,7 @@ export function sharePlugin(drafts: boolean): Plugin {
       const pages = pieces.flatMap(piece =>
         module.isExplore(piece) && piece.page ? [module.pagePath(piece.page)] : []
       )
-      const urls = ['', ...[...FIELDS, ...pieces].map(({ id }) => id), ...pages].map(
+      const urls = ['', ...[...FIELDS, COMPARISON, ...pieces].map(({ id }) => id), ...pages].map(
         address => `  <url><loc>${SITE_URL}/${address}</loc></url>`
       )
       write(
