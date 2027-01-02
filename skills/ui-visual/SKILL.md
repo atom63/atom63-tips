@@ -20,6 +20,7 @@ sequence. Colour and detail come after, and can't rescue it.
 
 **A native iOS screen:** order, grouping and words as here; sizes, navigation and safe areas are the system's.
 **If the look isn't settled,** or the user asks for directions, read [references/directions.md](references/directions.md) and let them pick from rendered frames before you build.
+**A part or flow nobody here has solved yet,** or the user asks how good products do it: read [references/research.md](references/research.md) first.
 **A board, list, dashboard, editor or settings page:** read [references/tool.md](references/tool.md) too.
 **A landing page, launch page or portfolio page:** read [references/landing.md](references/landing.md) too.
 **Chinese or mixed text on the screen:** read [references/chinese.md](references/chinese.md).
@@ -92,5 +93,5 @@ Controls, errors and wording: `ui-interaction`. Then `ui-check`. Say what you di
 
 ## Sources
 
-Spacing, type, colour and surface rules from the Atom63 design system. Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `typography`, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0). Nested corners and icon slots are
+Spacing, type, colour and surface rules from the Atom63 design system. Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `typography`, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0). Researching first: [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT), `ui-research`. Nested corners and icon slots are
 also in [heydamir/unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), changed here. Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).

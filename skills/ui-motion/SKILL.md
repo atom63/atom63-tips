@@ -44,6 +44,8 @@ Go element by element, and fill in this table before writing code. An empty cell
 - **Overlap them.** The old view stays as a layer while the new one comes in. An empty frame between two views reads as loading.
 - **One text for another** (a label, a number, Save to Saved): the old one goes first, the new one follows, both through a small blur (about 2px) so the change reads as
   one. Two texts are never readable on top of each other.
+- **An item taken out of a list or row gives up its room at once.** Its neighbours close up while it fades, not after; waiting reads as two steps. In Motion: `AnimatePresence mode="popLayout"`, `layout="position"` on
+  the items, a positioned parent, and a `ref` passed on by an item that is your own component.
 - **Back is the same path reversed.** A panel from the right leaves to the right; a detail shrinks into the row it came from. Something that
   travels back takes `normal`, not `fast`; only what fades on the spot is `fast`.
 - **From its trigger.** A menu or popover grows from the button that opened it (`transform-origin`; Base UI gives `var(--transform-origin)`). A dialog
@@ -102,6 +104,7 @@ Record it, or take frames every 50ms or so, and look at them. One screenshot of 
 - [ ] Forward and back, and no frame where the container is empty or something pops
 - [ ] Triggered again halfway, and triggered five times fast: no jump, nothing stuck
 - [ ] With reduced motion on: everything still arrives
+- [ ] Something taken out of the middle of a list: no gap that waits
 - [ ] In light and dark, at phone width, and with the longest real content
 - [ ] No value that isn't a token, in a project that has them
 - [ ] Every row of the table in section 3 is filled
@@ -111,4 +114,4 @@ Say which of these you could not run. In a review, report what you saw as a tabl
 ## Sources
 
 The values and the two-way rule come from the Atom63 design system. Ideas reworded from [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT): how often, origin, interruption,
-drag. The shape of this file follows [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
+removed items, drag. The shape of this file follows [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
