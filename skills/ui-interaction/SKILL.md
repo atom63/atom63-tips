@@ -52,6 +52,8 @@ shown.
 - Opening a dialog moves focus into it; closing gives it back to what opened it. Escape closes the top thing only. On a phone, don't open the keyboard by itself.
 - A `<label for>` on every field; its message tied with `aria-describedby`, and `aria-invalid` while it is wrong. A result that appears away from the focus is announced (`role="status"`).
 - One `h1`, headings in order, `<main>` and `<nav>`, and `alt` that says what a picture tells (empty when it only decorates).
+- Scrolling inside a sheet or menu doesn't move the page behind it (`overscroll-behavior: contain`). Where pulling down would reload and lose work (an editor, a board you drag on), set
+  `overscroll-behavior-y: none` on `html, body`; elsewhere leave the browser's own. Safari on iOS may reload anyway, so a saved draft is what protects the work.
 - On touch only the area grows; the control looks the same size. Arrow keys in tabs select at once.
 - Something used all day gets shortcuts, shown in its tooltip or menu, and a way to act on several at once. A single letter never fires while typing.
 - An icon on its own has a name for what it does (`aria-label="Delete folder"`), not for what it pictures.
@@ -62,6 +64,8 @@ shown.
 - The right keyboard and autofill: `type="email"`, `inputmode="numeric"` with `autocomplete="one-time-code"`, `inputmode="decimal"` for money. A code or card number is text, not `type="number"`.
 - A field's border may be light, as in shadcn/ui. That is a choice, and below the 3:1 that WCAG asks of a control's edge: where the product has to meet WCAG, make it 3:1. Either way the label and the place show that it is a field, and text stays at 4.5:1.
 - Field text at 16px on touch, or iOS zooms the page.
+- On a phone the keyboard covers the lower half. The button that sends, or the message about what is wrong, still has to be reachable with it open: give the page (in a sheet, the sheet's content) enough room to scroll.
+  `visualViewport` says what is really visible. Bring the button into view when the keyboard opens and again when an error appears, and never while the person scrolls.
 - Accept what people paste, then clean it up. Don't block keys.
 - Check when they leave the field or submit. Once it is wrong, check on every key, so the message goes as soon as it is right.
 - Enter sends a one-line form; in a text box Enter is a new line and ⌘/Ctrl+Enter sends (a chat box may turn that around). Enter that picks Chinese characters sends nothing: ignore it when `event.isComposing || event.keyCode === 229` (Safari needs the second).
@@ -96,6 +100,7 @@ shown.
 
 - [ ] The whole flow by keyboard, focus visible at every step
 - [ ] At 375px with a finger's size of target
+- [ ] On a real phone: every form with the keyboard open, and pulling down. A desktop browser's phone mode shows neither
 - [ ] Submitted empty and twice quickly; delete double-clicked; and with a request that fails and one that takes 3 seconds
 - [ ] Every state in section 2 seen once, and nothing jumped between them
 - [ ] Reload, back and offline in the middle of it: nothing typed is lost
@@ -105,4 +110,4 @@ Say which you could not run. In a review, a table: where, what happens, what it 
 
 ## Sources
 
-Interaction states and accessibility rules from the Atom63 design system. Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `controls` and `wording`, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0), `harden` and `onboard`. Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
+Interaction states and accessibility rules from the Atom63 design system. Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `controls` and `wording`, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0), `harden` and `onboard`, and [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT), `mobile-native` (keyboard, overscroll). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).

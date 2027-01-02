@@ -30,9 +30,9 @@ Start with what usually breaks, in this order, and stop to fix what blocks the j
 1. **The whole path,** from where a person arrives to the result and back: mouse, then keyboard only, then touch at 390 px.
 2. **The states that open:** menu, dialog, selected, busy, empty, error, done. Most misses are in a state, not in the
    first view.
-3. **Real content at its worst:** the longest name, none, one, hundreds, Chinese and English together, a missing picture.
+3. **Real content at its worst:** the longest name, none, one, hundreds, Chinese and English together, a missing picture. Values to try: [references/worst-case.md](references/worst-case.md).
 4. **Widths and themes:** 360, 390, 768, 1280 and the widths between, where a layout breaks; light, dark and each theme it ships; text at 200%.
-5. **A bad day:** slow, offline, sent twice, refreshed halfway.
+5. **A bad day:** slow, offline, sent twice, refreshed halfway. If anything loads late, record what jumps: [references/late.md](references/late.md).
 6. **The neighbours:** other screens that use the part you changed.
 
 Movement is judged by playing it, both ways and interrupted, not from a still.
@@ -89,4 +89,4 @@ line in the project's `AGENTS.md`, and only then a line here.
 ## Sources
 
 Ideas reworded from [thecuvii/skills](https://github.com/thecuvii/skills) by cuvii (MIT), `code-review` (prove every finding, leave old problems apart), [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0), `audit`, `critique` and `polish` (what to try,
-the order of fixing), and [gwevans/skills](https://github.com/gwevans/skills) by Grant Evans (MIT). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
+the order of fixing), [emilkowalski/skills](https://github.com/emilkowalski/skills) by Emil Kowalski (MIT), `break-ui` and `fix-layout-shift` (worst data, late content), and [gwevans/skills](https://github.com/gwevans/skills) by Grant Evans (MIT). Licences and what was taken from where: [THIRD_PARTY_NOTICES.md](https://github.com/atom63/atom63-tips/blob/main/skills/THIRD_PARTY_NOTICES.md).
