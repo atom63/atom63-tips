@@ -65,7 +65,7 @@ export const TOOLS: Tool[] = [
 export const TOOL_GROUPS = ['Skills', 'Projects'] as const
 
 /** Gets every skill in skills/ at once: they send you to each other. config/skills.ts puts them at this address. */
-export const INSTALL = 'npx skills add tips.atom63.io'
+export const INSTALL = 'npx skills add skills.atom63.io'
 
 export interface Tool {
   group: (typeof TOOL_GROUPS)[number]
